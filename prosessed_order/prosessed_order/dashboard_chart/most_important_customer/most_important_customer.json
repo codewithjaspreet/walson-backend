@@ -1,0 +1,33 @@
+{
+ "chart_name": "Most Important Customer",
+ "chart_type": "Report",
+ "creation": "2024-10-11 12:05:42.120292",
+ "docstatus": 0,
+ "doctype": "Dashboard Chart",
+ "dynamic_filters_json": "{}",
+ "filters_json": "{}",
+ "group_by_type": "Count",
+ "idx": 3,
+ "is_public": 0,
+ "is_standard": 1,
+ "modified": "2024-11-13 23:52:50.663542",
+ "modified_by": "Administrator",
+ "module": "Prosessed Order",
+ "name": "Most Important Customer",
+ "number_of_groups": 0,
+ "owner": "anjaly.s@prosessed.com",
+ "report_name": "Most Important Customer",
+ "roles": [],
+ "time_interval": "Yearly",
+ "timeseries": 0,
+ "timespan": "Last Year",
+ "type": "Bar",
+ "use_report_chart": 0,
+ "x_field": "customer_name",
+ "y_axis": [
+  {
+   "color": "#EC864B",
+   "y_field": "total_revenue"
+  }
+ ]
+}

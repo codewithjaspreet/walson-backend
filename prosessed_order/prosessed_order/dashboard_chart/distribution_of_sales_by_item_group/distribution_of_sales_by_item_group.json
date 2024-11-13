@@ -1,0 +1,37 @@
+{
+ "chart_name": "Distribution of Sales by Item group",
+ "chart_type": "Report",
+ "creation": "2024-10-11 12:00:45.366868",
+ "docstatus": 0,
+ "doctype": "Dashboard Chart",
+ "dynamic_filters_json": "{}",
+ "filters_json": "{}",
+ "group_by_type": "Count",
+ "idx": 0,
+ "is_public": 0,
+ "is_standard": 1,
+ "modified": "2024-11-13 23:52:50.623791",
+ "modified_by": "Administrator",
+ "module": "Prosessed Order",
+ "name": "Distribution of Sales by Item group",
+ "number_of_groups": 0,
+ "owner": "anjaly.s@prosessed.com",
+ "report_name": "Distribution of Sales by Item group",
+ "roles": [],
+ "time_interval": "Yearly",
+ "timeseries": 0,
+ "timespan": "Last Year",
+ "type": "Bar",
+ "use_report_chart": 0,
+ "x_field": "item_group",
+ "y_axis": [
+  {
+   "color": "#4F9DD9",
+   "y_field": "total_units_sold"
+  },
+  {
+   "color": "#ECAD4B",
+   "y_field": "avg_sale_price_per_unit"
+  }
+ ]
+}
