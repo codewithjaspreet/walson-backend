@@ -28,10 +28,15 @@ app_license = "mit"
 # page_js = {"page" : "public/js/file.js"}
 
 # include js in doctype views
-# doctype_js = {"doctype" : "public/js/doctype.js"}
+doctype_js = {
+                "Sales Order" : "public/js/sales_order.js",
+                "Sales Invoice" : "public/js/sales_invoice.js"
+			}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
+
+fixtures = [{"doctype": "Print Format", "filters":[["disabled","=", 0]]}]
 
 # Svg Icons
 # ------------------
@@ -122,13 +127,21 @@ app_license = "mit"
 # ---------------
 # Hook on document methods and events
 
-# doc_events = {
-# 	"*": {
-# 		"on_update": "method",
-# 		"on_cancel": "method",
-# 		"on_trash": "method"
-# 	}
-# }
+doc_events = {
+    "Sales Order": {
+        "validate": "prosessed_order.crud_events.validate_sales_order",
+    },
+    "Batch": {
+        "before_save": "prosessed_order.crud_events.before_save_batch"
+    },
+    "Sales Invoice": {
+        "validate": [
+            "prosessed_order.crud_events.update_sales_order_workflow_state",
+            "prosessed_order.crud_events.calculate_gross_profit"
+        ],
+        "on_update_after_submit": "prosessed_order.crud_events.update_sales_order_workflow_state"
+    }
+}
 
 # Scheduled Tasks
 # ---------------
