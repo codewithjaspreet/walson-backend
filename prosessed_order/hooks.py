@@ -36,7 +36,7 @@ doctype_js = {
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
 
-fixtures = [{"doctype": "Print Format", "filters":[["disabled","=", 0]]}]
+fixtures = [{"doctype": "Print Format", "filters":[["disabled","=", 0]]}, {"doctype": "Role", "filters": [["is_custom", "=", 1]]}]
 
 # Svg Icons
 # ------------------
