@@ -59,7 +59,7 @@ def get_items_from_item_group(item_group:str=None, search_term:str=None, is_sear
         item_details = frappe.db.get_value(
                             "Item",
                             item_code,
-                            ["stock_uom", "brand", "image", "item_name","valuation_rate","description","sales_uom","item_group"],
+                            ["stock_uom", "brand", "image", "item_name", "valuation_rate", "description", "sales_uom", "item_group", "custom_publish_on_app"],
                             as_dict=1
                             )
         list_of_uoms = frappe.db.get_all(
@@ -102,6 +102,7 @@ def get_items_from_item_group(item_group:str=None, search_term:str=None, is_sear
             "item_image": item_details.get('image'),
             "stock_uom": item_details.get('stock_uom'),
             "sales_uom": item_details.get('sales_uom'),
+            "custom_publish_on_app": item_details.get('custom_publish_on_app'),
             "price_list": price_list,
             "actual_qty": stock_qty,
             "projected_qty": projected_qty,
