@@ -10,7 +10,7 @@ app_license = "mit"
 # ------------------
 
 # include js, css files in header of desk.html
-# app_include_css = "/assets/prosessed_order/css/prosessed_order.css"
+app_include_css = "/assets/prosessed_order/css/prosessed_order.css"
 # app_include_js = "/assets/prosessed_order/js/prosessed_order.js"
 
 # include js, css files in header of web template
