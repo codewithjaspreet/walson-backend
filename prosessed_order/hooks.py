@@ -129,7 +129,7 @@ fixtures = [{"doctype": "Print Format", "filters":[["disabled","=", 0]]}, {"doct
 
 doc_events = {
     "Sales Order": {
-        "validate": "prosessed_order.crud_events.validate_sales_order",
+        "validate": "prosessed_order.crud_events.calculate_gross_profit",
     },
     "Batch": {
         "before_save": "prosessed_order.crud_events.before_save_batch"

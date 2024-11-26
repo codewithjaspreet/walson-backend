@@ -2,7 +2,7 @@
 // For license information, please see license.txt
 frappe.query_reports["Item Info report"] = {
     onload: function(report){
-        
+
     },
 	// Add filters for Item Group, Item Name, and Brand
     filters: [
@@ -59,7 +59,7 @@ frappe.query_reports["Item Info report"] = {
                         let input = document.createElement("input");
                         input.type = "text";
                         input.value = value;
-                        
+
                         // Append the input to the parent element
                         parent.innerHTML = "";  // Clear the cell content
                         parent.appendChild(input);
@@ -96,7 +96,7 @@ frappe.query_reports["Item Info report"] = {
                         		let newValue = input.value;
                             	// Call Frappe API to update the buying price
 	                            frappe.call({
-	                                method: "prosessed.prosessed.report.item_info_report.item_info_report.update_item_price_selling",
+	                                method: "prosessed_order.prosessed_order.report.item_info_report.item_info_report.update_item_price_selling",
 	                                args: {
 	                                    name: data.item_code,  // Assuming 'name' is the unique ID of the row
 	                                    value: newValue
@@ -120,7 +120,7 @@ frappe.query_reports["Item Info report"] = {
 
 
                         };
-                        
+
                         // Automatically focus the input field
                         input.focus();
 

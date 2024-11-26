@@ -11,7 +11,7 @@ def validate_sales_order(doc, method=None):
         gross_profit_percent = (gross_profit * 100) / doc.total
 
     doc.custom_gross_profit = gross_profit
-    doc.custom_gross_profit_ = gross_profit_percent
+    doc.custom_gross_profit_percent = gross_profit_percent
 
 
 def on_submit_stock_entry(doc, method=None):
@@ -89,21 +89,36 @@ def calculate_gross_profit(doc, method=None):
     total_valuation = 0
 
     for item in doc.items:
-        # Fetch valuation rate for the item using fetch_valuation_rate function
-        valuation_rate = fetch_valuation_rate(item.item_code)
+        valuation_rate = 0
+        gross_profit = 0
+        total_valuation = 0
 
-        item.custom_item_gross_profit = (item.stock_uom_rate * item.stock_qty) - (valuation_rate * item.stock_qty)
+        # Fetch valuation rate for the item using fetch_valuation_rate function
+        if doc.doctype == 'Sales Invoice':
+            valuation_rate = fetch_valuation_rate(item.item_code)
+            item.custom_item_gross_profit = (item.stock_uom_rate * item.stock_qty) - (valuation_rate * item.stock_qty)
+            gross_profit = item.custom_item_gross_profit
+            total_valuation += valuation_rate * item.stock_qty
+
+        elif doc.doctype == 'Sales Order':
+            gross_profit = item.gross_profit
+            total_valuation += item.valuation_rate
 
         # Accumulate item_gross_profit for the entire invoice
-        total_gross_profit += item.custom_item_gross_profit
-        total_valuation += valuation_rate * item.stock_qty
+        total_gross_profit += gross_profit
 
     # Set total Gross Profit on the Sales Invoice using custom_gross_profit field
-    doc.custom_gross_profit = f"{total_gross_profit:.2f}"
+    doc.custom_gross_profit = round(total_gross_profit, 2)
 
+    print('-------------------------------------------', total_valuation, total_gross_profit)
     # Calculate Gross Profit % at the invoice level and set it in custom_gross_profit_percent field
     if total_valuation > 0:
         gross_profit_percent = (total_gross_profit / total_valuation) * 100
-        doc.custom_gross_profit_percent = f"{gross_profit_percent:.2f}%"
+        print('------------------', gross_profit_percent)
+        doc.custom_gross_profit_percent = round(gross_profit_percent, 2)
     else:
-        doc.custom_gross_profit_percent = "0.00%"
+        doc.custom_gross_profit_percent = 0.00
+
+    if doc.doctype == 'Sales Invoice':
+        doc.custom_gross_profit_percent = f"{doc.custom_gross_profit_percent:.2f}%"
+        doc.custom_gross_profit = f"{doc.custom_gross_profit:.2f}%"
