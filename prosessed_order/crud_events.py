@@ -91,7 +91,6 @@ def calculate_gross_profit(doc, method=None):
     for item in doc.items:
         valuation_rate = 0
         gross_profit = 0
-        total_valuation = 0
 
         # Fetch valuation rate for the item using fetch_valuation_rate function
         if doc.doctype == 'Sales Invoice':
@@ -110,11 +109,9 @@ def calculate_gross_profit(doc, method=None):
     # Set total Gross Profit on the Sales Invoice using custom_gross_profit field
     doc.custom_gross_profit = round(total_gross_profit, 2)
 
-    print('-------------------------------------------', total_valuation, total_gross_profit)
     # Calculate Gross Profit % at the invoice level and set it in custom_gross_profit_percent field
     if total_valuation > 0:
         gross_profit_percent = (total_gross_profit / total_valuation) * 100
-        print('------------------', gross_profit_percent)
         doc.custom_gross_profit_percent = round(gross_profit_percent, 2)
     else:
         doc.custom_gross_profit_percent = 0.00
