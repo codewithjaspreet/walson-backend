@@ -135,10 +135,8 @@ doc_events = {
         "before_save": "prosessed_order.crud_events.before_save_batch"
     },
     "Sales Invoice": {
-        "validate": [
-            "prosessed_order.crud_events.update_sales_order_workflow_state",
-            "prosessed_order.crud_events.calculate_gross_profit"
-        ],
+        "validate": "prosessed_order.crud_events.update_sales_order_workflow_state",
+        "on_submit": "prosessed_order.crud_events.calculate_gross_profit",
         "on_update_after_submit": "prosessed_order.crud_events.update_sales_order_workflow_state"
     }
 }

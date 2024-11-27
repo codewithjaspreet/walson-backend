@@ -1,19 +1,5 @@
 import frappe
 
-def validate_sales_order(doc, method=None):
-    gross_profit = 0.0
-    gross_profit_percent = 0.0
-
-    for item in doc.items:
-        gross_profit += item.gross_profit
-
-    if doc.total > 0:
-        gross_profit_percent = (gross_profit * 100) / doc.total
-
-    doc.custom_gross_profit = gross_profit
-    doc.custom_gross_profit_percent = gross_profit_percent
-
-
 def on_submit_stock_entry(doc, method=None):
     if isinstance(doc, object):
         doc = doc.as_dict()
@@ -75,18 +61,28 @@ def update_sales_order_workflow_state(doc, method=None):
             doc.workflow_state,
             update_modified=False
         )
-def fetch_valuation_rate(item_code):
+def fetch_valuation_rate(item_code, voucher_type, voucher_name):
     """
     Fetches the valuation rate from the Bin doctype based on the item_code.
     """
     # Query Bin doctype for the valuation rate
-    valuation_rate = frappe.db.get_value("Bin", {"item_code": item_code}, "valuation_rate")
+    valuation_rate = frappe.db.get_value(
+        "Stock Ledger Entry",
+        {
+            "item_code": item_code,
+            "voucher_type": voucher_type,
+            "voucher_no": voucher_name
+        },
+        "valuation_rate"
+    )
+
     return valuation_rate or 0
 
 
 def calculate_gross_profit(doc, method=None):
     total_gross_profit = 0
     total_valuation = 0
+    print('----------------------------------------------------')
 
     for item in doc.items:
         valuation_rate = 0
@@ -94,14 +90,15 @@ def calculate_gross_profit(doc, method=None):
 
         # Fetch valuation rate for the item using fetch_valuation_rate function
         if doc.doctype == 'Sales Invoice':
-            valuation_rate = fetch_valuation_rate(item.item_code)
+            valuation_rate = fetch_valuation_rate(item.item_code, doc.doctype, doc.name)
+            print('valuation rate ----------->', valuation_rate)
             item.custom_item_gross_profit = (item.stock_uom_rate * item.stock_qty) - (valuation_rate * item.stock_qty)
             gross_profit = item.custom_item_gross_profit
             total_valuation += valuation_rate * item.stock_qty
 
         elif doc.doctype == 'Sales Order':
             gross_profit = item.gross_profit
-            total_valuation += item.valuation_rate
+            total_valuation += item.valuation_rate * item.stock_qty
 
         # Accumulate item_gross_profit for the entire invoice
         total_gross_profit += gross_profit

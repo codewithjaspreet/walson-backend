@@ -1,7 +1,5 @@
 frappe.ui.form.on("Sales Order", {
     refresh : (frm) => {
-        console.log('sdadsd');
-
         if (frm.doc.docstatus !== 1){
             frm.trigger("load_item_card")
         }
@@ -35,8 +33,6 @@ frappe.ui.form.on("Sales Order", {
         frm.trigger('load_item_card')
     },
     set_gross_profit_color : (frm) => {
-        console.log('asdasdasd');
-
         const gross_profit = frm.doc.custom_gross_profit_percent
         let component = frm.get_field('custom_gross_profit_percent').$input_wrapper.find('.control-value')
 

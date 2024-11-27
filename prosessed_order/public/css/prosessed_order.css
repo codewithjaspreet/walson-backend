@@ -3,12 +3,30 @@
 /* Colours */
 :root {
     --navbar-color: #fee5d6;
+    --border-color: rgb(66, 64, 64);
 }
 
 /* Top Header */
 .navbar{
     background: var(--navbar-color) !important;
+    border-bottom: 2px solid var(--border-color) !important;
 }
 .navbar-expand{
     background-color: var(--navbar-color);
+    border-bottom: 2px solid var(--border-color) !important;
+}
+
+.layout-main-section {
+    border: 2px solid var(--border-color) !important;
+    box-shadow: 5px 5px 5px 5px #888888 !important;
+}
+
+.widget.number-widget-box {
+    border: 2px solid var(--border-color) !important;
+    box-shadow: 2px 2px 2px 2px #888888 !important;
+}
+
+.widget.dashboard-widget-box {
+    border: 2px solid var(--border-color) !important;
+    box-shadow: 2px 2px 2px 2px #888888 !important;
 }
