@@ -82,7 +82,6 @@ def fetch_valuation_rate(item_code, voucher_type, voucher_name):
 def calculate_gross_profit(doc, method=None):
     total_gross_profit = 0
     total_valuation = 0
-    print('----------------------------------------------------')
 
     for item in doc.items:
         valuation_rate = 0
@@ -91,7 +90,6 @@ def calculate_gross_profit(doc, method=None):
         # Fetch valuation rate for the item using fetch_valuation_rate function
         if doc.doctype == 'Sales Invoice':
             valuation_rate = fetch_valuation_rate(item.item_code, doc.doctype, doc.name)
-            print('valuation rate ----------->', valuation_rate)
             item.custom_item_gross_profit = (item.stock_uom_rate * item.stock_qty) - (valuation_rate * item.stock_qty)
             gross_profit = item.custom_item_gross_profit
             total_valuation += valuation_rate * item.stock_qty
@@ -115,4 +113,4 @@ def calculate_gross_profit(doc, method=None):
 
     if doc.doctype == 'Sales Invoice':
         doc.custom_gross_profit_percent = f"{doc.custom_gross_profit_percent:.2f}%"
-        doc.custom_gross_profit = f"{doc.custom_gross_profit:.2f}%"
+        doc.custom_gross_profit = f"{doc.custom_gross_profit:.2f}"
