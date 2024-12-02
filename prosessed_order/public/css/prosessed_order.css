@@ -3,7 +3,7 @@
 /* Colours */
 :root {
     --navbar-color: #fee5d6;
-    --border-color: rgb(66, 64, 64);
+    --border-color: rgb(114, 114, 114);
 }
 
 /* Top Header */
@@ -24,7 +24,7 @@
 
 .widget.number-widget-box {
     border: 2px solid var(--border-color) !important;
-    box-shadow: 1px 1px 1px 1px #888888 !important;
+    box-shadow: 1px 1px 1px 1px #929292 !important;
 }
 
 .widget.dashboard-widget-box {

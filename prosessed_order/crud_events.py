@@ -90,6 +90,7 @@ def calculate_gross_profit(doc, method=None):
         # Fetch valuation rate for the item using fetch_valuation_rate function
         if doc.doctype == 'Sales Invoice':
             valuation_rate = fetch_valuation_rate(item.item_code, doc.doctype, doc.name)
+            item.custom_valuation_rate = valuation_rate
             item.custom_item_gross_profit = (item.stock_uom_rate * item.stock_qty) - (valuation_rate * item.stock_qty)
             gross_profit = item.custom_item_gross_profit
             total_valuation += valuation_rate * item.stock_qty
