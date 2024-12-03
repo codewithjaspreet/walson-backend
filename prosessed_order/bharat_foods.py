@@ -4,6 +4,13 @@ from erpnext.accounts.party import get_dashboard_info
 from erpnext.accounts.report.customer_ledger_summary.customer_ledger_summary import execute as cls_execute
 from frappe.utils import getdate
 
+from frappe.utils import validate_email_address, cint
+
+
+
+
+
+
 
 @frappe.whitelist()
 def get_items_from_item_group(item_group:str=None, search_term:str=None, is_search:bool=False):
@@ -28,7 +35,7 @@ def get_items_from_item_group(item_group:str=None, search_term:str=None, is_sear
         return
 
     items = []
-    filters = {"disabled":0}
+    filters = {"disabled":0,"custom_publish_on_app":1}
 
     if item_group and not is_search:
         filters["item_group"] = item_group
@@ -363,9 +370,11 @@ def get_sales_person_orders(sales_person:str=None, owner:str=None, customer_name
     return so_list
 
 
+
+
 @frappe.whitelist()
-def get_order_details(order_id:str, limit:int=10, offset:int=0):
-    # SQL query to fetch order, sales team, and invoice details
+def get_order_details(order_id: str, limit: int = 10, offset: int = 0):
+    # SQL query to fetch order, sales team, and invoice details along with order items
     so_details = frappe.db.sql(
         """
         SELECT
@@ -374,6 +383,7 @@ def get_order_details(order_id:str, limit:int=10, offset:int=0):
             so.transaction_date AS order_date,
             so.grand_total AS order_grand_total,
             so.workflow_state AS order_workflow_status,
+            so.status AS workflow_status,
             so.docstatus AS order_doc_status,
 
             -- Fetch Sales Team Members (Salespersons)
@@ -386,10 +396,14 @@ def get_order_details(order_id:str, limit:int=10, offset:int=0):
             si.due_date AS invoice_due_date,
             si.workflow_state AS invoice_workflow_status,
 
-            sii.item_code AS item_name,
-            sii.qty AS item_quantity,
-            sii.uom,
-            sii.rate
+            soi.item_code AS item_code,
+            soi.item_name AS item_name,
+            soi.qty AS item_quantity,
+            soi.uom,
+            soi.conversion_factor AS quantity_in_stock_uom,
+            soi.rate,
+            soi.amount,
+            soi.delivered_qty AS delivered_quantity
 
         FROM
             `tabSales Order` AS so
@@ -397,8 +411,8 @@ def get_order_details(order_id:str, limit:int=10, offset:int=0):
             `tabSales Invoice Item` AS sii ON sii.sales_order = so.name
         LEFT JOIN
             `tabSales Invoice` AS si ON sii.parent = si.name
-
-        -- Join Sales Team table to get Salespersons for the Sales Order
+        LEFT JOIN
+            `tabSales Order Item` AS soi ON soi.parent = so.name
         LEFT JOIN
             `tabSales Team` AS st ON st.parent = so.name
 
@@ -407,21 +421,35 @@ def get_order_details(order_id:str, limit:int=10, offset:int=0):
 
         -- Pagination Filters
         GROUP BY
-            so.name, si.name, sii.item_code
+            so.name, si.name, soi.item_code
         LIMIT %(limit)s OFFSET %(offset)s;
         """,
         {
             "sales_order_id": order_id,
             "limit": limit,
-            "offset": offset
+            "offset": offset,
         },
-        as_dict=True
+        as_dict=True,
     )
 
     # Restructure the result
     invoice_map = {}
+    order_items = []
 
     for row in so_details:
+        # Append order items
+        order_items.append({
+            'item_code': row['item_code'],
+            'item_name': row['item_name'],
+            'item_quantity': row['item_quantity'],
+            'uom': row['uom'],
+            'quantity_in_stock_uom': row['quantity_in_stock_uom'],
+            'rate': row['rate'],
+            'amount': row['amount'],
+            'delivered_quantity': row['delivered_quantity']
+
+        })
+
         invoice_id = row['invoice_id']
 
         # Check if the invoice is already added, if not create a new entry
@@ -444,7 +472,8 @@ def get_order_details(order_id:str, limit:int=10, offset:int=0):
                 'rate': row['rate']
             })
 
-    # Prepare the final result: order details with sales invoices as a list
+
+    # Prepare the final result
     result = {
         'order_id': so_details[0]['order_id'] if so_details else None,
         'customer_name': so_details[0]['customer_name'] if so_details else None,
@@ -453,10 +482,116 @@ def get_order_details(order_id:str, limit:int=10, offset:int=0):
         'order_workflow_status': so_details[0]['order_workflow_status'] if so_details else None,
         'order_doc_status': so_details[0]['order_doc_status'] if so_details else None,
         'sales_person_list': so_details[0]['sales_person_list'] if so_details else None,
-        'invoices': list(invoice_map.values())
+
+        "workflow_status":so_details[0]['workflow_status'] if so_details else None,
+
+        'order_items': order_items,
+        'invoices': list(invoice_map.values()),
     }
 
     return result
+
+
+
+
+        
+
+# @frappe.whitelist()
+# def get_order_details(order_id:str, limit:int=10, offset:int=0):
+#     # SQL query to fetch order, sales team, and invoice details
+#     so_details = frappe.db.sql(
+#         """
+#         SELECT
+#             so.name AS order_id,
+#             so.customer_name,
+#             so.transaction_date AS order_date,
+#             so.grand_total AS order_grand_total,
+#             so.workflow_state AS order_workflow_status,
+#             so.docstatus AS order_doc_status,
+
+#             -- Fetch Sales Team Members (Salespersons)
+#             GROUP_CONCAT(st.sales_person SEPARATOR ', ') AS sales_person_list,
+
+#             si.name AS invoice_id,
+#             si.grand_total AS invoice_total,
+#             si.posting_date AS invoice_date,
+#             si.docstatus AS invoice_doc_status,
+#             si.due_date AS invoice_due_date,
+#             si.workflow_state AS invoice_workflow_status,
+
+#             sii.item_code AS item_name,
+#             sii.qty AS item_quantity,
+#             sii.uom,
+#             sii.rate
+
+#         FROM
+#             `tabSales Order` AS so
+#         LEFT JOIN
+#             `tabSales Invoice Item` AS sii ON sii.sales_order = so.name
+#         LEFT JOIN
+#             `tabSales Invoice` AS si ON sii.parent = si.name
+
+#         -- Join Sales Team table to get Salespersons for the Sales Order
+#         LEFT JOIN
+#             `tabSales Team` AS st ON st.parent = so.name
+
+#         WHERE
+#             so.name = %(sales_order_id)s
+
+#         -- Pagination Filters
+#         GROUP BY
+#             so.name, si.name, sii.item_code
+#         LIMIT %(limit)s OFFSET %(offset)s;
+#         """,
+#         {
+#             "sales_order_id": order_id,
+#             "limit": limit,
+#             "offset": offset
+#         },
+#         as_dict=True
+#     )
+
+#     # Restructure the result
+#     invoice_map = {}
+#     order_items = []
+
+
+#     for row in so_details:
+#         invoice_id = row['invoice_id']
+
+#         # Check if the invoice is already added, if not create a new entry
+#         if invoice_id and invoice_id not in invoice_map:
+#             invoice_map[invoice_id] = {
+#                 'invoice_id': invoice_id,
+#                 'invoice_total': row['invoice_total'],
+#                 'invoice_date': row['invoice_date'],
+#                 'invoice_doc_status': row['invoice_doc_status'],
+#                 'invoice_due_date': row['invoice_due_date'],
+#                 'invoice_workflow_status': row['invoice_workflow_status'],
+#                 'items': []
+#             }
+
+#             # Add the items to the relevant invoice
+#             invoice_map[invoice_id]['items'].append({
+#                 'item_name': row['item_name'],
+#                 'item_quantity': row['item_quantity'],
+#                 'uom': row['uom'],
+#                 'rate': row['rate']
+#             })
+
+#     # Prepare the final result: order details with sales invoices as a list
+#     result = {
+#         'order_id': so_details[0]['order_id'] if so_details else None,
+#         'customer_name': so_details[0]['customer_name'] if so_details else None,
+#         'order_date': so_details[0]['order_date'] if so_details else None,
+#         'order_grand_total': so_details[0]['order_grand_total'] if so_details else None,
+#         'order_workflow_status': so_details[0]['order_workflow_status'] if so_details else None,
+#         'order_doc_status': so_details[0]['order_doc_status'] if so_details else None,
+#         'sales_person_list': so_details[0]['sales_person_list'] if so_details else None,
+#         'invoices': list(invoice_map.values())
+#     }
+
+#     return result
 
 
 @frappe.whitelist()
@@ -646,3 +781,105 @@ def get_customer_details(customer_id: str):
     })
 
     return customer_details
+
+
+
+
+
+
+"""
+API to create a Customer record.
+"""
+
+@frappe.whitelist(allow_guest=True)
+def create_customer():
+    
+    data = frappe.local.form_dict or {}
+
+    # Validate required fields
+    required_fields = ["name", "cust_group", "tax_id", "address_fields", "contact_details"]
+    for field in required_fields:
+        if field not in data:
+            frappe.throw(f"Missing required field: {field}")
+
+    # Validate email address format
+    if "email_id" in data.get("contact_details", {}) and not validate_email_address(data["contact_details"]["email_id"]):
+        frappe.throw("Invalid Email Address")
+
+    # Create the customer
+    customer = frappe.get_doc({
+        "doctype": "Customer",
+        "customer_name": data.get("name"),
+        "customer_group": data.get("cust_group"),
+        "tax_id": data.get("tax_id"),
+        "payment_terms": data.get("payment_term_template"),
+        "sales_team": [
+            {
+                "sales_person": data.get("sales_person_email_id"),
+                "allocated_percentage": cint(data.get("contribution_percentage", 100)),
+            }
+        ]
+    })
+    customer.insert()
+
+    # Add Address
+    if "address_fields" in data:
+        address_fields = data["address_fields"]
+        address = frappe.get_doc({
+            "doctype": "Address",
+            "address_line1": address_fields.get("line1"),
+            "address_line2": address_fields.get("line2"),
+            "state": address_fields.get("state"),
+            "country": address_fields.get("country"),
+            "pincode": address_fields.get("pincode"),
+            "city":address_fields.get("city"),
+            "links": [{"link_doctype": "Customer", "link_name": customer.name}]
+        })
+        address.insert()
+
+    # Add Contact
+    if "contact_details" in data:
+        contact_details = data["contact_details"]
+
+        # Create a new Contact document
+        contact = frappe.get_doc({
+            "doctype": "Contact",
+            "links": [{"link_doctype": "Customer", "link_name": customer.name}]
+        })
+
+        contact.first_name = data.get("name")
+        email_id = contact_details.get("email_id")
+        is_primary = contact_details.get("is_primary",0)
+
+        
+        if email_id:
+            contact.append("email_ids", {
+                "email_id": email_id,
+                "is_primary": is_primary  
+            })
+
+        phone = contact_details.get("phone_no")
+        is_primary_phone = contact_details.get("is_primary_phone",0)
+        
+        is_primary_mobile_no = contact_details.get("is_primary_mobile_no",0)
+
+        if phone:
+            contact.append("phone_nos",{
+                "phone": phone,
+                "is_primary_phone": is_primary_phone,  
+                "is_primary_mobile_no": is_primary_mobile_no  
+            })
+        contact.insert()
+    
+    frappe.db.commit()
+    return {"message": "Customer created successfully", "customer_name": customer.name}
+
+
+        
+        
+            
+
+        
+
+
+
