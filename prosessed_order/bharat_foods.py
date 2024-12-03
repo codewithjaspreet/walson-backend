@@ -613,7 +613,7 @@ def get_customer_details(customer_id: str):
             CASE
                 WHEN si.outstanding_amount > 0 THEN 'Unpaid'
                 ELSE 'Paid'
-            END as p`ayment_status
+            END as payment_status
         FROM `tabSales Invoice` si
         WHERE si.customer = %s
         ORDER BY si.posting_date DESC
