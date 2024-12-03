@@ -383,6 +383,7 @@ def get_order_details(order_id: str, limit: int = 10, offset: int = 0):
             so.transaction_date AS order_date,
             so.grand_total AS order_grand_total,
             so.workflow_state AS order_workflow_status,
+            so.status AS workflow_status,
             so.docstatus AS order_doc_status,
 
             -- Fetch Sales Team Members (Salespersons)
@@ -445,11 +446,13 @@ def get_order_details(order_id: str, limit: int = 10, offset: int = 0):
             'quantity_in_stock_uom': row['quantity_in_stock_uom'],
             'rate': row['rate'],
             'amount': row['amount'],
-            'delivered_quantity': row['delivered_quantity'],
+            'delivered_quantity': row['delivered_quantity']
+
         })
 
-        # Process invoices
         invoice_id = row['invoice_id']
+
+        # Check if the invoice is already added, if not create a new entry
         if invoice_id and invoice_id not in invoice_map:
             invoice_map[invoice_id] = {
                 'invoice_id': invoice_id,
@@ -461,18 +464,14 @@ def get_order_details(order_id: str, limit: int = 10, offset: int = 0):
                 'items': []
             }
 
-        # Add invoice items
-        if invoice_id:
+            # Add the items to the relevant invoice
             invoice_map[invoice_id]['items'].append({
-                'item_code': row['item_code'],
                 'item_name': row['item_name'],
                 'item_quantity': row['item_quantity'],
                 'uom': row['uom'],
-                'quantity_in_stock_uom': row['quantity_in_stock_uom'],
-                'rate': row['rate'],
-                'amount': row['amount'],
-                'delivered_quantity': row['delivered_quantity'],
+                'rate': row['rate']
             })
+
 
     # Prepare the final result
     result = {
@@ -483,6 +482,9 @@ def get_order_details(order_id: str, limit: int = 10, offset: int = 0):
         'order_workflow_status': so_details[0]['order_workflow_status'] if so_details else None,
         'order_doc_status': so_details[0]['order_doc_status'] if so_details else None,
         'sales_person_list': so_details[0]['sales_person_list'] if so_details else None,
+
+        "workflow_status":so_details[0]['workflow_status'] if so_details else None,
+
         'order_items': order_items,
         'invoices': list(invoice_map.values()),
     }
@@ -492,7 +494,7 @@ def get_order_details(order_id: str, limit: int = 10, offset: int = 0):
 
 
 
-
+        
 
 # @frappe.whitelist()
 # def get_order_details(order_id:str, limit:int=10, offset:int=0):
@@ -551,6 +553,8 @@ def get_order_details(order_id: str, limit: int = 10, offset: int = 0):
 
 #     # Restructure the result
 #     invoice_map = {}
+#     order_items = []
+
 
 #     for row in so_details:
 #         invoice_id = row['invoice_id']
