@@ -1,23 +1,24 @@
 {
- "attach_print": 0,
+ "attach_print": 1,
  "channel": "Email",
- "condition": "",
+ "condition": "doc.workflow_state == \"Invoiced\"",
  "creation": "2024-08-13 11:51:58.573021",
  "days_in_advance": 0,
  "docstatus": 0,
  "doctype": "Notification",
  "document_type": "Sales Invoice",
- "enabled": 0,
+ "enabled": 1,
  "event": "Value Change",
  "idx": 0,
  "is_standard": 1,
- "message": "<p>Hello {{ doc.owner }},</p>\r\n\r\n<p>A new invoice has been created for one of your customers. Please find the invoice details below for your records:</p>\r\n\r\n<ul>\r\n    <li><strong>Customer Name:</strong> {{ doc.customer_name }}</li>\r\n    <li><strong>Invoice Number:</strong> {{ doc.name }}</li>\r\n    <li><strong>Invoice Date:</strong> {{ doc.posting_date }}</li>\r\n    <li><strong>Due Date:</strong> {{ doc.due_date }}</li>\r\n    <li><strong>Amount Due:</strong> {{ doc.grand_total }}</li>\r\n</ul>\r\n\r\n<p>You can view the full invoice here: <a href=\"{{ doc.get_url() }}\">Link to Invoice</a></p>\r\n\r\n<p>Please follow up with the customer to ensure they have received the invoice and to address any potential questions they might have.</p>\r\n\r\n<p>Thank you for your continued efforts and dedication.</p>\r\n\r\n<p>Best regards,</p>\r\n<p>Bharat Foods</p>\r\n",
+ "message": "<p>Hello {{ doc.owner }},</p>\n\n<p>A new invoice has been created for one of your customers. Please find the invoice details below for your records:</p>\n\n<ul>\n    <li><strong>Customer Name:</strong> {{ doc.customer_name }}</li>\n    <li><strong>Invoice Number:</strong> {{ doc.name }}</li>\n    <li><strong>Invoice Date:</strong> {{ doc.posting_date }}</li>\n    <li><strong>Due Date:</strong> {{ doc.due_date }}</li>\n    <li><strong>Amount Due:</strong> {{ doc.grand_total }}</li>\n</ul>\n\n<p>You can view the full invoice here: <a href=\"{{ doc.get_url() }}\">Link to Invoice</a></p>\n\n<p>Please follow up with the customer to ensure they have received the invoice and to address any potential questions they might have.</p>\n\n<p>Thank you for your continued efforts and dedication.</p>\n\n<p>Best regards,</p>\n\n<p>Bharat Foods</p>\n\n<p>Powered By\n<a href=\"https://www.prosessed.com/\">prosessed.com</a></p>\n",
  "message_type": "Markdown",
- "modified": "2024-11-13 23:54:10.815051",
- "modified_by": "Administrator",
+ "modified": "2024-12-05 19:02:12.090504",
+ "modified_by": "navneet@prosessed.com",
  "module": "Prosessed Order",
  "name": "Sales Invoice for Sales Rep",
  "owner": "madhavan.t@prosessed.com",
+ "print_format": "Tax Invoice",
  "recipients": [
   {
    "receiver_by_document_field": "owner"
@@ -27,6 +28,6 @@
  "send_to_all_assignees": 0,
  "sender": "Bharat Foods Support",
  "sender_email": "support@bharatfoodsaus.com",
- "subject": "New Invoice Created for {{ doc.customer_name }} - Invoice #{{ doc.name }}",
+ "subject": "Invoice for {{ doc.customer_name }} - Invoice #{{ doc.name }}",
  "value_changed": "workflow_state"
 }

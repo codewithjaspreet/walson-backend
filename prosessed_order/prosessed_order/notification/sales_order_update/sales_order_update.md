@@ -22,6 +22,7 @@
 </table>
 
 <p><strong>Total Amount: {{ doc.grand_total }}</strong></p>
+
 <p><strong>Expected Delivery Date: {{ doc.delivery_date or "To be confirmed" }}</strong></p>
 
 <p>We appreciate your business and look forward to serving you again.</p>
@@ -29,6 +30,5 @@
 <p>Best regards,<br>
 Bharat Foods</p>
 
-
-Powered By
-<a href="https://www.prosessed.com/">prosessed.com</a>
+<p>Powered By
+<a href="https://www.prosessed.com/">prosessed.com</a></p>

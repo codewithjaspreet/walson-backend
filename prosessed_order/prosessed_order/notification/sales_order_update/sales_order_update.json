@@ -1,5 +1,5 @@
 {
- "attach_print": 0,
+ "attach_print": 1,
  "channel": "Email",
  "condition": "",
  "creation": "2024-08-02 11:36:11.349609",
@@ -8,17 +8,17 @@
  "doctype": "Notification",
  "document_type": "Sales Order",
  "enabled": 1,
- "event": "Submit",
+ "event": "New",
  "idx": 1,
  "is_standard": 1,
- "message": "<p>Dear {{ doc.customer_name }},</p>\r\n\r\n<p>Thank you for your order. We are pleased to confirm your sales order with the following details:</p>\r\n\r\n<table border=\"1\" cellpadding=\"5\" cellspacing=\"0\" width=\"100%\">\r\n  <tr>\r\n    <th>Item</th>\r\n    <th>UOM</th>\r\n    <th>Quantity</th>\r\n    <th>Rate</th>\r\n    <th>Total</th>\r\n  </tr>\r\n  {% for item in doc.items %}\r\n  <tr>\r\n    <td>{{ item.item_name }}</td>\r\n    <td>{{ item.uom }}</td>\r\n    <td>{{ item.qty }}</td>\r\n    <td>{{ item.rate }}</td>\r\n    <td>{{ item.amount }}</td>\r\n  </tr>\r\n  {% endfor %}\r\n</table>\r\n\r\n<p><strong>Total Amount: {{ doc.grand_total }}</strong></p>\r\n<p><strong>Expected Delivery Date: {{ doc.delivery_date or \"To be confirmed\" }}</strong></p>\r\n\r\n<p>We appreciate your business and look forward to serving you again.</p>\r\n\r\n<p>Best regards,<br>\r\nBharat Foods</p>\r\n\r\n\r\nPowered By\r\n<a href=\"https://www.prosessed.com/\">prosessed.com</a>\r\n",
+ "message": "<p>Dear {{ doc.customer_name }},</p>\n\n<p>Thank you for your order. We are pleased to confirm your sales order with the following details:</p>\n\n<table border=\"1\" cellpadding=\"5\" cellspacing=\"0\" width=\"100%\">\n  <tr>\n    <th>Item</th>\n    <th>UOM</th>\n    <th>Quantity</th>\n    <th>Rate</th>\n    <th>Total</th>\n  </tr>\n  {% for item in doc.items %}\n  <tr>\n    <td>{{ item.item_name }}</td>\n    <td>{{ item.uom }}</td>\n    <td>{{ item.qty }}</td>\n    <td>{{ item.rate }}</td>\n    <td>{{ item.amount }}</td>\n  </tr>\n  {% endfor %}\n</table>\n\n<p><strong>Total Amount: {{ doc.grand_total }}</strong></p>\n\n<p><strong>Expected Delivery Date: {{ doc.delivery_date or \"To be confirmed\" }}</strong></p>\n\n<p>We appreciate your business and look forward to serving you again.</p>\n\n<p>Best regards,<br>\nBharat Foods</p>\n\n<p>Powered By\n<a href=\"https://www.prosessed.com/\">prosessed.com</a></p>\n",
  "message_type": "Markdown",
- "modified": "2024-11-13 23:54:10.611903",
+ "modified": "2024-12-05 18:54:26.207653",
  "modified_by": "Administrator",
  "module": "Prosessed Order",
  "name": "Sales Order Update",
  "owner": "Administrator",
- "print_format": "Bharat Foods Sales Order",
+ "print_format": "Order Confirmation",
  "recipients": [
   {
    "cc": "{{ frappe.db.get_value(\"User\", doc.owner, \"email\") }}",
@@ -27,7 +27,7 @@
  ],
  "send_system_notification": 0,
  "send_to_all_assignees": 0,
- "sender": "Bharat Foods Support",
- "sender_email": "support@bharatfoodsaus.com",
+ "sender": "Stage Ordering Platform",
+ "sender_email": "care@prosessed.com",
  "subject": "Order Confirmation - {{ doc.name }}"
 }
