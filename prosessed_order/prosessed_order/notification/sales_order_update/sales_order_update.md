@@ -28,7 +28,7 @@
 <p>We appreciate your business and look forward to serving you again.</p>
 
 <p>Best regards,<br>
-Bharat Foods</p>
+Joyco Exports</p>
 
 <p>Powered By
 <a href="https://www.prosessed.com/">prosessed.com</a></p>
