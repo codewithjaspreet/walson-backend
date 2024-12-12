@@ -18,7 +18,7 @@
  "is_hidden": 0,
  "label": "Category",
  "links": [],
- "modified": "2024-10-09 22:19:58.234513",
+ "modified": "2024-12-09 23:06:24.285889",
  "modified_by": "navneet@prosessed.com",
  "module": "Prosessed Order",
  "name": "Category",
@@ -81,7 +81,7 @@
  "public": 1,
  "quick_lists": [],
  "roles": [],
- "sequence_id": 9.0,
+ "sequence_id": 10.0,
  "shortcuts": [],
  "title": "Category"
 }

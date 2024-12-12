@@ -13,7 +13,7 @@
  "is_hidden": 0,
  "label": "BF Warehouse",
  "links": [],
- "modified": "2024-10-09 22:19:21.414424",
+ "modified": "2024-12-09 23:06:26.823519",
  "modified_by": "navneet@prosessed.com",
  "module": "Prosessed Order",
  "name": "BF Warehouse",
@@ -36,7 +36,7 @@
    "role": "Warehouse Manager"
   }
  ],
- "sequence_id": 27.0,
+ "sequence_id": 25.0,
  "shortcuts": [
   {
    "color": "Grey",
