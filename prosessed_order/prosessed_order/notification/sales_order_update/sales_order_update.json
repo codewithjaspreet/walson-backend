@@ -11,10 +11,10 @@
  "event": "New",
  "idx": 1,
  "is_standard": 1,
- "message": "<p>Dear {{ doc.customer_name }},</p>\n\n<p>Thank you for your order. We are pleased to confirm your sales order with the following details:</p>\n\n<table border=\"1\" cellpadding=\"5\" cellspacing=\"0\" width=\"100%\">\n  <tr>\n    <th>Item</th>\n    <th>UOM</th>\n    <th>Quantity</th>\n    <th>Rate</th>\n    <th>Total</th>\n  </tr>\n  {% for item in doc.items %}\n  <tr>\n    <td>{{ item.item_name }}</td>\n    <td>{{ item.uom }}</td>\n    <td>{{ item.qty }}</td>\n    <td>{{ item.rate }}</td>\n    <td>{{ item.amount }}</td>\n  </tr>\n  {% endfor %}\n</table>\n\n<p><strong>Total Amount: {{ doc.grand_total }}</strong></p>\n\n<p><strong>Expected Delivery Date: {{ doc.delivery_date or \"To be confirmed\" }}</strong></p>\n\n<p>We appreciate your business and look forward to serving you again.</p>\n\n<p>Best regards,<br>\nBharat Foods</p>\n\n<p>Powered By\n<a href=\"https://www.prosessed.com/\">prosessed.com</a></p>\n",
+ "message": "<p>Dear {{ doc.customer_name }},</p>\n\n<p>Thank you for your order. We are pleased to confirm your sales order with the following details:</p>\n\n<table border=\"1\" cellpadding=\"5\" cellspacing=\"0\" width=\"100%\">\n  <tr>\n    <th>Item</th>\n    <th>UOM</th>\n    <th>Quantity</th>\n    <th>Rate</th>\n    <th>Total</th>\n  </tr>\n  {% for item in doc.items %}\n  <tr>\n    <td>{{ item.item_name }}</td>\n    <td>{{ item.uom }}</td>\n    <td>{{ item.qty }}</td>\n    <td>{{ item.rate }}</td>\n    <td>{{ item.amount }}</td>\n  </tr>\n  {% endfor %}\n</table>\n\n<p><strong>Total Amount: {{ doc.grand_total }}</strong></p>\n\n<p><strong>Expected Delivery Date: {{ doc.delivery_date or \"To be confirmed\" }}</strong></p>\n\n<p>We appreciate your business and look forward to serving you again.</p>\n\n<p>Best regards,<br>\nJoyco Exports</p>\n\n<p>Powered By\n<a href=\"https://www.prosessed.com/\">prosessed.com</a></p>\n",
  "message_type": "Markdown",
- "modified": "2024-12-05 18:54:26.207653",
- "modified_by": "Administrator",
+ "modified": "2024-12-11 20:56:45.064712",
+ "modified_by": "tejaswi.r@prosessed.com",
  "module": "Prosessed Order",
  "name": "Sales Order Update",
  "owner": "Administrator",
@@ -27,7 +27,7 @@
  ],
  "send_system_notification": 0,
  "send_to_all_assignees": 0,
- "sender": "Stage Ordering Platform",
+ "sender": "Joyco Exports via Prosessed",
  "sender_email": "care@prosessed.com",
  "subject": "Order Confirmation - {{ doc.name }}"
 }
