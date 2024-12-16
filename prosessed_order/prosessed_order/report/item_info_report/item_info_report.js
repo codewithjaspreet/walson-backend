@@ -4,32 +4,39 @@ frappe.query_reports["Item Info report"] = {
     onload: function(report){
 
     },
-	// Add filters for Item Group, Item Name, and Brand
-    filters: [
-	        {
-	            fieldname: "item_group",
-	            label: __("Item Group"),
-	            fieldtype: "Link",
-	            options: "Item Group",
-	            default: "",
-	            reqd: 0  // Set to 1 if you want it to be mandatory
-	        },
-	        {
-	            fieldname: "item_name",
-	            label: __("Item Name"),
-	            fieldtype: "Data",
-	            default: "",
-	            reqd: 0  // Set to 1 if you want it to be mandatory
-	        },
-	        {
-	            fieldname: "brand",
-	            label: __("Brand"),
-	            fieldtype: "Link",
-	            options: "Brand",
-	            default: "",
-	            reqd: 0  // Set to 1 if you want it to be mandatory
-	        }
-	    ],
+	filters: [
+		    {
+		        fieldname: "item_group",
+		        label: __("Item Group"),
+		        fieldtype: "Link",
+		        options: "Item Group",
+		        default: "",
+		        reqd: 0  // Set to 1 if you want it to be mandatory
+		    },
+		    {
+		        fieldname: "item_name",
+		        label: __("Item Name"),
+		        fieldtype: "Data",
+		        default: "",
+		        reqd: 0  // Set to 1 if you want it to be mandatory
+		    },
+		    {
+		        fieldname: "brand",
+		        label: __("Brand"),
+		        fieldtype: "Link",
+		        options: "Brand",
+		        default: "",
+		        reqd: 0  // Set to 1 if you want it to be mandatory
+		    },
+		    {
+		        fieldname: "stock_available",
+		        label: __("Stock Available"),
+		        fieldtype: "Select",
+		        options: ["", "Yes", "No"],  // Empty option allows for no filter
+		        default: "",
+		        reqd: 0  // Set to 1 if you want it to be mandatory
+		    }
+		],
 
 
 

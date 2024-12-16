@@ -2,6 +2,9 @@ import frappe
 from frappe import _
 
 def execute(filters=None):
+
+
+
 	columns = get_columns()
 	data = get_data(filters)
 
@@ -23,12 +26,22 @@ def get_columns():
 	]
 
 def get_data(filters):
-    # Retrieve filters from the report
+    """
+    Fetch data based on filters for item details including stock, price, and tax template.
+    
+    Args:
+        filters (dict): A dictionary containing filter values like item_group, item_name, brand, stock_available.
+    
+    Returns:
+        list[dict]: A list of dictionaries containing query results.
+    """
+    # Extract filter values
     item_group = filters.get("item_group")
     item_name = filters.get("item_name")
     brand = filters.get("brand")
-    
-    # Prepare filters for the frappe.get_all query
+    stock_available = filters.get("stock_available")
+
+    # Initialize query filters
     query_filters = {"disabled": 0}
     if item_group:
         query_filters["item_group"] = item_group
@@ -37,63 +50,107 @@ def get_data(filters):
     if brand:
         query_filters["brand"] = brand
 
-    # Query the Item doctype with the applied filters
-    items = frappe.get_all(
-        "Item",
-        filters=query_filters,
-        fields=["item_group", "name as item_code", "item_name", "stock_uom", "sales_uom", "brand"]
-    )
+    # Determine stock condition
+    stock_condition = ""
+    if stock_available == "Yes":
+        stock_condition = "HAVING stock_qty > 0"
+    elif stock_available == "No":
+        stock_condition = "HAVING stock_qty = 0"
 
-    data = []
-    for item in items:
-        # Get current buying and selling prices from Item Price
-        buying_price = get_item_price(item["item_code"], "Standard Buying")
-        selling_price = get_item_price(item["item_code"], "Standard Selling")
+    # Construct WHERE clause dynamically
+    where_conditions = []
+    values = {}
+    for key, value in query_filters.items():
+        if isinstance(value, list) and value[0].lower() == "like":
+            where_conditions.append(f"{key} LIKE %(key_{key})s")
+            values[f"key_{key}"] = value[1]
+        else:
+            where_conditions.append(f"{key} = %(key_{key})s")
+            values[f"key_{key}"] = value
 
-        # Get current stock quantity
-        stock_qty = get_stock_qty(item["item_code"])
+    # Combine WHERE clause
+    where_clause = f"WHERE {' AND '.join(where_conditions)}" if where_conditions else ""
 
-        # Calculate the average valuation rate from the Bin doctype for the item
-        avg_valuation_rate = frappe.db.sql("""
-            SELECT AVG(valuation_rate) 
-            FROM `tabBin`
-            WHERE item_code = %s
-        """, (item["item_code"],))[0][0] or 0  # Default to 0 if no valuation rate is found
+    # SQL query with dynamic WHERE clause and optional stock condition
+    query = f"""
+        SELECT 
+            i.item_group,
+            i.name AS item_code,
+            i.item_name,
+            i.stock_uom,
+            i.sales_uom,
+            i.brand,
+            CASE 
+                WHEN ip.buying = 1 THEN ip.price_list_rate
+                ELSE NULL
+            END AS buying_price,
+            CASE 
+                WHEN ip.selling = 1 THEN ip.price_list_rate
+                ELSE NULL
+            END AS selling_price,
+            COALESCE(SUM(b.actual_qty), 0) AS stock_qty,
+            it.item_tax_template AS tax_template
+        FROM 
+            `tabItem` i
+        LEFT JOIN 
+            `tabItem Price` ip
+        ON 
+            i.name = ip.item_code
+        LEFT JOIN 
+            `tabBin` b
+        ON 
+            i.name = b.item_code
+        LEFT JOIN 
+            `tabItem Tax` it
+        ON 
+            i.name = it.parent
+        {where_clause}
+        GROUP BY 
+            i.item_group, 
+            i.name, 
+            i.item_name, 
+            i.stock_uom, 
+            i.sales_uom, 
+            i.brand, 
+            ip.buying, 
+            ip.selling, 
+            ip.price_list_rate
+        {stock_condition};
+    """
 
-        data.append({
-            "item_group": item["item_group"],
-            "item_code": item["item_code"],
-            "item_name": item["item_name"],
-            "stock_uom": item["stock_uom"],
-            "buying_price": buying_price,
-            "selling_price": selling_price,
-            "stock_qty": stock_qty,
-            "sales_uom": item["sales_uom"],
-            "brand": item.get("brand"),
-            "valuation_rate": avg_valuation_rate
-        })
+    # Execute the query
+    try:
+        result = frappe.db.sql(query, values, as_dict=True)
+    except Exception as e:
+        frappe.log_error(f"Query Execution Error: {e}", "Get Data Query")
+        result = []
 
-    return data
+    # Return the query results
+    return result
+
+    
+
+       
+   
+
+    
+
+
+
+   
+
+
+    
+
+
+    
 
 
 
 
-def get_item_price(item_code, price_list):
-	price = frappe.db.get_value("Item Price", {
-		"item_code": item_code,
-		"price_list": price_list,
-		"selling": 1 if price_list == "Standard Selling" else 0,
-		"buying": 1 if price_list == "Standard Buying" else 0
-	}, "price_list_rate")
-	return price or 0
 
-def get_stock_qty(item_code):
-	stock_qty = frappe.db.sql("""
-		SELECT SUM(actual_qty) AS stock_qty
-		FROM `tabBin`
-		WHERE item_code=%s
-	""", item_code)
-	return stock_qty[0][0] if stock_qty else 0
+
+
 
 
 @frappe.whitelist()
