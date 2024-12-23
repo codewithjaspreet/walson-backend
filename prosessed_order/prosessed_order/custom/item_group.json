@@ -83,7 +83,6 @@
    "dt": "Item Group",
    "fetch_from": null,
    "fetch_if_empty": 0,
-   "creation": "2024-09-14 20:15:51.585398",
    "fieldname": "custom_hassubcategories",
    "fieldtype": "Check",
    "hidden": 0,
@@ -946,15 +945,7 @@
    "property": "field_order",
    "property_type": "Data",
    "row_name": null,
-   "value": "[\"gs\", \"item_group_name\", \"parent_item_group\", \"is_group\", \"image\", \"column_break_5\", \"hassubcategories\", \"defaults\", \"item_group_defaults\", \"sec_break_taxes\", \"taxes\", \"custom_website_settings\", \"show_in_website\", \"route\", \"website_title\", \"description\", \"website_specifications\", \"website_filters_section\", \"filter_fields\", \"filter_attributes\", \"include_descendants\", \"column_break_16\", \"weightage\", \"slideshow\", \"lft\", \"old_parent\", \"rgt\"]"
-   "modified": "2024-12-23 19:19:30.729287",
-   "modified_by": "Administrator",
-   "module": null,
-   "name": "Item Group-main-field_order",
-   "owner": "jaspreet.s@prosessed.com",
-   "property": "field_order",
-   "property_type": "Data",
-   "row_name": null,
+   "value": "[\"gs\", \"item_group_name\", \"parent_item_group\", \"is_group\", \"image\", \"hassubcategories\", \"column_break_5\", \"defaults\", \"item_group_defaults\", \"sec_break_taxes\", \"taxes\", \"custom_website_settings\", \"show_in_website\", \"route\", \"website_title\", \"description\", \"website_specifications\", \"website_filters_section\", \"filter_fields\", \"filter_attributes\", \"include_descendants\", \"column_break_16\", \"weightage\", \"slideshow\", \"lft\", \"old_parent\", \"rgt\"]"
   },
   {
    "_assign": null,
@@ -978,8 +969,7 @@
    "property_type": "Check",
    "row_name": null,
    "value": "1"
-
- }
-],
+  }
+ ],
  "sync_on_migrate": 1
 }
