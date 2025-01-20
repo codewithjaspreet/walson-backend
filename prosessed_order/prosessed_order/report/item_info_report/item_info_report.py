@@ -25,58 +25,41 @@ def get_columns():
 		{"label": _("Valuation Rate"), "fieldname": "valuation_rate", "fieldtype": "Float", "width": 100},
 	]
 
+
+
+
 def get_data(filters):
-    """
-    Fetch data based on filters for item details including stock, price, and tax template.
-    
-    Args:
-        filters (dict): A dictionary containing filter values like item_group, item_name, brand, stock_available.
-    
-    Returns:
-        list[dict]: A list of dictionaries containing query results.
-    """
     # Extract filter values
     item_group = filters.get("item_group")
     item_name = filters.get("item_name")
     brand = filters.get("brand")
     stock_available = filters.get("stock_available")
 
-    # Initialize query filters
-    query_filters = {"disabled": 0}
-    if item_group:
-        query_filters["item_group"] = item_group
-    if item_name:
-        query_filters["item_name"] = ["like", f"%{item_name}%"]
-    if brand:
-        query_filters["brand"] = brand
-
-    # Determine stock condition
-    stock_condition = ""
-    if stock_available == "Yes":
-        stock_condition = "HAVING stock_qty > 0"
-    elif stock_available == "No":
-        stock_condition = "HAVING stock_qty = 0"
-
-    # Construct WHERE clause dynamically
-    where_conditions = []
+    # Initialize the where clause and values
+    conditions = []
     values = {}
-    for key, value in query_filters.items():
-        if isinstance(value, list) and value[0].lower() == "like":
-            where_conditions.append(f"{key} LIKE %(key_{key})s")
-            values[f"key_{key}"] = value[1]
-        else:
-            where_conditions.append(f"{key} = %(key_{key})s")
-            values[f"key_{key}"] = value
 
-    # Combine WHERE clause
-    where_clause = f"WHERE {' AND '.join(where_conditions)}" if where_conditions else ""
+    if item_group:
+        conditions.append("i.item_group = %(item_group)s")
+        values["item_group"] = item_group
+    if item_name:
+        conditions.append("i.item_name LIKE %(item_name)s")
+        values["item_name"] = f"%{item_name}%"
+    if brand:
+        conditions.append("i.brand = %(brand)s")
+        values["brand"] = brand
+    if stock_available:
+        conditions.append("b.actual_qty > 0")
 
-    # SQL query with dynamic WHERE clause and optional stock condition
+    # Combine conditions into the where clause
+    where_clause = f"WHERE {' AND '.join(conditions)}" if conditions else ""
+
+    # Construct SQL query
     query = f"""
         SELECT 
             i.item_group,
             i.name AS item_code,
-            i.item_name,
+            i.item_name AS item_name,
             i.stock_uom,
             i.sales_uom,
             i.brand,
@@ -89,21 +72,24 @@ def get_data(filters):
                 ELSE NULL
             END AS selling_price,
             COALESCE(SUM(b.actual_qty), 0) AS stock_qty,
-            it.item_tax_template AS tax_template
+            COALESCE(AVG(b.actual_qty), 0) AS valuation_rate,
+            it.item_tax_template AS tax_template,
+            iu.conversion_factor,
+            iu.uom
         FROM 
             `tabItem` i
         LEFT JOIN 
             `tabItem Price` ip
-        ON 
-            i.name = ip.item_code
+            ON i.name = ip.item_code
         LEFT JOIN 
             `tabBin` b
-        ON 
-            i.name = b.item_code
+            ON i.name = b.item_code
         LEFT JOIN 
             `tabItem Tax` it
-        ON 
-            i.name = it.parent
+            ON i.name = it.parent
+        LEFT JOIN 
+            `tabUOM Conversion Detail` iu
+            ON i.name = iu.parent
         {where_clause}
         GROUP BY 
             i.item_group, 
@@ -114,19 +100,33 @@ def get_data(filters):
             i.brand, 
             ip.buying, 
             ip.selling, 
-            ip.price_list_rate
-        {stock_condition};
+            ip.price_list_rate,
+            iu.conversion_factor,
+            iu.uom,
+            it.item_tax_template;
     """
 
-    # Execute the query
-    try:
-        result = frappe.db.sql(query, values, as_dict=True)
-    except Exception as e:
-        frappe.log_error(f"Query Execution Error: {e}", "Get Data Query")
-        result = []
+    
+    # Execute SQL query
+    data = frappe.db.sql(query, values, as_dict=True)
 
-    # Return the query results
-    return result
+    # Process results to merge duplicate entries
+    result = {}
+    for item in data:
+        item_code = item['item_code']
+        if item_code not in result:
+            result[item_code] = item
+        else:
+            # Merge values from the duplicate record
+            for key in ['buying_price', 'selling_price']:
+                if result[item_code][key] is None:
+                    result[item_code][key] = item[key]
+
+    # Convert back to list
+    filtered_data = list(result.values())
+
+    # Return the processed query results
+    return filtered_data
 
     
 
@@ -154,49 +154,94 @@ def get_data(filters):
 
 
 @frappe.whitelist()
-def update_item_price(name, value):
+def update_item_price(name, value, price_list="Standard Buying"):
     try:
-        # Fetch the document for the specific Item Price by item_code
-        item_price = frappe.get_doc("Item Price", {"item_code": name,"buying":1})
+        # Check if the item price exists for the given item_code and buying flag
+        item_price = frappe.get_all(
+            "Item Price", 
+            filters={"item_code": name, "buying": 1, "price_list": price_list}, 
+            fields=["name"]
+        )
+        
+        if item_price:
+            # Fetch the document for the existing Item Price
+            item_price_doc = frappe.get_doc("Item Price", item_price[0]["name"])
 
-        # Update the price_list_rate field
-        item_price.price_list_rate = value
+            # Update the price_list_rate field
+            item_price_doc.price_list_rate = value
 
-        # Save the changes
-        item_price.save()
+            # Save the changes
+            item_price_doc.save()
+            message = "Item Price updated successfully for Buying."
+        else:
+            # Create a new Item Price record if none exists
+            item_price_doc = frappe.get_doc({
+                "doctype": "Item Price",
+                "item_code": name,
+                "price_list_rate": value,
+                "price_list": price_list,
+                "buying": 1,
+                "selling": 0
+            })
+
+            # Insert the new record
+            item_price_doc.insert()
+            message = "Item Price created successfully for Buying."
 
         # Commit the changes to the database
         frappe.db.commit()
 
-        return {"status": "success", "message": "Item Price updated successfully For Buying."}
+        return {"status": "success", "message": message}
     except Exception as e:
-        # Return an error message if something goes wrong
-        frappe.log_error(f"Error updating Item Price: {str(e)}", "Update Item Price Error")
-        return {"status": "error", "message": f"Error updating Item Price: {str(e)}"}
+        # Log and return an error message if something goes wrong
+        frappe.log_error(f"Error updating or creating Item Price: {str(e)}", "Update or Create Item Price Error")
+        frappe.throw(f"Error updating or creating Item Price: {str(e)}")
 
-	
 
 
 @frappe.whitelist()
-def update_item_price_selling(name, value):
+def update_item_price_selling(name, value, price_list="Standard Selling"):
     try:
-        # Fetch the document for the specific Item Price by item_code
-        item_price = frappe.get_doc("Item Price", {"item_code": name,"selling":1})
-        # Update the price_list_rate field
-        item_price.price_list_rate = value
-        # Save the changes
-        item_price.save()
+        # Check if the item price exists for the given item_code and selling flag
+        item_price = frappe.get_all(
+            "Item Price", 
+            filters={"item_code": name, "selling": 1, "price_list": price_list}, 
+            fields=["name"]
+        )
+        
+        if item_price:
+            # Fetch the document for the existing Item Price
+            item_price_doc = frappe.get_doc("Item Price", item_price[0]["name"])
+
+            # Update the price_list_rate field
+            item_price_doc.price_list_rate = value
+
+            # Save the changes
+            item_price_doc.save()
+            message = "Item Price updated successfully for Selling."
+        else:
+            # Create a new Item Price record if none exists
+            item_price_doc = frappe.get_doc({
+                "doctype": "Item Price",
+                "item_code": name,
+                "price_list_rate": value,
+                "price_list": price_list,
+                "buying": 0,
+                "selling": 1
+            })
+
+            # Insert the new record
+            item_price_doc.insert()
+            message = "Item Price created successfully for Selling."
+
         # Commit the changes to the database
         frappe.db.commit()
-        return {"status": "success", "message": "Item Price updated successfully For Selling."}
+
+        return {"status": "success", "message": message}
     except Exception as e:
-        # Return an error message if something goes wrong
-        frappe.log_error(f"Error updating Item Price: {str(e)}", "Update Item Price Error")
-        return {"status": "error", "message": f"Error updating Item Price: {str(e)}"}
-
-	
-
-	
+        # Log and return an error message if something goes wrong
+        frappe.log_error(f"Error updating or creating Item Price: {str(e)}", "Update or Create Item Price Error")
+        frappe.throw(f"Error updating or creating Item Price: {str(e)}")
 
 		
 
