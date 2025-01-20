@@ -1,0 +1,33 @@
+{
+ "chart_name": "Sales Person",
+ "chart_type": "Report",
+ "creation": "2024-12-19 01:04:26.606762",
+ "docstatus": 0,
+ "doctype": "Dashboard Chart",
+ "dynamic_filters_json": "{}",
+ "filters_json": "{}",
+ "group_by_type": "Count",
+ "idx": 0,
+ "is_public": 0,
+ "is_standard": 1,
+ "modified": "2024-12-19 01:09:23.679378",
+ "modified_by": "Administrator",
+ "module": "Prosessed Order",
+ "name": "Sales Person",
+ "number_of_groups": 0,
+ "owner": "Administrator",
+ "report_name": "Sales Person Analysis",
+ "roles": [],
+ "time_interval": "Daily",
+ "timeseries": 0,
+ "timespan": "Last Year",
+ "type": "Bar",
+ "use_report_chart": 0,
+ "x_field": "order_date",
+ "y_axis": [
+  {
+   "color": "#761ACB",
+   "y_field": "order_count"
+  }
+ ]
+}
