@@ -472,9 +472,14 @@ def send_set_password_email(email, customer_name):
     # Get the current site URL
     site_url = frappe.utils.get_url()
 
-    # Construct the reset password URL
-    reset_password_url = f"{site_url}/reset_password?email={email}"
 
+    
+
+
+    # Construct the reset password URL
+    reset_password_url = f"{site_url}/login?redirect-to=%2Fapp%2Fhome#forgot"
+
+    # Define email subject and message
     subject = "Set Your Password for Mobile App Access"
     message = f"""
     Dear {customer_name},
@@ -488,7 +493,11 @@ def send_set_password_email(email, customer_name):
     Best regards,
     Your Company Name
     """
-    frappe.sendmail(recipients=email,subject=subject,message=message,now=True)
+    
+    # Send the email
+    frappe.sendmail(recipients=email, subject=subject, message=message, now=True)
+
+
 
 
 def send_app_download_email(email, password):
