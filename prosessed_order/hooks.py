@@ -30,7 +30,9 @@ app_include_css = "/assets/prosessed_order/css/prosessed_order.css"
 # include js in doctype views
 doctype_js = {
                 "Sales Order" : "public/js/sales_order.js",
-                "Sales Invoice" : "public/js/sales_invoice.js"
+                "Sales Invoice" : "public/js/sales_invoice.js",
+                "Item" : "public/js/items.js",
+                "Customer" : "public/js/customer.js"
 			}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
@@ -238,3 +240,26 @@ doc_events = {
 # 	"Logging DocType Name": 30  # days to retain logs
 # }
 
+
+
+
+fixtures = [
+    {
+        "dt": "Custom Field",
+        "filters": [
+            [
+                "dt", "in", ["Customer"]
+            ],
+            [
+                "fieldname", "in", [
+                    
+                    
+                    # Customer
+                    "custom_give_mobile_app_access",
+                    
+                    
+                ]
+            ]
+        ]
+    }
+]

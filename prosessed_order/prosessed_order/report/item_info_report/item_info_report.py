@@ -210,28 +210,21 @@ def update_item_price_selling(name, value, price_list="Standard Selling"):
         )
         
         if item_price:
-            # Fetch the document for the existing Item Price
+            # Fetch and update the existing Item Price document
             item_price_doc = frappe.get_doc("Item Price", item_price[0]["name"])
-
-            # Update the price_list_rate field
             item_price_doc.price_list_rate = value
-
-            # Save the changes
             item_price_doc.save()
             message = "Item Price updated successfully for Selling."
         else:
-            # Create a new Item Price record if none exists
-            item_price_doc = frappe.get_doc({
+            # Create and insert a new Item Price record
+            frappe.get_doc({
                 "doctype": "Item Price",
                 "item_code": name,
                 "price_list_rate": value,
                 "price_list": price_list,
                 "buying": 0,
                 "selling": 1
-            })
-
-            # Insert the new record
-            item_price_doc.insert()
+            }).insert()
             message = "Item Price created successfully for Selling."
 
         # Commit the changes to the database

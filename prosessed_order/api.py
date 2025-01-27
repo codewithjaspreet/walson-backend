@@ -4,11 +4,17 @@ from frappe.utils import cint
 from frappe.utils.nestedset import get_root_of
 from erpnext.stock.utils import scan_barcode
 from typing import Dict, Optional
-
 from urllib.parse import quote
-
-
 from frappe.utils.pdf import get_pdf
+from frappe.model.document import Document
+from frappe.utils import random_string
+import json
+import requests
+
+
+
+
+
 
 
 
@@ -20,7 +26,6 @@ def get_inspection_form_pdf(docname):
 	res["filename"] = f'{docname}.pdf'
 	res["filecontent"] = pdf_file
 	res["type"] =  'pdf'
-
 	frappe.response["message"] = res
 
 @frappe.whitelist(allow_guest=True)
@@ -305,77 +310,264 @@ def get_items(start, page_length, item_group, search_term="", warehouse=""):
 
 @frappe.whitelist(allow_guest=True)
 def get_customer_details(customer_id):
-    # Check if customer is enabled
-    customer = frappe.get_doc("Customer", customer_id)
+	# Check if customer is enabled
+	customer = frappe.get_doc("Customer", customer_id)
 
-    if customer.disabled:
-        frappe.throw("Customer is disabled.")
+	if customer.disabled:
+		frappe.throw("Customer is disabled.")
 
-    # Extracting credit limits from the child table
-    credit_limits = [{"credit_limit": cl.credit_limit} for cl in customer.credit_limits]
+	# Extracting credit limits from the child table
+	credit_limits = [{"credit_limit": cl.credit_limit} for cl in customer.credit_limits]
 
-    # Fetch Customer Details
-    data = {
-        "customer_id": customer.name,
-        "customer_name": customer.customer_name,
-        "customer_group": customer.customer_group,
-        "customer_phone": customer.mobile_no,
-        "customer_email": customer.email_id,
-        "credit_limits": credit_limits,  # List of credit limits from the child table
-        "total_sales_orders": frappe.db.count("Sales Order", filters={"customer": customer.name}),
-        "total_sales_invoices": frappe.db.count("Sales Invoice", filters={"customer": customer.name}),
-    }
+	# Fetch Customer Details
+	data = {
+		"customer_id": customer.name,
+		"customer_name": customer.customer_name,
+		"customer_group": customer.customer_group,
+		"customer_phone": customer.mobile_no,
+		"customer_email": customer.email_id,
+		"credit_limits": credit_limits,  # List of credit limits from the child table
+		"total_sales_orders": frappe.db.count("Sales Order", filters={"customer": customer.name}),
+		"total_sales_invoices": frappe.db.count("Sales Invoice", filters={"customer": customer.name}),
+	}
 
-    # Calculating Total Invoice Amount and Outstanding
-    invoices = frappe.get_all(
-        "Sales Invoice",
-        filters={"customer": customer.name, "docstatus": 1},
-        fields=["name", "grand_total", "outstanding_amount", "posting_date", "due_date", "docstatus"],
-    )
+	# Calculating Total Invoice Amount and Outstanding
+	invoices = frappe.get_all(
+		"Sales Invoice",
+		filters={"customer": customer.name, "docstatus": 1},
+		fields=["name", "grand_total", "outstanding_amount", "posting_date", "due_date", "docstatus"],
+	)
 
-    # Summing invoice amounts and outstanding amounts
-    data["total_invoice_amount"] = sum(inv.grand_total for inv in invoices)
-    data["total_outstanding"] = sum(inv.outstanding_amount for inv in invoices)
+	# Summing invoice amounts and outstanding amounts
+	data["total_invoice_amount"] = sum(inv.grand_total for inv in invoices)
+	data["total_outstanding"] = sum(inv.outstanding_amount for inv in invoices)
 
-    # Build Sales Invoice Data with Outstanding Amount
-    data["sales_invoices"] = []
-    for inv in invoices:
-        data["sales_invoices"].append({
-            "invoice_id": inv.name,
-            "date": inv.posting_date,
-            "workflow_status": inv.get("workflow_state", "N/A"),
-            "docstatus": inv.docstatus,
-            "grand_total": inv.grand_total,
-            "outstanding_amount": inv.outstanding_amount,
-            "due_date": inv.due_date,
-            "payment_status": "Paid" if inv.outstanding_amount == 0 else "Unpaid"
-        })
+	# Build Sales Invoice Data with Outstanding Amount
+	data["sales_invoices"] = []
+	for inv in invoices:
+		data["sales_invoices"].append({
+			"invoice_id": inv.name,
+			"date": inv.posting_date,
+			"workflow_status": inv.get("workflow_state", "N/A"),
+			"docstatus": inv.docstatus,
+			"grand_total": inv.grand_total,
+			"outstanding_amount": inv.outstanding_amount,
+			"due_date": inv.due_date,
+			"payment_status": "Paid" if inv.outstanding_amount == 0 else "Unpaid"
+		})
 
-    # Fetch Payment Entries and include Paid Amount
-    payment_entries = frappe.get_all(
-        "Payment Entry",
-        filters={"party": customer.name, "party_type": "Customer"},
-        fields=["name", "reference_no", "party", "paid_amount"]
-    )
+	# Fetch Payment Entries and include Paid Amount
+	payment_entries = frappe.get_all(
+		"Payment Entry",
+		filters={"party": customer.name, "party_type": "Customer"},
+		fields=["name", "reference_no", "party", "paid_amount"]
+	)
 
-    data["payment_entries"] = [{
-        "payment_entry_id": entry.name,
-        "transaction_reference": entry.reference_no,
-        "party_id": entry.party,
-        "paid_amount": entry.paid_amount,
-        "payment_reference_type": entry.get("reference_type"),
-        "payment_reference_name": entry.get("reference_name")
-    } for entry in payment_entries]
+	data["payment_entries"] = [{
+		"payment_entry_id": entry.name,
+		"transaction_reference": entry.reference_no,
+		"party_id": entry.party,
+		"paid_amount": entry.paid_amount,
+		"payment_reference_type": entry.get("reference_type"),
+		"payment_reference_name": entry.get("reference_name")
+	} for entry in payment_entries]
 
-    # Salespersons and Addresses
-    data["sales_persons_involved"] = [sp.sales_person for sp in customer.sales_team]
-    data["addresses"] = frappe.get_all(
-        "Address",
-        filters={"link_name": customer.name},
-        fields=["address_line1", "city", "country"]
-    )
+	# Salespersons and Addresses
+	data["sales_persons_involved"] = [sp.sales_person for sp in customer.sales_team]
+	data["addresses"] = frappe.get_all(
+		"Address",
+		filters={"link_name": customer.name},
+		fields=["address_line1", "city", "country"]
+	)
 
-    # Payment Terms Template
-    data["payment_terms_template"] = customer.payment_terms
+	# Payment Terms Template
+	data["payment_terms_template"] = customer.payment_terms
 
-    return data
+	return data
+
+
+
+
+
+
+@frappe.whitelist()
+def update_item_price(item_code, price_type, price, uom):
+	if item_code and price_type and price and uom:
+		# Check if Item Price with this item_code and price_list does not exist
+		if not frappe.db.exists("Item Price", {"item_code": item_code, "price_list": price_type}):
+			# If no item price exists, create a new one
+			item_price_doc = frappe.new_doc("Item Price")
+			item_price_doc.item_code = item_code
+			item_price_doc.price_list_rate = float(price)
+			item_price_doc.uom = uom
+			# Set price_list based on price_type and other attributes
+			if price_type == "Standard Buying":
+				item_price_doc.buying = 1
+				item_price_doc.price_list = "Standard Buying"
+			elif price_type == "Standard Selling":
+				item_price_doc.selling = 1
+				item_price_doc.price_list = "Standard Selling"
+			# Save the new item price document
+			item_price_doc.save()
+			frappe.msgprint("Item Price updated")
+		else:
+			# If item price exists, update it
+			item = frappe.get_doc("Item Price", {"item_code": item_code, "price_list": price_type})
+			item.price_list_rate = float(price)
+			item.save()
+			frappe.msgprint("Item Price Created")
+
+
+
+
+
+@frappe.whitelist()
+def give_mobile_app_access(doc):
+	doc = json.loads(doc)
+	""" 
+	Triggered when the checkbox 'Give Mobile App Access' is checked on a Customer.
+	"""
+	if doc.get("custom_give_mobile_app_access"):
+		# Generate default password
+		default_password = "abc@123"
+
+		# Create User
+		email_id = doc.get("email_id")
+		if not email_id:
+			frappe.throw("Customer does not have an email address. Please provide an email to proceed.")
+
+		if not frappe.db.exists("User",email_id):
+			user = frappe.get_doc({
+				"doctype": "User",
+				"email": email_id,
+				"first_name": doc.get("customer_name"),
+				"send_welcome_email": 0,  # Disable standard welcome email
+				"new_password": default_password,
+			})
+			user.append("roles", {"role": "Customer"})
+			user.insert()
+			
+		customer_name = doc.get("customer_name")
+		# # Send custom email to set password
+		send_set_password_email(email_id, customer_name)
+
+		# Send app download link email
+		send_app_download_email(email_id, default_password)
+
+		custom_company = doc.get("custom_company")
+
+		# Create user info in external system
+		create_user_in_external_system(email_id, customer_name,custom_company)
+
+
+
+
+def send_set_password_email(email, customer_name):
+	"""
+	Sends a custom email to the customer to set their password.
+	"""
+	# Get the current site URL
+	site_url = frappe.utils.get_url()
+
+	# Construct the reset password URL
+	reset_password_url = f"{site_url}/reset_password?email={email}"
+
+	subject = "Set Your Password for Mobile App Access"
+	message = f"""
+	Dear {customer_name},
+
+	Please set your password for accessing our mobile app using the link below:
+
+	[Set Password]({reset_password_url})
+
+	If you have any questions, feel free to contact us.
+
+	Best regards,
+	Your Company Name
+	"""
+	frappe.sendmail(recipients=email, subject=subject, message=message)
+
+
+
+def send_app_download_email(email, password):
+	"""
+	Sends an email with the mobile app download link and default password.
+	"""
+	subject = "Download Our Mobile App"
+	message = f"""
+	Dear User,
+
+	You can download our mobile app using the link below:
+
+	[Download Mobile App](https://play.google.com/store/apps/details?id=com.yourapp)
+
+	Your login details are as follows:
+	Email: {email}
+	Password: {password}
+
+	You can reset your password anytime using the app.
+
+	Best regards,
+	ProsessedOrder IT
+	"""
+	frappe.sendmail(recipients=email, subject=subject, message=message)
+		   
+
+
+def create_user_in_external_system(email, customer_name, company):
+	"""
+	Create the user info in an external system.
+	"""
+	headers = {
+		"Authorization": "token a4a01cf921cfb68:75a18540f212893",
+		"Content-Type": "application/json",
+	}
+
+	# Check if the company exists in the external system
+	business_url = "https://app.prosessed.com/api/resource/Business"
+	business_response = requests.get(business_url, headers=headers)
+
+	if business_response.status_code != 200:
+		frappe.log_error(f"Failed to fetch businesses: {business_response.text}", "External System Business Check")
+		frappe.throw("Failed to verify businesses in external system. Please contact the administrator.")
+
+	businesses = business_response.json().get("data", [])
+
+
+	businesses_list = []
+
+	for row in businesses:
+		businesses_list.append(row.get("name"))
+
+	current_url = frappe.utils.get_url()
+
+	# Check if the company exists
+	if company not in businesses_list:
+		# Create the company in the external system
+		create_business_payload = {
+			"business_name": company,
+			"custom_portal_link":current_url
+		}
+		create_business_response = requests.post(business_url, json=create_business_payload, headers=headers)
+
+		if create_business_response.status_code != 200:
+			frappe.log_error(f"Failed to create business: {create_business_response.text}", "External System Business Creation")
+			frappe.throw("Failed to create business in external system. Please contact the administrator.")
+
+	# Get the current site URL
+	current_url = frappe.utils.get_url()
+
+	# Create the user in the external system
+	user_url = "https://app.prosessed.com/api/resource/All User Master"
+	user_payload = {
+		"email_id": email,
+		"full_name": customer_name,
+		"type_of_user": "External",
+		"company_name": company,
+		"company_url": current_url
+	}
+	user_response = requests.post(user_url, json=user_payload, headers=headers)
+
+	if user_response.status_code != 200:
+		frappe.log_error(f"Failed to create user in external system: {user_response.text}", "External System User Creation")
+		frappe.throw("Failed to create user in external system. Please contact the administrator.")
