@@ -39,7 +39,7 @@ doctype_js = {
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
 
 # fixtures = [{"doctype": "Print Format", "filters":[["disabled","=", 0]]}, {"doctype": "Role", "filters": [["is_custom", "=", 1]]}]
-fixtures = [{"doctype": "Client Script", "filters":[["enabled","=", 1]]}]
+# fixtures = [{"doctype": "Client Script", "filters":[["enabled","=", 1]]}]
 # Svg Icons
 # ------------------
 # include app icons in desk
@@ -242,24 +242,130 @@ doc_events = {
 
 
 
-
 fixtures = [
     {
+        "dt": "Client Script",
+        "filters": {
+            "name": ["in", [
+                "Sales Invoice - Client",
+                "Purchase Order - Client",
+                "Purchase Order - Client",
+                "Stock Entry - Client"
+            ]]
+        }
+    },
+    {
+        "dt": "Role",
+        "filters": {
+            "name": ["in", [
+                "Driver",
+                "Warehouse Manager",
+                "Office Staff",
+                "Sales Rep"
+            ]]
+        }
+    },
+    {
+        "dt": "Workflow Action Master"
+    },
+    {
+        "dt": "Workflow State"
+    },
+    {
+        "dt": "Workflow",
+        "filters": {
+            "name": ["in", [
+                "Sales Invoice Flow",
+                "Sales Order Flow",
+                "PO workflow",
+                "Sales Rep"
+            ]]
+        }
+    },
+    {
         "dt": "Custom Field",
-        "filters": [
-            [
-                "dt", "in", ["Customer"]
-            ],
-            [
-                "fieldname", "in", [
-                    
-                    
-                    # Customer
-                    "custom_give_mobile_app_access",
-                    
-                    
-                ]
-            ]
-        ]
+        "filters": {
+            "name": ["in", [
+                "Sales Order-custom_name",
+                "Sales Order-custom_gross_profit_percent",
+                "Sales Order-custom_order_source",
+                "Sales Order-custom_note",
+                "Sales Order-custom_cash_sales_customer_note",
+                "Sales Order-custom_gross_profit_",
+                "Sales Order-custom_gross_profit",
+                "Sales Order-custom_old_id",
+                "Sales Order-custom_item_card",
+                "Sales Order-custom_section_break_mvzlw",
+                "Sales Order-custom_sales_rep",
+                "Sales Order Item-custom_item_detail_notes",
+                
+                "Address-custom_note",
+                
+                "Batch-custom_vendor_batch",
+                
+                "Customer-custom_xero_contact_id",
+                "Customer-custom_old_id",
+                "Customer-custom_business",
+                "Customer-custom_company",
+                
+                "Sales Invoice-custom_attach_proof",
+                "Sales Invoice-custom_gross_profit_percent",
+                "Sales Invoice-custom_gross_profit",
+                "Sales Invoice-custom_xero_invoice_status",
+                "Sales Invoice-custom_xero_credit_note_number",
+                "Sales Invoice-custom_xero_credit_note_id",
+                "Sales Invoice-custom_tracking_number",
+                "Sales Invoice-custom_transporter_name",
+                "Sales Invoice-custom_xero_sales_invoice_id",
+                "Sales Invoice-custom_xero_invoice_id",
+                "Sales Invoice Item-custom_valuation_rate",
+                "Sales Invoice Item-custom_item_gross_profit",
+                
+                "Quotation-custom_order_source",
+                "Quotation-custom_quotation_detail_notes",
+                
+                "Quotation Item-custom_quotation_item_details",
+                
+                "Delivery Note Item-custom_no_of_stickers",
+                
+                "Item-custom_publish_on_app",
+                "Item-custom_column_break_2cied",
+                "Item-custom_location",
+                "Item-custom_old_id",
+                "Item-custom_business",
+                "Item-custom_inspection_parameter_template",
+                "Item-custom_company",
+                "Item-custom_specification",
+                "Item-custom_product_type",
+                "Item-custom_is_recommended",
+                "Item Group-custom_hassubcategories",
+                
+                "Purchase Order-custom_attach_document_proof",
+                "Purchase Order-custom_old_id",
+                
+                "Purchase Receipt Item-custom_no_of_stickers",
+                "Purchase Receipt Item-custom_po_qty",
+                "Purchase Receipt Item-custom_purchase_order_item_id",
+                "Purchase Receipt Item-custom_expiry_date",
+                "Purchase Receipt Item-custom_vendor_batch",
+                
+                "Stock Entry Detail-custom_expiry_date",
+                "Stock Entry Detail-custom_vendor_batch",
+                "Stock Entry Detail-custom_no_of_stickers",
+                
+                "Supplier-custom_old_id",
+                "Supplier-custom_business",
+                "Supplier-custom_company",
+                "Supplier-custom_provide_private_labelling",
+                "Supplier-custom_company_profile",
+                "Supplier-custom_category_of_interest",
+                "Supplier-custom_tab_8",
+                "Supplier-custom_exporting_country",
+                "Supplier-custom_export_experience_",
+                "Supplier-custom_annual_revenue_in_usd",
+                "Supplier-custom_company_background",
+                "Supplier-custom_is_recommended"
+            ]]
+        }
     }
 ]

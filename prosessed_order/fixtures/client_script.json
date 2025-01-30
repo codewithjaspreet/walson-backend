@@ -24,17 +24,6 @@
  {
   "docstatus": 0,
   "doctype": "Client Script",
-  "dt": "Sales Order",
-  "enabled": 1,
-  "modified": "2024-12-05 18:49:40.858541",
-  "module": "Prosessed Order",
-  "name": "Sales Order Items table",
-  "script": "frappe.ui.form.on('Sales Order', {\n    refresh: function(frm) {\n        if (frm.doc.docstatus === 1) { // Check if the document is submitted\n            // $('[data-label=\"Update%20Items\"]').remove(); \n\n            frm.add_custom_button(__('Update Item'), function() {\n                frm.set_df_property('items', 'read_only', 0);\n            });\n        }\n    }\n});\n",
-  "view": "Form"
- },
- {
-  "docstatus": 0,
-  "doctype": "Client Script",
   "dt": "Sales Invoice",
   "enabled": 1,
   "modified": "2024-12-12 23:49:05.463633",

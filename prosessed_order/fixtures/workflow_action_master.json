@@ -65,13 +65,6 @@
  {
   "docstatus": 0,
   "doctype": "Workflow Action Master",
-  "modified": "2024-10-09 23:06:48.851845",
-  "name": "Receive",
-  "workflow_action_name": "Receive"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow Action Master",
   "modified": "2024-10-03 14:07:59.648789",
   "name": "Finish",
   "workflow_action_name": "Finish"
@@ -103,13 +96,6 @@
   "modified": "2024-10-01 08:49:03.699627",
   "name": "Cancel",
   "workflow_action_name": "Cancel"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow Action Master",
-  "modified": "2024-08-20 12:53:40.335794",
-  "name": "Approve",
-  "workflow_action_name": "Approve"
  },
  {
   "docstatus": 0,
@@ -152,5 +138,19 @@
   "modified": "2024-08-06 10:58:48.611840",
   "name": "Pickup",
   "workflow_action_name": "Pickup"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow Action Master",
+  "modified": "2024-10-09 23:06:48.851845",
+  "name": "Receive",
+  "workflow_action_name": "Receive"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow Action Master",
+  "modified": "2024-08-20 12:53:40.335794",
+  "name": "Approve",
+  "workflow_action_name": "Approve"
  }
 ]

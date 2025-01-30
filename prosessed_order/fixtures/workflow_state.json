@@ -38,38 +38,11 @@
  {
   "docstatus": 0,
   "doctype": "Workflow State",
-  "icon": "remove",
-  "modified": "2024-08-20 12:53:40.313357",
-  "name": "Rejected",
-  "style": "Danger",
-  "workflow_state_name": "Rejected"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
   "icon": "",
   "modified": "2024-08-27 14:45:11.736748",
   "name": "Hold",
   "style": "Warning",
   "workflow_state_name": "Hold"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
-  "modified": "2024-08-27 14:40:08.477634",
-  "name": "Accepted",
-  "style": "Success",
-  "workflow_state_name": "Accepted"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
-  "modified": "2024-08-27 14:31:57.605850",
-  "name": "Partially Accepted",
-  "style": "",
-  "workflow_state_name": "Partially Accepted"
  },
  {
   "docstatus": 0,
@@ -97,15 +70,6 @@
   "name": "Dispatched",
   "style": "",
   "workflow_state_name": "Dispatched"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
-  "modified": "2024-08-27 14:39:56.463267",
-  "name": "Incoming Goods",
-  "style": "Primary",
-  "workflow_state_name": "Incoming Goods"
  },
  {
   "docstatus": 0,
@@ -201,15 +165,6 @@
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2024-10-01 08:38:22.423228",
-  "name": "Reviewing",
-  "style": "",
-  "workflow_state_name": "Reviewing"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
   "modified": "2024-08-06 10:56:14.165543",
   "name": "In-Transit",
   "style": "",
@@ -232,5 +187,50 @@
   "name": "Ready for Pickup",
   "style": "Warning",
   "workflow_state_name": "Ready for Pickup"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "remove",
+  "modified": "2024-08-20 12:53:40.313357",
+  "name": "Rejected",
+  "style": "Danger",
+  "workflow_state_name": "Rejected"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2024-08-27 14:31:57.605850",
+  "name": "Partially Accepted",
+  "style": "",
+  "workflow_state_name": "Partially Accepted"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2024-08-27 14:40:08.477634",
+  "name": "Accepted",
+  "style": "Success",
+  "workflow_state_name": "Accepted"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2024-10-01 08:38:22.423228",
+  "name": "Reviewing",
+  "style": "",
+  "workflow_state_name": "Reviewing"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2024-08-27 14:39:56.463267",
+  "name": "Incoming Goods",
+  "style": "Primary",
+  "workflow_state_name": "Incoming Goods"
  }
 ]
