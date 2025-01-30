@@ -285,7 +285,7 @@ fixtures = [
     {
         "dt": "Custom Field",
         "filters": {
-            "fieldname": ["in", [
+            "name": ["in", [
                 "Sales Order-custom_name",
                 "Sales Order-custom_gross_profit_percent",
                 "Sales Order-custom_order_source",
