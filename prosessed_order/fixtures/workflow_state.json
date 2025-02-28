@@ -39,46 +39,10 @@
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2024-08-27 14:45:11.736748",
-  "name": "Hold",
-  "style": "Warning",
-  "workflow_state_name": "Hold"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
-  "modified": "2024-10-01 11:35:26.661387",
-  "name": "Delivered",
-  "style": "",
-  "workflow_state_name": "Delivered"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
   "modified": "2024-10-03 14:13:21.082908",
   "name": "In Production",
   "style": "Info",
   "workflow_state_name": "In Production"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
-  "modified": "2024-10-01 11:34:54.516171",
-  "name": "Dispatched",
-  "style": "",
-  "workflow_state_name": "Dispatched"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
-  "modified": "2024-10-01 10:03:19.774618",
-  "name": "Cancelled",
-  "style": "Danger",
-  "workflow_state_name": "Cancelled"
  },
  {
   "docstatus": 0,
@@ -120,24 +84,6 @@
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2024-10-01 10:03:05.743848",
-  "name": "Order Confirmed",
-  "style": "Success",
-  "workflow_state_name": "Order Confirmed"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
-  "modified": "2024-10-03 14:13:04.474430",
-  "name": "Invoiced",
-  "style": "Success",
-  "workflow_state_name": "Invoiced"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
   "modified": "2024-08-06 11:25:34.123957",
   "name": "Credit Note Issued",
   "style": "",
@@ -165,19 +111,46 @@
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2024-08-06 10:56:14.165543",
-  "name": "In-Transit",
+  "modified": "2024-08-30 11:08:38.899929",
+  "name": "Picked",
   "style": "",
-  "workflow_state_name": "In-Transit"
+  "workflow_state_name": "Picked"
  },
  {
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2024-08-30 11:08:38.899929",
-  "name": "Picked",
+  "modified": "2024-10-01 11:34:54.516171",
+  "name": "Dispatched",
   "style": "",
-  "workflow_state_name": "Picked"
+  "workflow_state_name": "Dispatched"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2024-10-01 10:03:05.743848",
+  "name": "Order Confirmed",
+  "style": "Success",
+  "workflow_state_name": "Order Confirmed"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2024-10-01 11:35:26.661387",
+  "name": "Delivered",
+  "style": "",
+  "workflow_state_name": "Delivered"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2024-08-06 10:56:14.165543",
+  "name": "In-Transit",
+  "style": "",
+  "workflow_state_name": "In-Transit"
  },
  {
   "docstatus": 0,
@@ -191,11 +164,20 @@
  {
   "docstatus": 0,
   "doctype": "Workflow State",
-  "icon": "remove",
-  "modified": "2024-08-20 12:53:40.313357",
-  "name": "Rejected",
-  "style": "Danger",
-  "workflow_state_name": "Rejected"
+  "icon": "",
+  "modified": "2024-10-01 08:38:22.423228",
+  "name": "Reviewing",
+  "style": "",
+  "workflow_state_name": "Reviewing"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2024-10-03 14:13:04.474430",
+  "name": "Invoiced",
+  "style": "Success",
+  "workflow_state_name": "Invoiced"
  },
  {
   "docstatus": 0,
@@ -210,19 +192,37 @@
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2024-08-27 14:40:08.477634",
-  "name": "Accepted",
-  "style": "Success",
-  "workflow_state_name": "Accepted"
+  "modified": "2024-08-27 14:45:11.736748",
+  "name": "Hold",
+  "style": "Warning",
+  "workflow_state_name": "Hold"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "remove",
+  "modified": "2024-08-20 12:53:40.313357",
+  "name": "Rejected",
+  "style": "Danger",
+  "workflow_state_name": "Rejected"
  },
  {
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2024-10-01 08:38:22.423228",
-  "name": "Reviewing",
-  "style": "",
-  "workflow_state_name": "Reviewing"
+  "modified": "2024-10-01 10:03:19.774618",
+  "name": "Cancelled",
+  "style": "Danger",
+  "workflow_state_name": "Cancelled"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2024-08-27 14:40:08.477634",
+  "name": "Accepted",
+  "style": "Success",
+  "workflow_state_name": "Accepted"
  },
  {
   "docstatus": 0,
