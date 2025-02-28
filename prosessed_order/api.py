@@ -10,12 +10,7 @@ from frappe.model.document import Document
 from frappe.utils import random_string
 import json
 import requests
-
-
-
-
-
-
+from frappe.utils import get_url
 
 
 
@@ -423,161 +418,156 @@ def update_item_price(item_code, price_type, price, uom):
 
 @frappe.whitelist()
 def give_mobile_app_access(doc):
-    doc = json.loads(doc)
-    """
-    Triggered when the checkbox 'Give Mobile App Access' is checked on a Customer.
-    """
-    if doc.get("custom_give_mobile_app_access"):
-        # Generate default password
-        default_password = "abc@123"
+	doc = json.loads(doc)
+	"""
+	Triggered when the checkbox 'Give Mobile App Access' is checked on a Customer.
+	"""
+	if doc.get("custom_give_mobile_app_access"):
+		# Generate default password
+		default_password = "orderit@123"
 
-        # Create User
-        email_id = doc.get("email_id")
-        if not email_id:
-            frappe.throw("Customer does not have an email address. Please provide an email to proceed.")
+		# Create User
+		email_id = doc.get("email_id")
+		if not email_id:
+			frappe.throw("Customer does not have an email address. Please provide an email to proceed.")
 
-        if not frappe.db.exists("User", email_id):
-            user = frappe.get_doc({
-                "doctype": "User",
-                "email": email_id,
-                "first_name": doc.get("customer_name"),
-                "send_welcome_email": 0,  # Disable standard welcome email
-                "new_password": default_password,
-            })
-            user.append("roles", {"role": "Customer"})
-            user.insert()
-            frappe.msgprint(f"User created successfully for {email_id}")
+		if not frappe.db.exists("User", email_id):
+			user = frappe.get_doc({
+				"doctype": "User",
+				"email": email_id,
+				"first_name": doc.get("customer_name"),
+				"send_welcome_email": 0,  # Disable standard welcome email
+				"new_password": default_password,
+			})
+			user.append("roles", {"role": "Customer"})
+			user.insert()
 
-        customer_name = doc.get("customer_name")
+			customer_name = doc.get("customer_name")
+			# Send app download link email
+			company_name = frappe.db.get_single_value("Global Defaults", "default_company")
 
-        # Send custom email to set password
-        send_set_password_email(email_id, customer_name)
-        frappe.msgprint(f"Set password email sent to {email_id}")
-
-        # Send app download link email
-        send_app_download_email(email_id, default_password)
-        frappe.msgprint(f"App download email sent to {email_id}")
-
-        custom_company = doc.get("custom_company")
-
-        # Create user info in external system
-        create_user_in_external_system(email_id, customer_name, custom_company)
-        frappe.msgprint(f"User created in the external system for {email_id}")
+			send_app_download_email(email_id,default_password,company_name)
+			frappe.msgprint(f"App download email sent to {email_id}")
 
 
-def send_set_password_email(email, customer_name):
-    """
-    Sends a custom email to the customer to set their password.
-    """
-    # Get the current site URL
-    site_url = frappe.utils.get_url()
+			custom_company = doc.get("custom_company")
+			# Create user info in external system
+			create_user_in_external_system(email_id, customer_name, custom_company)
+			frappe.msgprint(f"User created in the external system for {email_id}")
+			
+
+
 
 
     
 
 
-    # Construct the reset password URL
-    reset_password_url = f"{site_url}/login?redirect-to=%2Fapp%2Fhome#forgot"
 
-    # Define email subject and message
-    subject = "Set Your Password for Mobile App Access"
-    message = f"""
-    Dear {customer_name},
 
-    Please set your password for accessing our mobile app using the link below:
-
-    [Set Password]({reset_password_url})
-
-    If you have any questions, feel free to contact us.
-
-    Best regards,
-    Your Company Name
+def send_app_download_email(email, password, company_name):
     """
+    Sends a welcome email with the mobile app download links and login credentials, including a reset password link.
+    """
+    user = frappe.get_doc("User", email)
+    reset_password_link = get_url(f"/update-password?key={user.reset_password()}")
+
+    # frappe.msgprint(f"User created successfully for {email}")
+
+    subject = f"Welcome to {company_name} B2B Storefront"
+    message = f'''
+    <p>Dear Sir,</p>
     
-    # Send the email
+    <p>Welcome to <strong>{company_name}</strong> B2B Storefront Portal. Now with this mobile app, you can place orders to {company_name}, browse their product catalog, and check out new offers and schemes. You can also check your past orders, invoices, and payments.</p>
+    
+    <p>You can also request a quote from this mobile app.</p>
+    
+    <p><strong>Let's get started:</strong></p>
+    
+    <p>Please download the mobile app from the links below:</p>
+    
+    <p>
+        <a href="https://play.google.com/store/apps/details?id=com.expofoods.orderit">
+            <img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get ProSessed App from Google Play Store" width="200px"/>
+        </a>
+    </p>
+    
+    <p>
+        <a href="https://apps.apple.com/in/app/orderit-wholesale-order-app/id6736897489">
+            <img src="https://developer.apple.com/app-store/marketing/guidelines/images/badge-example-preferred.png" alt="Get ProSessed App from Apple App Store" width="200px"/>
+        </a>
+    </p>
+
+    <p><strong>Login Details:</strong></p>
+    <p>Email: {email}</p>
+    <p>Password: {password}</p>
+    <p>You can reset your password from <a href="{reset_password_link}">this link</a>.</p>
+    <p>Happy Ordering!!</p>
+    <p>Best Regards,</p>
+    <p><strong>{company_name}</strong></p>
+    <p>Powered by <a href="https://prosessed.com">Prosessed.com</a></p>
+    '''
+    
     frappe.sendmail(recipients=email, subject=subject, message=message, now=True)
 
+    
 
 
 
-def send_app_download_email(email, password):
-    """
-    Sends an email with the mobile app download link and default password.
-    """
-    subject = "Download Our Mobile App"
-    message = f"""
-    Dear User,
-
-    You can download our mobile app using the link below:
-
-    [Download Mobile App](https://play.google.com/store/apps/details?id=com.yourapp)
-
-    Your login details are as follows:
-    Email: {email}
-    Password: {password}
-
-    You can reset your password anytime using the app.
-
-    Best regards,
-    ProcessedOrder IT
-    """
-    frappe.sendmail(recipients=email,subject=subject,message=message,now=True)
 
 
 def create_user_in_external_system(email, customer_name, company):
-    """
-    Create the user info in an external system.
-    """
-    headers = {
-        "Authorization": "token a4a01cf921cfb68:75a18540f212893",
-        "Content-Type": "application/json",
-    }
+	"""
+	Create the user info in an external system.
+	"""
+	headers = {
+		"Authorization": "token a4a01cf921cfb68:75a18540f212893",
+		"Content-Type": "application/json",
+	}
 
-    # Check if the company exists in the external system
-    business_url = "https://app.prosessed.com/api/resource/Business"
-    business_response = requests.get(business_url, headers=headers)
+	# Check if the company exists in the external system
+	business_url = "https://app.prosessed.com/api/resource/Business"
+	business_response = requests.get(business_url, headers=headers)
 
-    if business_response.status_code != 200:
-        frappe.log_error(f"Failed to fetch businesses: {business_response.text}", "External System Business Check")
-        frappe.throw("Failed to verify businesses in external system. Please contact the administrator.")
+	if business_response.status_code != 200:
+		frappe.log_error(f"Failed to fetch businesses: {business_response.text}", "External System Business Check")
+		frappe.throw("Failed to verify businesses in external system. Please contact the administrator.")
 
-    businesses = business_response.json().get("data", [])
 
-    businesses_list = []
+	businesses = business_response.json().get("data", [])
+	businesses_list = []
 
-    for row in businesses:
-        businesses_list.append(row.get("name"))
+	for row in businesses:
+		businesses_list.append(row.get("name"))
+		
+	current_url = frappe.utils.get_url()
+	# Check if the company exists
+	if company not in businesses_list:
+		# Create the company in the external system
+		create_business_payload = {
+			"business_name": company,
+			"custom_portal_link": current_url
+		}
+		create_business_response = requests.post(business_url, json=create_business_payload, headers=headers)
 
-    current_url = frappe.utils.get_url()
+		if create_business_response.status_code != 200:
+			frappe.log_error(f"Failed to create business: {create_business_response.text}", "External System Business Creation")
+			frappe.throw("Failed to create business in external system. Please contact the administrator.")
+		frappe.msgprint(f"Business '{company}' created successfully in the external system.")
 
-    # Check if the company exists
-    if company not in businesses_list:
-        # Create the company in the external system
-        create_business_payload = {
-            "business_name": company,
-            "custom_portal_link": current_url
-        }
-        create_business_response = requests.post(business_url, json=create_business_payload, headers=headers)
 
-        if create_business_response.status_code != 200:
-            frappe.log_error(f"Failed to create business: {create_business_response.text}", "External System Business Creation")
-            frappe.throw("Failed to create business in external system. Please contact the administrator.")
+	# Create the user in the external system
+	user_url = "https://app.prosessed.com/api/resource/All User Master"
+	user_payload = {
+		"email_id": email,
+		"full_name": customer_name,
+		"type_of_user": "External",
+		"company_name": company,
+		"company_url": current_url
+	}
 
-        frappe.msgprint(f"Business '{company}' created successfully in the external system.")
+	user_response = requests.post(user_url, json=user_payload, headers=headers)
+	if user_response.status_code != 200:
+		frappe.log_error(f"Failed to create user in external system: {user_response.text}", "External System User Creation")
+		frappe.throw("Failed to create user in external system. Please contact the administrator.")
+	frappe.msgprint(f"User '{email}' created successfully in the external system.")
 
-    # Create the user in the external system
-    user_url = "https://app.prosessed.com/api/resource/All User Master"
-    user_payload = {
-        "email_id": email,
-        "full_name": customer_name,
-        "type_of_user": "External",
-        "company_name": company,
-        "company_url": current_url
-    }
-    user_response = requests.post(user_url, json=user_payload, headers=headers)
-
-    if user_response.status_code != 200:
-        frappe.log_error(f"Failed to create user in external system: {user_response.text}", "External System User Creation")
-        frappe.throw("Failed to create user in external system. Please contact the administrator.")
-
-    frappe.msgprint(f"User '{email}' created successfully in the external system.")
