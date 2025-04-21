@@ -140,6 +140,9 @@ doc_events = {
         "validate": "prosessed_order.crud_events.update_sales_order_workflow_state",
         "on_submit": "prosessed_order.crud_events.calculate_gross_profit",
         "on_update_after_submit": "prosessed_order.crud_events.update_sales_order_workflow_state"
+    },
+    "Quotation": {
+        "before_save": "prosessed_order.utils.before_save_quotation"
     }
 }
 
@@ -266,6 +269,14 @@ fixtures = [
         }
     },
     {
+        "dt": "Role Profile",
+        "filters": {
+            "name": ["in", [
+                "Customer"
+            ]]
+        }
+    },
+    {
         "dt": "Workflow Action Master"
     },
     {
@@ -307,6 +318,7 @@ fixtures = [
                 "Customer-custom_old_id",
                 "Customer-custom_business",
                 "Customer-custom_company",
+		"Customer-custom_give_mobile_app_access",
                 
                 "Sales Invoice-custom_attach_proof",
                 "Sales Invoice-custom_gross_profit_percent",
