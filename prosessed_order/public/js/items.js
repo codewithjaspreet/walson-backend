@@ -41,13 +41,7 @@ function fetch_existing_prices(frm) {
                     }
                 });
 
-                // Set values only if found
-                if (sellingPrice !== null) {
-                    frm.set_value("selling_price", sellingPrice);
-                }
-                if (buyingPrice !== null) {
-                    frm.set_value("buying_price", buyingPrice);
-                }
+                
             } else {
                 console.log("No existing prices found for this item.");
             }

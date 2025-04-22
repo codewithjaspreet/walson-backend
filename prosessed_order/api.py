@@ -438,8 +438,8 @@ def give_mobile_app_access(doc):
 				"first_name": doc.get("customer_name"),
 				"send_welcome_email": 0,  # Disable standard welcome email
 				"new_password": default_password,
+				"role_profile_name": "Customer",
 			})
-			user.append("roles", {"role": "Customer"})
 			user.insert()
 
 			customer_name = doc.get("customer_name")
@@ -456,14 +456,6 @@ def give_mobile_app_access(doc):
 			frappe.msgprint(f"User created in the external system for {email_id}")
 			
 
-
-
-
-    
-
-
-
-
 def send_app_download_email(email, password, company_name):
     """
     Sends a welcome email with the mobile app download links and login credentials, including a reset password link.
@@ -471,43 +463,78 @@ def send_app_download_email(email, password, company_name):
     user = frappe.get_doc("User", email)
     reset_password_link = get_url(f"/update-password?key={user.reset_password()}")
 
-    # frappe.msgprint(f"User created successfully for {email}")
-
     subject = f"Welcome to {company_name} B2B Storefront"
-    message = f'''
-    <p>Dear Sir,</p>
-    
-    <p>Welcome to <strong>{company_name}</strong> B2B Storefront Portal. Now with this mobile app, you can place orders to {company_name}, browse their product catalog, and check out new offers and schemes. You can also check your past orders, invoices, and payments.</p>
-    
-    <p>You can also request a quote from this mobile app.</p>
-    
-    <p><strong>Let's get started:</strong></p>
-    
-    <p>Please download the mobile app from the links below:</p>
-    
-    <p>
-        <a href="https://play.google.com/store/apps/details?id=com.expofoods.orderit">
-            <img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get ProSessed App from Google Play Store" width="200px"/>
-        </a>
-    </p>
-    
-    <p>
-        <a href="https://apps.apple.com/in/app/orderit-wholesale-order-app/id6736897489">
-            <img src="https://developer.apple.com/app-store/marketing/guidelines/images/badge-example-preferred.png" alt="Get ProSessed App from Apple App Store" width="200px"/>
-        </a>
-    </p>
 
-    <p><strong>Login Details:</strong></p>
-    <p>Email: {email}</p>
-    <p>Password: {password}</p>
-    <p>You can reset your password from <a href="{reset_password_link}">this link</a>.</p>
-    <p>Happy Ordering!!</p>
-    <p>Best Regards,</p>
-    <p><strong>{company_name}</strong></p>
-    <p>Powered by <a href="https://prosessed.com">Prosessed.com</a></p>
-    '''
+    message = f"""
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <title>Welcome Email</title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    </head>
+    <body style="font-family: 'Roboto', Arial, sans-serif; background-color: #f5f7fa; margin: 0; padding: 0; color: #333;">
+
+      <div style="max-width: 600px; background-color: #ffffff; margin: 40px auto; padding: 40px 30px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.08);">
+
+        <p style="margin: 0 0 15px 0;">Dear Sir,</p>
+
+        <p style="margin: 0 0 15px 0;">Welcome to the <strong>{company_name}</strong> B2B Storefront Portal!</p>
+
+        <p style="margin: 0 0 15px 0;">With our mobile app, you can effortlessly place orders with <strong>{company_name}</strong>, browse through our product catalog, and stay updated on the latest offers and schemes.</p>
+
+        <p style="margin: 0 0 15px 0;">You can also track your past orders, view invoices, monitor payments, and even request customized quotes — all in just a few taps.</p>
+
+        <p style="margin: 0 0 15px 0;"><strong>Let's get started:</strong></p>
+
+        <p style="margin: 0 0 15px 0;">Please download the mobile app from the links below:</p>
+
+        <div style="text-align: center; margin: 30px 0;">
+          <a href="https://play.google.com/store/apps/details?id=com.expofoods.orderit" style="display: inline-block; margin: 10px;">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Get it on Google Play" style="width: 160px; height: 50px; object-fit: contain;">
+          </a>
+          <a href="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg" style="display: inline-block; margin: 10px;">
+            <img src="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg" alt="Download on the App Store" style="width: 160px; height: 50px; object-fit: contain;">
+          </a>
+        </div>
+
+        <div style="background-color: #f0f2f5; padding: 15px 20px; border-radius: 8px; margin: 20px 0; font-size: 15px; line-height: 1.6;">
+          <strong>Login Details:</strong><br>
+          Email: {email}<br>
+          Password: <strong>{password}</strong><br><br>
+          You can reset your password from <a href="{reset_password_link}" style="color: #007BFF; text-decoration: none;">this link</a>.
+        </div>
+
+        <p style="margin: 0 0 15px 0;">Happy Ordering!!</p>
+
+        <p style="margin: 0 0 15px 0;"><strong>{company_name}</strong></p>
+
+        <div style="margin-top: 30px; text-align: center; font-size: 13px; color: #777;">
+          Powered by
+          <div>
+            <a href="https://prosessed.com" target="_blank">
+              <img src="https://www.prosessed.ai/_next/static/media/happy.b5757097.svg" alt="Prosessed Logo" style="width: 120px; margin-top: 10px;">
+            </a>
+          </div>
+        </div>
+
+      </div>
+
+    </body>
+    </html>
+    """
+
+    frappe.sendmail(
+        recipients=email,
+        subject=subject,
+        message=message,
+        now=True
+    )
+
+
+
     
-    frappe.sendmail(recipients=email, subject=subject, message=message, now=True)
+
 
     
 
