@@ -1,6 +1,6 @@
 frappe.ui.form.on("Sales Order", {
-    refresh : (frm) => {
-        if (frm.doc.docstatus !== 1){
+    refresh: (frm) => {
+        if (frm.doc.docstatus !== 1) {
             frm.trigger("load_item_card")
         }
         frm.trigger('set_gross_profit_color')
@@ -13,9 +13,9 @@ frappe.ui.form.on("Sales Order", {
                 },
                 callback: (res) => {
                     if (!res.exec && res.message) {
-			setTimeout(() => {
+                        setTimeout(() => {
                             frm.remove_custom_button('Sales Invoice', 'Create')
-			}, 500);
+                        }, 500);
 
 
                     }
@@ -23,16 +23,16 @@ frappe.ui.form.on("Sales Order", {
             })
         }
     },
-	onload: (frm) => {
-	    frm.set_query('uom', 'items', function(doc, cdt, cdn) {
-	        let row = locals[cdt][cdn]
-	        return {query: "prosessed_order.bharat_foods.get_uom_list", "filters":{"item_code": row.item_code}}
-	    })
-	},
-    set_warehouse : (frm) => {
+    onload: (frm) => {
+        frm.set_query('uom', 'items', function (doc, cdt, cdn) {
+            let row = locals[cdt][cdn]
+            return { query: "prosessed_order.bharat_foods.get_uom_list", "filters": { "item_code": row.item_code } }
+        })
+    },
+    set_warehouse: (frm) => {
         frm.trigger('load_item_card')
     },
-    set_gross_profit_color : (frm) => {
+    set_gross_profit_color: (frm) => {
         const gross_profit = frm.doc.custom_gross_profit_percent
         let component = frm.get_field('custom_gross_profit_percent').$input_wrapper.find('.control-value')
 
@@ -46,25 +46,25 @@ frappe.ui.form.on("Sales Order", {
 
     },
 
-    load_item_card : (frm) => {
+    load_item_card: (frm) => {
         var item_group, search_term, warehouse;
         warehouse = frm.doc.set_warehouse;
         var wrapper = frm.get_field("custom_item_card").$wrapper;
-          wrapper.html("")
-          wrapper.append(
-			`<div class="point-of-sale-app">
-			<section class="items-selector">
-				<div class="filter-section">
-					<div class="label">${__('Items')}</div>
-					<div class="search-field"></div>
-					<div class="item-group-field"></div>
-				</div>
-				<div class="items-container"></div>
-			</section>
+        wrapper.html("")
+        wrapper.append(
+            `<div class="point-of-sale-app">
+    		<section class="items-selector">
+    			<div class="filter-section">
+    				<div class="label">${__('Items')}</div>
+    				<div class="search-field"></div>
+    				<div class="item-group-field"></div>
+    			</div>
+    			<div class="items-container"></div>
+    		</section>
             </div>`
-		);
-		frm.$component = wrapper.find('.items-selector');
-		frm.$items_container = wrapper.find('.items-container');
+        );
+        frm.$component = wrapper.find('.items-selector');
+        frm.$items_container = wrapper.find('.items-container');
         frm.$component.css({
             "grid-column": "span 12/span 12",
             "display": "flex",
@@ -76,15 +76,15 @@ frappe.ui.form.on("Sales Order", {
         load_item_data();
         make_search_bar();
         function load_item_data() {
-            get_items({search_term, warehouse}).then(({message}) => {
+            get_items({ search_term, warehouse }).then(({ message }) => {
                 render_item_list(message.items);
             });
         }
-        function get_items({start = 0, page_length = 40, search_term='', warehouse = ''}) {
+        function get_items({ start = 0, page_length = 40, search_term = '', warehouse = '' }) {
             // const doc = this.events.get_frm().doc;
             // let { item_group, pos_profile } = this;
             // !item_group && (item_group = this.parent_item_group);
-            if (!item_group){
+            if (!item_group) {
                 item_group = "All Item Group"
             }
 
@@ -121,7 +121,7 @@ frappe.ui.form.on("Sales Order", {
                 indicator_color = (actual_qty > 10 ? "green" : actual_qty <= 0 ? "red" : "orange");
 
                 if (Math.round(qty_to_display) > 999) {
-                    qty_to_display = Math.round(qty_to_display)/1000;
+                    qty_to_display = Math.round(qty_to_display) / 1000;
                     qty_to_display = qty_to_display.toFixed(1) + 'K';
                 }
             } else {
@@ -184,7 +184,7 @@ frappe.ui.form.on("Sales Order", {
                     label: __('Search'),
                     fieldtype: 'Data',
                     placeholder: __('Search by item code, serial number or barcode'),
-                    onchange: function() {
+                    onchange: function () {
                         search_term = this.value;
                         load_item_data();
                     },
@@ -198,7 +198,7 @@ frappe.ui.form.on("Sales Order", {
                     fieldtype: 'Link',
                     options: 'Item Group',
                     placeholder: __('Select item group'),
-                    onchange: function() {
+                    onchange: function () {
                         item_group = this.value
                         // me.item_group = this.value;
                         // !me.item_group && (me.item_group = me.parent_item_group);
@@ -220,23 +220,23 @@ frappe.ui.form.on("Sales Order", {
             frm.search_field.toggle_label(false);
             frm.item_group_field.toggle_label(false);
         }
-        frm.$component.on('click', '.item-wrapper', function(){
+        frm.$component.on('click', '.item-wrapper', function () {
             if (!frm.doc.customer) {
                 frappe.throw(__("Please Specify Customer before Adding Items"))
             }
             const $item = $(this);
-			const item_code = unescape($item.attr('data-item-code'));
-			let batch_no = unescape($item.attr('data-batch-no'));
-			let serial_no = unescape($item.attr('data-serial-no'));
-			let uom = unescape($item.attr('data-uom'));
-			const item_name = unescape($item.attr('title'));
-			let rate;
+            const item_code = unescape($item.attr('data-item-code'));
+            let batch_no = unescape($item.attr('data-batch-no'));
+            let serial_no = unescape($item.attr('data-serial-no'));
+            let uom = unescape($item.attr('data-uom'));
+            const item_name = unescape($item.attr('title'));
+            let rate;
             let qty = 0.0;
 
-			// escape(undefined) returns "undefined" then unescape returns "undefined"
-			batch_no = batch_no === "undefined" ? undefined : batch_no;
-			serial_no = serial_no === "undefined" ? undefined : serial_no;
-			uom = uom === "undefined" ? undefined : uom;
+            // escape(undefined) returns "undefined" then unescape returns "undefined"
+            batch_no = batch_no === "undefined" ? undefined : batch_no;
+            serial_no = serial_no === "undefined" ? undefined : serial_no;
+            uom = uom === "undefined" ? undefined : uom;
             // rate = rate === "undefined" ? undefined : rate;
 
             frappe.prompt([
@@ -246,119 +246,121 @@ frappe.ui.form.on("Sales Order", {
                     label: __("Quantity")
                 }
             ],
-            (data) => {
-                if (data.qty) {
-                    qty = data.qty
-                }
-                frappe.call({
-                    method:"erpnext.stock.utils.get_incoming_rate",
-                    args:{"args": {
-                    "item_code":item_code,
-                    "posting_date":frm.doc.posting_date,
-                    "posting_time":frm.doc.posting_time,
-                    "warehouse":frm.doc.warehouse,
-                    "company":frm.doc.company,
-                    "qty":qty,
-                    "allow_zero_valuation":1
-                    }},
-                    async:false,
-                    callback: function(res){
-                        rate = res.message
+                (data) => {
+                    if (data.qty) {
+                        qty = data.qty
                     }
+                    frappe.call({
+                        method: "erpnext.stock.utils.get_incoming_rate",
+                        args: {
+                            "args": {
+                                "item_code": item_code,
+                                "posting_date": frm.doc.posting_date,
+                                "posting_time": frm.doc.posting_time,
+                                "warehouse": frm.doc.warehouse,
+                                "company": frm.doc.company,
+                                "qty": qty,
+                                "allow_zero_valuation": 1
+                            }
+                        },
+                        async: false,
+                        callback: function (res) {
+                            rate = res.message
+                        }
                     })
-                    add_item(qty,rate,item_code,item_name,batch_no,serial_no,uom)
-            },__("Enter the Item Quantity"))
+                    add_item(qty, rate, item_code, item_name, batch_no, serial_no, uom)
+                }, __("Enter the Item Quantity"))
         })
 
-        function add_item(qty,rate,...item){
-            console.log(qty,item)
-        let is_item = 0
-        if (frm.doc.items){
-            if (frm.doc.items.length == 1 && !frm.doc.items[0].item_code){
-                frm.clear_table("items")
-            }
-            if (frm.doc.items.length){
-                for (let existing_item = 0; existing_item < frm.doc.items.length; existing_item++) {
-                    if (item[0] == frm.doc.items[existing_item].item_code){
-                        is_item = 1
-                        frm.doc.items[existing_item].qty += qty;
+        function add_item(qty, rate, ...item) {
+            console.log(qty, item)
+            let is_item = 0
+            if (frm.doc.items) {
+                if (frm.doc.items.length == 1 && !frm.doc.items[0].item_code) {
+                    frm.clear_table("items")
+                }
+                if (frm.doc.items.length) {
+                    for (let existing_item = 0; existing_item < frm.doc.items.length; existing_item++) {
+                        if (item[0] == frm.doc.items[existing_item].item_code) {
+                            is_item = 1
+                            frm.doc.items[existing_item].qty += qty;
+                        }
+                        frm.refresh_field("items")
                     }
-                    frm.refresh_field("items")
                 }
             }
-        }
-        if (!is_item){
-            let row = frm.add_child("items");
-            row.item_code = item[0]
-            row.qty = qty
-            row.uom = item[4];
-            auto_fill_item_details(frm, item[0],row)
-            frm.script_manager.trigger("item_code", row.doctype, row.name)
-            frm.refresh_field("items")
-        }
+            if (!is_item) {
+                let row = frm.add_child("items");
+                row.item_code = item[0]
+                row.qty = qty
+                row.uom = item[4];
+                auto_fill_item_details(frm, item[0], row)
+                frm.script_manager.trigger("item_code", row.doctype, row.name)
+                frm.refresh_field("items")
+            }
         }
     }
 });
 
-function auto_fill_item_details(frm,item_name,row){
-	frappe.call({
-		method: "erpnext.stock.get_item_details.get_item_details",
-		args:{
-			args: {
-			item_code: item_name,
-			barcode: row.barcode,
-			serial_no: row.serial_no,
-			batch_no: row.batch_no,
-			set_warehouse: frm.doc.set_warehouse,
-			warehouse: row.warehouse,
-			customer: frm.doc.customer || frm.doc.party_name,
-			quotation_to: frm.doc.quotation_to,
-			supplier: frm.doc.supplier,
-			currency: frm.doc.currency,
-			conversion_rate: frm.doc.conversion_rate,
-			price_list: frm.doc.selling_price_list || frm.doc.buying_price_list,
-			price_list_currency: frm.doc.price_list_currency,
-			plc_conversion_rate: frm.doc.plc_conversion_rate,
-			company: frm.doc.company,
-			order_type: frm.doc.order_type,
-			is_pos: cint(frm.doc.is_pos),
-			is_return: cint(frm.doc.is_return),
-			is_subcontracted: frm.doc.is_subcontracted,
-			ignore_pricing_rule: frm.doc.ignore_pricing_rule,
-			doctype: frm.doc.doctype,
-			name: frm.doc.name,
-			project: row.project || frm.doc.project,
-			qty: row.qty || 1,
-			net_rate: row.rate,
-			stock_qty: row.stock_qty,
-			conversion_factor: row.conversion_factor,
-			weight_per_unit: row.weight_per_unit,
-			uom: row.uom,
-			weight_uom: row.weight_uom,
-			manufacturer: row.manufacturer,
-			stock_uom: row.stock_uom,
-			pos_profile: cint(frm.doc.is_pos) ? frm.doc.pos_profile : '',
-			cost_center: row.cost_center,
-			tax_category: frm.doc.tax_category,
-			item_tax_template: row.item_tax_template,
-			child_docname: row.name,
-			is_old_subcontracting_flow: frm.doc.is_old_subcontracting_flow
-			}
-		},
-		callback:function(r){
-			var item = r.message
-			row.item_name = item.item_name
-			row.description = item.description
-			row.uom = item.uom
-			row.gst_hsn_code = item.gst_hsn_code
-			row.income_account = item.income_account
-			row.expense_account = item.expense_account
-			row.warehouse = item.warehouse
-			row.batch_no = item.batch_no
-			frm.refresh_field("items")
+function auto_fill_item_details(frm, item_name, row) {
+    frappe.call({
+        method: "erpnext.stock.get_item_details.get_item_details",
+        args: {
+            args: {
+                item_code: item_name,
+                barcode: row.barcode,
+                serial_no: row.serial_no,
+                batch_no: row.batch_no,
+                set_warehouse: frm.doc.set_warehouse,
+                warehouse: row.warehouse,
+                customer: frm.doc.customer || frm.doc.party_name,
+                quotation_to: frm.doc.quotation_to,
+                supplier: frm.doc.supplier,
+                currency: frm.doc.currency,
+                conversion_rate: frm.doc.conversion_rate,
+                price_list: frm.doc.selling_price_list || frm.doc.buying_price_list,
+                price_list_currency: frm.doc.price_list_currency,
+                plc_conversion_rate: frm.doc.plc_conversion_rate,
+                company: frm.doc.company,
+                order_type: frm.doc.order_type,
+                is_pos: cint(frm.doc.is_pos),
+                is_return: cint(frm.doc.is_return),
+                is_subcontracted: frm.doc.is_subcontracted,
+                ignore_pricing_rule: frm.doc.ignore_pricing_rule,
+                doctype: frm.doc.doctype,
+                name: frm.doc.name,
+                project: row.project || frm.doc.project,
+                qty: row.qty || 1,
+                net_rate: row.rate,
+                stock_qty: row.stock_qty,
+                conversion_factor: row.conversion_factor,
+                weight_per_unit: row.weight_per_unit,
+                uom: row.uom,
+                weight_uom: row.weight_uom,
+                manufacturer: row.manufacturer,
+                stock_uom: row.stock_uom,
+                pos_profile: cint(frm.doc.is_pos) ? frm.doc.pos_profile : '',
+                cost_center: row.cost_center,
+                tax_category: frm.doc.tax_category,
+                item_tax_template: row.item_tax_template,
+                child_docname: row.name,
+                is_old_subcontracting_flow: frm.doc.is_old_subcontracting_flow
+            }
+        },
+        callback: function (r) {
+            var item = r.message
+            row.item_name = item.item_name
+            row.description = item.description
+            row.uom = item.uom
+            row.gst_hsn_code = item.gst_hsn_code
+            row.income_account = item.income_account
+            row.expense_account = item.expense_account
+            row.warehouse = item.warehouse
+            row.batch_no = item.batch_no
+            frm.refresh_field("items")
 
-		}
-	})
+        }
+    })
 }
 
 frappe.ui.form.on("Sales Order Item", {

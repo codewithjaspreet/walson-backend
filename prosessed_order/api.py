@@ -547,7 +547,7 @@ def create_user_in_external_system(email, customer_name, company):
 	Create the user info in an external system.
 	"""
 	headers = {
-		"Authorization": "token a4a01cf921cfb68:75a18540f212893",
+		"Authorization": "token d2d8d7bec18d904:639c44986beeba8",
 		"Content-Type": "application/json",
 	}
 
