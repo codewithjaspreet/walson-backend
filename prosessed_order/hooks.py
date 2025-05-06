@@ -309,6 +309,7 @@ fixtures = [
                 "Sales Order-custom_section_break_mvzlw",
                 "Sales Order-custom_sales_rep",
                 "Sales Order Item-custom_item_detail_notes",
+                "Sales Order-custom_field_visit",
                 
                 "Address-custom_note",
                 
@@ -318,7 +319,7 @@ fixtures = [
                 "Customer-custom_old_id",
                 "Customer-custom_business",
                 "Customer-custom_company",
-		"Customer-custom_give_mobile_app_access",
+		        "Customer-custom_give_mobile_app_access",
                 
                 "Sales Invoice-custom_attach_proof",
                 "Sales Invoice-custom_gross_profit_percent",
@@ -376,7 +377,11 @@ fixtures = [
                 "Supplier-custom_export_experience_",
                 "Supplier-custom_annual_revenue_in_usd",
                 "Supplier-custom_company_background",
-                "Supplier-custom_is_recommended"
+                "Supplier-custom_is_recommended",
+
+                "Pricing Rule-custom_offer_banner_image",
+                "Pricing Rule-custom_offer_text",
+                "Pricing Rule-custom_pricing_rule_description",
             ]]
         }
     }
