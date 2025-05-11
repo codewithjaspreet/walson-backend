@@ -26,14 +26,15 @@ def before_save_quotation(doc, method):
     doc.items = sorted_items
 
 
+import json
 from frappe.utils import now_datetime, format_datetime
-from frappe.utils.pdf import get_pdf
+from frappe.utils.xlsxutils import make_xlsx
+from frappe.utils.response import build_response
 from collections import defaultdict
 
 @frappe.whitelist()
 def get_picking_list(sales_order_ids):
     if isinstance(sales_order_ids, str):
-        import json
         sales_order_ids = json.loads(sales_order_ids)
 
     data_map = defaultdict(lambda: {
@@ -49,8 +50,8 @@ def get_picking_list(sales_order_ids):
         "Sales Order Item",
         filters={"parent": ["in", sales_order_ids]},
         fields=[
-            "parent", "item_code", "item_name", "item_group", 
-            "qty", "stock_uom", "uom", "conversion_factor", 
+            "parent", "item_code", "item_name", "item_group",
+            "qty", "stock_uom", "uom", "conversion_factor",
             "stock_qty"
         ]
     )
@@ -63,11 +64,11 @@ def get_picking_list(sales_order_ids):
         entry["item_group"] = item["item_group"]
         entry["sales_orders"].add(item["parent"])
 
-        # Total Qty Units → use qty_as_per_stock_uom
+        # Qty in units = qty_as_per_stock_uom
         qty_units = item.get("stock_qty") or (item["qty"] * (item["conversion_factor"] or 1))
         entry["qty_units"] += qty_units
 
-        # Total Qty Carton → if uom is Carton, use qty; else convert using CF
+        # Qty in cartons
         if item["uom"] == "Carton":
             entry["qty_carton"] += item["qty"]
         else:
@@ -75,44 +76,28 @@ def get_picking_list(sales_order_ids):
             if carton_cf:
                 entry["qty_carton"] += qty_units / carton_cf
 
-    # Generate HTML
-    html = f"""
-    <h2>Picking List</h2>
-    <p><b>Generated On:</b> {format_datetime(now_datetime(), "dd-MM-yyyy hh:mm a")}</p>
-    <p><b>Total Sales Orders Selected:</b> {len(sales_order_ids)}</p>
-    <table style="width: 100%; border-collapse: collapse;" border="1" cellpadding="5">
-        <thead>
-            <tr>
-                <th>Item Code</th>
-                <th>Item Name</th>
-                <th>Item Group</th>
-                <th>Total Qty Units</th>
-                <th>Total Qty Carton</th>
-                <th>Sales Order IDs</th>
-            </tr>
-        </thead>
-        <tbody>
-    """
+    # Sort the result by Item Group, then Item Name
+    sorted_items = sorted(data_map.values(), key=lambda x: (x["item_group"], x["item_name"]))
 
-    for row in data_map.values():
-        html += f"""
-        <tr>
-            <td>{row["item_code"]}</td>
-            <td>{row["item_name"]}</td>
-            <td>{row["item_group"]}</td>
-            <td>{round(row["qty_units"], 2)}</td>
-            <td>{round(row["qty_carton"], 2)}</td>
-            <td>{", ".join(sorted(row["sales_orders"]))}</td>
-        </tr>
-        """
+    # Prepare Excel rows
+    rows = [["Item Code", "Item Name", "Item Group", "Total Qty Units", "Total Qty Carton", "Sales Order IDs"]]
+    for row in sorted_items:
+        rows.append([
+            row["item_code"],
+            row["item_name"],
+            row["item_group"],
+            round(row["qty_units"], 2),
+            round(row["qty_carton"], 2),
+            ", ".join(sorted(row["sales_orders"]))
+        ])
 
-    html += "</tbody></table>"
+    # Generate XLSX
+    file_name = f"Picking-List-{now_datetime().strftime('%Y-%m-%d-%H%M')}.xlsx"
+    xlsx_file = make_xlsx(rows, "Picking List")
 
-    # Return PDF properly via frappe.response
-    pdf = get_pdf(html)
-    frappe.response.filename = "Picking-List.pdf"
-    frappe.response.filecontent = pdf
-    frappe.response.type = "pdf"
+    frappe.response.filename = file_name
+    frappe.response.filecontent = xlsx_file.getvalue()
+    frappe.response.type = "binary"
 
 def get_conversion_factor(item_code, uom):
     return frappe.db.get_value("UOM Conversion Detail", {
