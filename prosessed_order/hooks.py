@@ -251,6 +251,10 @@ doc_events = {
 
 fixtures = [
     {
+        "doctype" : "Role Profile",
+        "filters" : [["name", "=", "Delivery Driver"]]
+    },
+    {
         "dt": "Client Script",
         "filters": {
             "name": ["in", [
