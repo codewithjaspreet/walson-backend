@@ -277,7 +277,8 @@ fixtures = [
         "filters": {
             "name": ["in", [
                 "Customer",
-		"Delivery Driver"
+		"Delivery Driver",
+        "Sales Rep"
             ]]
         }
     },
