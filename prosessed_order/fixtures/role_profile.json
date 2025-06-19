@@ -25,5 +25,32 @@
     "role": "Sales User"
    }
   ]
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Role Profile",
+  "modified": "2025-06-05 15:19:27.616949",
+  "name": "Delivery Driver",
+  "role_profile": "Delivery Driver",
+  "roles": [
+   {
+    "parent": "Delivery Driver",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Driver"
+   },
+   {
+    "parent": "Delivery Driver",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Delivery User"
+   },
+   {
+    "parent": "Delivery Driver",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Sales User"
+   }
+  ]
  }
 ]
