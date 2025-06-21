@@ -25,5 +25,65 @@
     "role": "Sales User"
    }
   ]
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Role Profile",
+  "modified": "2025-06-19 13:21:00.709362",
+  "name": "Sales Rep",
+  "role_profile": "Sales Rep",
+  "roles": [
+   {
+    "parent": "Sales Rep",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Accounts Manager"
+   },
+   {
+    "parent": "Sales Rep",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Accounts User"
+   },
+   {
+    "parent": "Sales Rep",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Sales User"
+   },
+   {
+    "parent": "Sales Rep",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Sales Manager"
+   }
+  ]
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Role Profile",
+  "modified": "2025-06-05 15:19:27.616949",
+  "name": "Delivery Driver",
+  "role_profile": "Delivery Driver",
+  "roles": [
+   {
+    "parent": "Delivery Driver",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Driver"
+   },
+   {
+    "parent": "Delivery Driver",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Delivery User"
+   },
+   {
+    "parent": "Delivery Driver",
+    "parentfield": "roles",
+    "parenttype": "Role Profile",
+    "role": "Sales User"
+   }
+  ]
  }
 ]

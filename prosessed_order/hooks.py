@@ -276,7 +276,9 @@ fixtures = [
         "dt": "Role Profile",
         "filters": {
             "name": ["in", [
-                "Customer"
+                "Customer",
+		"Delivery Driver",
+        "Sales Rep"
             ]]
         }
     },
