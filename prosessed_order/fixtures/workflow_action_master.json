@@ -2,6 +2,13 @@
  {
   "docstatus": 0,
   "doctype": "Workflow Action Master",
+  "modified": "2024-08-27 14:33:37.081069",
+  "name": "Ready",
+  "workflow_action_name": "Ready"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow Action Master",
   "modified": "2024-08-30 11:09:58.294709",
   "name": "Start Picking",
   "workflow_action_name": "Start Picking"

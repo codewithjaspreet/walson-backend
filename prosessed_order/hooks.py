@@ -326,6 +326,9 @@ fixtures = [
                 "Customer-custom_business",
                 "Customer-custom_company",
 		        "Customer-custom_give_mobile_app_access",
+                "Customer-custom_hide_price",
+                "Customer-custom_price_range",
+                "Customer-custom_range",
                 
                 "Sales Invoice-custom_attach_proof",
                 "Sales Invoice-custom_gross_profit_percent",

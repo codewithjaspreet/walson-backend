@@ -118,6 +118,19 @@ frappe.ui.form.on('Sales Invoice', {
                                     },
                                     callback: function(submit_r) {
                                         frappe.msgprint(__('Stock Entry created and submitted successfully.'));
+                                        
+                                        // Add a comment linking to the Sales Invoice
+                                        frappe.call({
+                                            method: 'frappe.desk.form.utils.add_comment',
+                                            args: {
+                                                reference_doctype: 'Stock Entry',
+                                                reference_name: stock_entry_name,
+                                                content: `Created from Sales Invoice <a href="/app/sales-invoice/${frm.doc.name}">${frm.doc.name}</a>`,
+                                                comment_email: frappe.session.user,
+                                                comment_by: frappe.session.user_fullname
+                                            }
+                                        });
+
                                         dialog.hide();
                                         frm.refresh(); 
                                     },
