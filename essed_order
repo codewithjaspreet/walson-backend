@@ -1,0 +1,32 @@
+[1mdiff --git a/prosessed_order/fixtures/workflow_state.json b/prosessed_order/fixtures/workflow_state.json[m
+[1mindex d4d7712..2618e31 100755[m
+[1m--- a/prosessed_order/fixtures/workflow_state.json[m
+[1m+++ b/prosessed_order/fixtures/workflow_state.json[m
+[36m@@ -219,19 +219,19 @@[m
+   "docstatus": 0,[m
+   "doctype": "Workflow State",[m
+   "icon": "",[m
+[31m-  "modified": "2024-10-03 14:13:04.474430",[m
+[31m-  "name": "Invoiced",[m
+[31m-  "style": "Success",[m
+[31m-  "workflow_state_name": "Invoiced"[m
+[32m+[m[32m  "modified": "2024-10-01 11:35:26.661387",[m
+[32m+[m[32m  "name": "Delivered",[m
+[32m+[m[32m  "style": "",[m
+[32m+[m[32m  "workflow_state_name": "Delivered"[m
+  },[m
+  {[m
+   "docstatus": 0,[m
+   "doctype": "Workflow State",[m
+   "icon": "",[m
+[31m-  "modified": "2024-10-01 11:35:26.661387",[m
+[31m-  "name": "Delivered",[m
+[31m-  "style": "",[m
+[31m-  "workflow_state_name": "Delivered"[m
+[32m+[m[32m  "modified": "2024-10-03 14:13:04.474430",[m
+[32m+[m[32m  "name": "Invoiced",[m
+[32m+[m[32m  "style": "Success",[m
+[32m+[m[32m  "workflow_state_name": "Invoiced"[m
+  },[m
+  {[m
+   "docstatus": 0,[m
