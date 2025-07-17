@@ -7,23 +7,6 @@ frappe.ui.form.on('Sales Invoice', {
         toggle_stock_entry_button(frm);
     },
     refresh: function(frm) {
-        // Calculate and set percentage when form loads
-        if (frm.doc.custom_invoice_gross_profit && frm.doc.total > 0) {
-            let gross_profit = parseFloat(frm.doc.custom_invoice_gross_profit.toString().replace(',', ''));
-            let percentage = (gross_profit / frm.doc.total) * 100;
-            frm.set_value('custom_invoice_gross_profit_percent', percentage.toFixed(3));
-        }
-    },
-    
-    custom_invoice_gross_profit: function(frm) {
-        // Recalculate percentage when gross profit changes
-        if (frm.doc.custom_invoice_gross_profit && frm.doc.total > 0) {
-            let gross_profit = parseFloat(frm.doc.custom_invoice_gross_profit.toString().replace(',', ''));
-            let percentage = (gross_profit / frm.doc.total) * 100;
-            frm.set_value('custom_invoice_gross_profit_percent', percentage.toFixed(3));
-        }
-    },
-    refresh: function(frm) {
         frm.add_custom_button(__('Add Stock'), function() {
 
             if (!frm.doc.items || !Array.isArray(frm.doc.items)) {
@@ -172,4 +155,3 @@ frappe.ui.form.on('Sales Invoice', {
         });
     }
 });
-

@@ -140,18 +140,10 @@ doc_events = {
     "Batch": {
         "before_save": "prosessed_order.crud_events.before_save_batch"
     },
-    # "Sales Invoice": {
-    #     "validate": "prosessed_order.crud_events.update_sales_order_workflow_state",
-    #     # "on_submit": "prosessed_order.crud_events.calculate_gross_profit",
-    #     "on_update_after_submit": "prosessed_order.crud_events.update_sales_order_workflow_state",
-    #     "on_save": "prosessed_order.crud_events.fetch_custom_item_gross_profit",  # Calculate before save
-    #     "on_submit": "prosessed_order.crud_events.fetch_custom_item_gross_profit",  
-    # },
     "Sales Invoice": {
         "validate": "prosessed_order.crud_events.update_sales_order_workflow_state",
-        "before_save": "prosessed_order.crud_events.fetch_custom_item_gross_profit",
-        "on_update_after_submit": "prosessed_order.crud_events.update_sales_order_workflow_state",
-        "on_submit": "prosessed_order.crud_events.fetch_custom_item_gross_profit",
+        "on_submit": "prosessed_order.crud_events.calculate_gross_profit",
+        "on_update_after_submit": "prosessed_order.crud_events.update_sales_order_workflow_state"
     },
     "Quotation": {
         "before_save": "prosessed_order.utils.before_save_quotation"
@@ -342,6 +334,8 @@ fixtures = [
                 "Company-custom_disable_price_edit",
                 
                 "Sales Invoice-custom_attach_proof",
+                "Sales Invoice-custom_gross_profit_percent",
+                "Sales Invoice-custom_gross_profit",
                 "Sales Invoice-custom_xero_invoice_status",
                 "Sales Invoice-custom_xero_credit_note_number",
                 "Sales Invoice-custom_xero_credit_note_id",
@@ -351,9 +345,6 @@ fixtures = [
                 "Sales Invoice-custom_xero_invoice_id",
                 "Sales Invoice Item-custom_valuation_rate",
                 "Sales Invoice Item-custom_item_gross_profit",
-                "Sales Invoice Item-custom_item_gross_profit_percent",
-                "Sales Invoice-custom_invoice_gross_profit",
-                "Sales Invoice-custom_invoice_gross_profit_percent",
                 
                 "Quotation-custom_order_source",
                 "Quotation-custom_quotation_detail_notes",
