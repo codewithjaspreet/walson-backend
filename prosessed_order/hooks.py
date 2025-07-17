@@ -345,6 +345,7 @@ fixtures = [
                 "Sales Invoice-custom_xero_invoice_id",
                 "Sales Invoice Item-custom_valuation_rate",
                 "Sales Invoice Item-custom_item_gross_profit",
+                "Sales Invoice Item-custom_item_gross_profit_percent",
                 
                 "Quotation-custom_order_source",
                 "Quotation-custom_quotation_detail_notes",
