@@ -192,24 +192,6 @@
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2024-10-01 10:03:05.743848",
-  "name": "Order Confirmed",
-  "style": "Success",
-  "workflow_state_name": "Order Confirmed"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
-  "modified": "2024-10-01 08:38:22.423228",
-  "name": "Reviewing",
-  "style": "",
-  "workflow_state_name": "Reviewing"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
   "modified": "2024-08-06 10:56:14.165543",
   "name": "In-Transit",
   "style": "",
@@ -228,6 +210,24 @@
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
+  "modified": "2024-09-23 09:27:16.900916",
+  "name": "Ready for Pickup",
+  "style": "Warning",
+  "workflow_state_name": "Ready for Pickup"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2024-10-01 10:03:05.743848",
+  "name": "Order Confirmed",
+  "style": "Success",
+  "workflow_state_name": "Order Confirmed"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
   "modified": "2024-10-03 14:13:04.474430",
   "name": "Invoiced",
   "style": "Success",
@@ -237,9 +237,9 @@
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2024-09-23 09:27:16.900916",
-  "name": "Ready for Pickup",
-  "style": "Warning",
-  "workflow_state_name": "Ready for Pickup"
+  "modified": "2024-10-01 08:38:22.423228",
+  "name": "Reviewing",
+  "style": "",
+  "workflow_state_name": "Reviewing"
  }
 ]
