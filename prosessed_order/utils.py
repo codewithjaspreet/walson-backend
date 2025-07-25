@@ -1,10 +1,44 @@
 import frappe
 
+# def before_save_quotation(doc, method):
+#     # Step 1: Sort items by item_group and then item_name alphabetically
+#     sorted_items = sorted(
+#         doc.items,
+#         key=lambda x: ((x.item_group or "").lower(), (x.item_name or "").lower())
+#     )
+
+#     # Step 2: Reset idx based on sorted order
+#     for idx, item in enumerate(sorted_items, start=1):
+#         item.idx = idx
+#     doc.items = sorted_items
+
+#     # Step 3: Find first item with a warehouse
+#     main_warehouse = None
+#     for item in doc.items:
+#         if item.warehouse:
+#             main_warehouse = item.warehouse
+#             break
+
+#     # Step 4: Set all items' warehouse to main_warehouse if missing
+#     if main_warehouse:
+#         for item in doc.items:
+#             if not item.warehouse:
+#                 item.warehouse = main_warehouse
+
+
 def before_save_quotation(doc, method):
-    # Step 1: Sort items by item_group and then item_name alphabetically
+    def get_parent_group(item_group):
+        # Fetch the parent of the given item group
+        parent = frappe.db.get_value("Item Group", item_group, "parent_item_group") or ""
+        return parent.lower(), item_group.lower()
+
+    # Step 1: Sort items by parent item group, then item group, then item name
     sorted_items = sorted(
         doc.items,
-        key=lambda x: ((x.item_group or "").lower(), (x.item_name or "").lower())
+        key=lambda x: (
+            *get_parent_group(x.item_group or ""),
+            (x.item_name or "").lower()
+        )
     )
 
     # Step 2: Reset idx based on sorted order
@@ -13,18 +47,13 @@ def before_save_quotation(doc, method):
     doc.items = sorted_items
 
     # Step 3: Find first item with a warehouse
-    main_warehouse = None
-    for item in doc.items:
-        if item.warehouse:
-            main_warehouse = item.warehouse
-            break
+    main_warehouse = next((item.warehouse for item in doc.items if item.warehouse), None)
 
     # Step 4: Set all items' warehouse to main_warehouse if missing
     if main_warehouse:
         for item in doc.items:
             if not item.warehouse:
                 item.warehouse = main_warehouse
-
 
 import json
 from frappe.utils import now_datetime, format_datetime
