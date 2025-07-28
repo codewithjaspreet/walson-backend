@@ -75,7 +75,6 @@ def get_data(filters):
             COALESCE(AVG(b.actual_qty), 0) AS valuation_rate,
             it.item_tax_template AS tax_template,
             iu.conversion_factor,
-            COALESCE(SUM(b.actual_qty), 0) AS stock_qty_in_carton,
             iu.uom
         FROM
             `tabItem` i
