@@ -56,18 +56,18 @@ def get_data(filters):
 
     # Construct SQL query
     query = f"""
-        SELECT 
+        SELECT
             i.item_group,
             i.name AS item_code,
             i.item_name AS item_name,
             i.stock_uom,
             i.sales_uom,
             i.brand,
-            CASE 
+            CASE
                 WHEN ip.buying = 1 THEN ip.price_list_rate
                 ELSE NULL
             END AS buying_price,
-            CASE 
+            CASE
                 WHEN ip.selling = 1 THEN ip.price_list_rate
                 ELSE NULL
             END AS selling_price,
@@ -75,38 +75,39 @@ def get_data(filters):
             COALESCE(AVG(b.actual_qty), 0) AS valuation_rate,
             it.item_tax_template AS tax_template,
             iu.conversion_factor,
+            COALESCE(SUM(b.actual_qty), 0) AS stock_qty_in_carton,
             iu.uom
-        FROM 
+        FROM
             `tabItem` i
-        LEFT JOIN 
+        LEFT JOIN
             `tabItem Price` ip
             ON i.name = ip.item_code
-        LEFT JOIN 
+        LEFT JOIN
             `tabBin` b
             ON i.name = b.item_code
-        LEFT JOIN 
+        LEFT JOIN
             `tabItem Tax` it
             ON i.name = it.parent
-        LEFT JOIN 
+        LEFT JOIN
             `tabUOM Conversion Detail` iu
             ON i.name = iu.parent
         {where_clause}
-        GROUP BY 
-            i.item_group, 
-            i.name, 
-            i.item_name, 
-            i.stock_uom, 
-            i.sales_uom, 
-            i.brand, 
-            ip.buying, 
-            ip.selling, 
+        GROUP BY
+            i.item_group,
+            i.name,
+            i.item_name,
+            i.stock_uom,
+            i.sales_uom,
+            i.brand,
+            ip.buying,
+            ip.selling,
             ip.price_list_rate,
             iu.conversion_factor,
             iu.uom,
             it.item_tax_template;
     """
 
-    
+
     # Execute SQL query
     data = frappe.db.sql(query, values, as_dict=True)
 
@@ -128,22 +129,22 @@ def get_data(filters):
     # Return the processed query results
     return filtered_data
 
-    
-
-       
-   
-
-    
 
 
 
-   
 
 
-    
 
 
-    
+
+
+
+
+
+
+
+
+
 
 
 
@@ -158,11 +159,11 @@ def update_item_price(name, value, price_list="Standard Buying"):
     try:
         # Check if the item price exists for the given item_code and buying flag
         item_price = frappe.get_all(
-            "Item Price", 
-            filters={"item_code": name, "buying": 1, "price_list": price_list}, 
+            "Item Price",
+            filters={"item_code": name, "buying": 1, "price_list": price_list},
             fields=["name"]
         )
-        
+
         if item_price:
             # Fetch the document for the existing Item Price
             item_price_doc = frappe.get_doc("Item Price", item_price[0]["name"])
@@ -204,11 +205,11 @@ def update_item_price_selling(name, value, price_list="Standard Selling"):
     try:
         # Check if the item price exists for the given item_code and selling flag
         item_price = frappe.get_all(
-            "Item Price", 
-            filters={"item_code": name, "selling": 1, "price_list": price_list}, 
+            "Item Price",
+            filters={"item_code": name, "selling": 1, "price_list": price_list},
             fields=["name"]
         )
-        
+
         if item_price:
             # Fetch and update the existing Item Price document
             item_price_doc = frappe.get_doc("Item Price", item_price[0]["name"])
@@ -236,7 +237,7 @@ def update_item_price_selling(name, value, price_list="Standard Selling"):
         frappe.log_error(f"Error updating or creating Item Price: {str(e)}", "Update or Create Item Price Error")
         frappe.throw(f"Error updating or creating Item Price: {str(e)}")
 
-		
+
 
 
 
