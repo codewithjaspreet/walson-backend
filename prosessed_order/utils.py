@@ -55,7 +55,6 @@ import frappe
 #             if not item.warehouse:
 #                 item.warehouse = main_warehouse
 
-
 def before_save_quotation(doc, method):
     def get_sorting_key(item):
         item_group = item.item_group or ""
@@ -70,8 +69,11 @@ def before_save_quotation(doc, method):
         if priority is None and parent_group:
             priority = frappe.db.get_value("Item Group", parent_group, "custom_priority_rank")
 
-        # Default priority to high value (so it appears later)
-        priority = priority if priority is not None else 9999
+        # Convert to int safely
+        try:
+            priority = int(priority)
+        except (TypeError, ValueError):
+            priority = 9999
 
         return (
             priority,
@@ -94,6 +96,7 @@ def before_save_quotation(doc, method):
         for item in doc.items:
             if not item.warehouse:
                 item.warehouse = main_warehouse
+
 
 
 import json
