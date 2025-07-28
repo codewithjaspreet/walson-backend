@@ -1,29 +1,102 @@
 import frappe
 
-def before_save_quotation(doc, method):
-    # Step 1: Sort items by item_group and then item_name alphabetically
-    sorted_items = sorted(
-        doc.items,
-        key=lambda x: ((x.item_group or "").lower(), (x.item_name or "").lower())
-    )
+# def before_save_quotation(doc, method):
+#     # Step 1: Sort items by item_group and then item_name alphabetically
+#     sorted_items = sorted(
+#         doc.items,
+#         key=lambda x: ((x.item_group or "").lower(), (x.item_name or "").lower())
+#     )
 
-    # Step 2: Reset idx based on sorted order
+#     # Step 2: Reset idx based on sorted order
+#     for idx, item in enumerate(sorted_items, start=1):
+#         item.idx = idx
+#     doc.items = sorted_items
+
+#     # Step 3: Find first item with a warehouse
+#     main_warehouse = None
+#     for item in doc.items:
+#         if item.warehouse:
+#             main_warehouse = item.warehouse
+#             break
+
+#     # Step 4: Set all items' warehouse to main_warehouse if missing
+#     if main_warehouse:
+#         for item in doc.items:
+#             if not item.warehouse:
+#                 item.warehouse = main_warehouse
+
+
+# def before_save_quotation(doc, method):
+#     def get_parent_group(item_group):
+#         # Fetch the parent of the given item group
+#         parent = frappe.db.get_value("Item Group", item_group, "parent_item_group") or ""
+#         return parent.lower(), item_group.lower()
+
+#     # Step 1: Sort items by parent item group, then item group, then item name
+#     sorted_items = sorted(
+#         doc.items,
+#         key=lambda x: (
+#             *get_parent_group(x.item_group or ""),
+#             (x.item_name or "").lower()
+#         )
+#     )
+
+#     # Step 2: Reset idx based on sorted order
+#     for idx, item in enumerate(sorted_items, start=1):
+#         item.idx = idx
+#     doc.items = sorted_items
+
+#     # Step 3: Find first item with a warehouse
+#     main_warehouse = next((item.warehouse for item in doc.items if item.warehouse), None)
+
+#     # Step 4: Set all items' warehouse to main_warehouse if missing
+#     if main_warehouse:
+#         for item in doc.items:
+#             if not item.warehouse:
+#                 item.warehouse = main_warehouse
+
+def before_save_quotation(doc, method):
+    def get_sorting_key(item):
+        item_group = item.item_group or ""
+        item_name = (item.item_name or "").lower()
+
+        # Get item group doc and parent group
+        item_group_doc = frappe.get_doc("Item Group", item_group)
+        parent_group = item_group_doc.parent_item_group or ""
+
+        # Try to fetch priority from item group or parent
+        priority = item_group_doc.custom_priority_rank
+        if priority is None and parent_group:
+            priority = frappe.db.get_value("Item Group", parent_group, "custom_priority_rank")
+
+        # Convert to int safely
+        try:
+            priority = int(priority)
+        except (TypeError, ValueError):
+            priority = 9999
+
+        return (
+            priority,
+            parent_group.lower(),
+            item_group.lower(),
+            item_name
+        )
+
+    # Step 1: Sort using custom priority logic
+    sorted_items = sorted(doc.items, key=get_sorting_key)
+
+    # Step 2: Re-index items
     for idx, item in enumerate(sorted_items, start=1):
         item.idx = idx
     doc.items = sorted_items
 
-    # Step 3: Find first item with a warehouse
-    main_warehouse = None
-    for item in doc.items:
-        if item.warehouse:
-            main_warehouse = item.warehouse
-            break
-
-    # Step 4: Set all items' warehouse to main_warehouse if missing
+    # Step 3: Assign default warehouse if missing
+    main_warehouse = next((item.warehouse for item in doc.items if item.warehouse), None)
     if main_warehouse:
         for item in doc.items:
             if not item.warehouse:
                 item.warehouse = main_warehouse
+
 
 
 import json
