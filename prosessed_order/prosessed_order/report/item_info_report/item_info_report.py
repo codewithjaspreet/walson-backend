@@ -150,13 +150,89 @@ def get_columns():
 
 
 
+# def get_data(filters):
+#     item_group = filters.get("item_group")
+#     item_name = filters.get("item_name")
+#     brand = filters.get("brand")
+#     stock_available = filters.get("stock_available")
+
+#     conditions = ["i.disabled = 0"]  # ✅ Only enabled items
+#     values = {}
+
+#     if item_group:
+#         conditions.append("i.item_group = %(item_group)s")
+#         values["item_group"] = item_group
+#     if item_name:
+#         conditions.append("i.item_name LIKE %(item_name)s")
+#         values["item_name"] = f"%{item_name}%"
+#     if brand:
+#         conditions.append("i.brand = %(brand)s")
+#         values["brand"] = brand
+#     if stock_available:
+#         conditions.append("b.actual_qty > 0")
+
+#     where_clause = f"WHERE {' AND '.join(conditions)}" if conditions else ""
+
+#     query = f"""
+#         SELECT
+#             i.item_group,
+#             i.name AS item_code,
+#             i.item_name AS item_name,
+#             i.stock_uom,
+#             i.sales_uom,
+#             i.brand,
+#             CASE
+#                 WHEN ip.buying = 1 THEN ip.price_list_rate
+#                 ELSE NULL
+#             END AS buying_price,
+#             CASE
+#                 WHEN ip.selling = 1 THEN ip.price_list_rate
+#                 ELSE NULL
+#             END AS selling_price,
+#             COALESCE(SUM(b.actual_qty), 0) AS stock_qty,
+#             COALESCE(SUM(b.actual_qty) / NULLIF(iu.conversion_factor, 0), 0) AS stock_qty_in_sales_uom, -- ✅ Converted stock
+#             COALESCE(AVG(b.valuation_rate), 0) AS valuation_rate,
+#             it.item_tax_template AS tax_template,
+#             iu.conversion_factor
+#         FROM
+#             `tabItem` i
+#         LEFT JOIN
+#             `tabItem Price` ip ON i.name = ip.item_code
+#         LEFT JOIN
+#             `tabBin` b ON i.name = b.item_code
+#         LEFT JOIN
+#             `tabItem Tax` it ON i.name = it.parent
+#         LEFT JOIN
+#             `tabUOM Conversion Detail` iu
+#                 ON i.name = iu.parent AND iu.uom = i.sales_uom -- ✅ Only match sales_uom
+#         {where_clause}
+#         GROUP BY
+#             i.item_group,
+#             i.name,
+#             i.item_name,
+#             i.stock_uom,
+#             i.sales_uom,
+#             i.brand,
+#             ip.buying,
+#             ip.selling,
+#             ip.price_list_rate,
+#             iu.conversion_factor,
+#             it.item_tax_template
+#     """
+
+#     return frappe.db.sql(query, values, as_dict=True)
+
+
+#this is newly added
+
+
 def get_data(filters):
     item_group = filters.get("item_group")
     item_name = filters.get("item_name")
     brand = filters.get("brand")
     stock_available = filters.get("stock_available")
 
-    conditions = ["i.disabled = 0"]  # ✅ Only enabled items
+    conditions = ["i.disabled = 0"]
     values = {}
 
     if item_group:
@@ -177,35 +253,31 @@ def get_data(filters):
         SELECT
             i.item_group,
             i.name AS item_code,
-            i.item_name AS item_name,
+            i.item_name,
             i.stock_uom,
             i.sales_uom,
             i.brand,
-            CASE
-                WHEN ip.buying = 1 THEN ip.price_list_rate
-                ELSE NULL
-            END AS buying_price,
-            CASE
-                WHEN ip.selling = 1 THEN ip.price_list_rate
-                ELSE NULL
-            END AS selling_price,
+
+            -- ✅ Get latest buying price
+            MAX(CASE WHEN ip.buying = 1 THEN ip.price_list_rate ELSE NULL END) AS buying_price,
+
+            -- ✅ Get latest selling price
+            MAX(CASE WHEN ip.selling = 1 THEN ip.price_list_rate ELSE NULL END) AS selling_price,
+
             COALESCE(SUM(b.actual_qty), 0) AS stock_qty,
-            COALESCE(SUM(b.actual_qty) / NULLIF(iu.conversion_factor, 0), 0) AS stock_qty_in_sales_uom, -- ✅ Converted stock
+            COALESCE(SUM(b.actual_qty) / NULLIF(iu.conversion_factor, 0), 0) AS stock_qty_in_sales_uom,
             COALESCE(AVG(b.valuation_rate), 0) AS valuation_rate,
             it.item_tax_template AS tax_template,
             iu.conversion_factor
-        FROM
-            `tabItem` i
-        LEFT JOIN
-            `tabItem Price` ip ON i.name = ip.item_code
-        LEFT JOIN
-            `tabBin` b ON i.name = b.item_code
-        LEFT JOIN
-            `tabItem Tax` it ON i.name = it.parent
-        LEFT JOIN
-            `tabUOM Conversion Detail` iu
-                ON i.name = iu.parent AND iu.uom = i.sales_uom -- ✅ Only match sales_uom
+
+        FROM `tabItem` i
+        LEFT JOIN `tabItem Price` ip ON i.name = ip.item_code
+        LEFT JOIN `tabBin` b ON i.name = b.item_code
+        LEFT JOIN `tabItem Tax` it ON i.name = it.parent
+        LEFT JOIN `tabUOM Conversion Detail` iu ON i.name = iu.parent AND iu.uom = i.sales_uom
+
         {where_clause}
+
         GROUP BY
             i.item_group,
             i.name,
@@ -213,16 +285,11 @@ def get_data(filters):
             i.stock_uom,
             i.sales_uom,
             i.brand,
-            ip.buying,
-            ip.selling,
-            ip.price_list_rate,
-            iu.conversion_factor,
-            it.item_tax_template
+            it.item_tax_template,
+            iu.conversion_factor
     """
 
     return frappe.db.sql(query, values, as_dict=True)
-
-
 
 
 
