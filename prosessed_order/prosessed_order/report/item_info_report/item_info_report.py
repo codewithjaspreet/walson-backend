@@ -223,6 +223,9 @@ def get_columns():
 #     return frappe.db.sql(query, values, as_dict=True)
 
 
+#this is newly added
+
+
 def get_data(filters):
     item_group = filters.get("item_group")
     item_name = filters.get("item_name")
