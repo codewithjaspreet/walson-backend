@@ -26,8 +26,6 @@ import frappe
 #                 item.warehouse = main_warehouse
 
 
-# CHECK PRIORTIY ALSO FOR PRIORITY OF ITEM GROUP IF NOT PROVIDED IN ITEM GROUP THEN USE PARENT ITEM GROUP
-
 # def before_save_quotation(doc, method):
 #     def get_parent_group(item_group):
 #         # Fetch the parent of the given item group
@@ -96,6 +94,7 @@ def before_save_quotation(doc, method):
         for item in doc.items:
             if not item.warehouse:
                 item.warehouse = main_warehouse
+
 
 import json
 from frappe.utils import now_datetime, format_datetime
