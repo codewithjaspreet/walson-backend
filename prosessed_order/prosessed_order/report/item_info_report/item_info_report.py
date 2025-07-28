@@ -266,7 +266,7 @@ def get_data(filters):
 
             COALESCE(SUM(b.actual_qty), 0) AS stock_qty,
 
-            COALESCE(SUM(b.actual_qty) / NULLIF(iu.conversion_factor, 0), 0) AS stock_qty_in_sales_uom
+            COALESCE(SUM(b.actual_qty) / NULLIF(iu.conversion_factor, 0), 0) AS stock_qty_in_sales_uom,
 
             COALESCE(AVG(b.valuation_rate), 0) AS valuation_rate,
             it.item_tax_template AS tax_template,
