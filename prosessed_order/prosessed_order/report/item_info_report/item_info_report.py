@@ -10,33 +10,153 @@ def execute(filters=None):
 
 	return columns, data
 
+# def get_columns():
+# 	return [
+# 		{"label": _("Item Group"), "fieldname": "item_group", "fieldtype": "Data", "width": 120},
+# 		{"label": _("Item Code"), "fieldname": "item_code", "fieldtype": "Link", "options": "Item", "width": 120},
+# 		{"label": _("Item Name"), "fieldname": "item_name", "fieldtype": "Data", "width": 120},
+# 		{"label": _("UOM"), "fieldname": "stock_uom", "fieldtype": "Link", "options": "UOM", "width": 90},
+# 		{"label": _("Buying Price"), "fieldname": "buying_price", "fieldtype": "Currency", "width": 100,"editable":True},
+# 		{"label": _("Selling Price"), "fieldname": "selling_price", "fieldtype": "Currency", "width": 100,"editable":True},
+# 		{"label": _("Stock"), "fieldname": "stock_qty", "fieldtype": "Float", "width": 90},
+# 		{"label": _("Sales UOM"), "fieldname": "sales_uom", "fieldtype": "Link", "options": "UOM", "width": 90},
+# 		{"label": _("Tax Template"), "fieldname": "tax_template", "fieldtype": "Link", "options": "Item Tax Template", "width": 120},
+# 		{"label": _("Conversion Factor"), "fieldname": "conversion_factor", "fieldtype": "Float", "width": 100},
+# 		{"label": _("Valuation Rate"), "fieldname": "valuation_rate", "fieldtype": "Float", "width": 100},
+# 	]
+
 def get_columns():
-	return [
-		{"label": _("Item Group"), "fieldname": "item_group", "fieldtype": "Data", "width": 120},
-		{"label": _("Item Code"), "fieldname": "item_code", "fieldtype": "Link", "options": "Item", "width": 120},
-		{"label": _("Item Name"), "fieldname": "item_name", "fieldtype": "Data", "width": 120},
-		{"label": _("UOM"), "fieldname": "stock_uom", "fieldtype": "Link", "options": "UOM", "width": 90},
-		{"label": _("Buying Price"), "fieldname": "buying_price", "fieldtype": "Currency", "width": 100,"editable":True},
-		{"label": _("Selling Price"), "fieldname": "selling_price", "fieldtype": "Currency", "width": 100,"editable":True},
-		{"label": _("Stock"), "fieldname": "stock_qty", "fieldtype": "Float", "width": 90},
-		{"label": _("Sales UOM"), "fieldname": "sales_uom", "fieldtype": "Link", "options": "UOM", "width": 90},
-		{"label": _("Tax Template"), "fieldname": "tax_template", "fieldtype": "Link", "options": "Item Tax Template", "width": 120},
-		{"label": _("Conversion Factor"), "fieldname": "conversion_factor", "fieldtype": "Float", "width": 100},
-		{"label": _("Valuation Rate"), "fieldname": "valuation_rate", "fieldtype": "Float", "width": 100},
-	]
+    return [
+        {"label": _("Item Group"), "fieldname": "item_group", "fieldtype": "Data", "width": 120},
+        {"label": _("Item Code"), "fieldname": "item_code", "fieldtype": "Link", "options": "Item", "width": 120},
+        {"label": _("Item Name"), "fieldname": "item_name", "fieldtype": "Data", "width": 120},
+        {"label": _("UOM"), "fieldname": "stock_uom", "fieldtype": "Link", "options": "UOM", "width": 90},
+        {"label": _("Buying Price"), "fieldname": "buying_price", "fieldtype": "Currency", "width": 100, "editable": True},
+        {"label": _("Selling Price"), "fieldname": "selling_price", "fieldtype": "Currency", "width": 100, "editable": True},
+        {"label": _("Stock"), "fieldname": "stock_qty", "fieldtype": "Float", "width": 90},
+        {"label": _("Stock (Sales UOM)"), "fieldname": "stock_qty_in_sales_uom", "fieldtype": "Float", "width": 120},  # ✅ new field
+        {"label": _("Sales UOM"), "fieldname": "sales_uom", "fieldtype": "Link", "options": "UOM", "width": 90},
+        {"label": _("Tax Template"), "fieldname": "tax_template", "fieldtype": "Link", "options": "Item Tax Template", "width": 120},
+        {"label": _("Conversion Factor"), "fieldname": "conversion_factor", "fieldtype": "Float", "width": 100},
+        {"label": _("Valuation Rate"), "fieldname": "valuation_rate", "fieldtype": "Float", "width": 100},
+    ]
+
+
+
+
+
+# def get_data(filters):
+#     # Extract filter values
+#     item_group = filters.get("item_group")
+#     item_name = filters.get("item_name")
+#     brand = filters.get("brand")
+#     stock_available = filters.get("stock_available")
+
+#     # Initialize the where clause and values
+#     conditions = []
+#     values = {}
+
+#     if item_group:
+#         conditions.append("i.item_group = %(item_group)s")
+#         values["item_group"] = item_group
+#     if item_name:
+#         conditions.append("i.item_name LIKE %(item_name)s")
+#         values["item_name"] = f"%{item_name}%"
+#     if brand:
+#         conditions.append("i.brand = %(brand)s")
+#         values["brand"] = brand
+#     if stock_available:
+#         conditions.append("b.actual_qty > 0")
+
+#     # Combine conditions into the where clause
+#     where_clause = f"WHERE {' AND '.join(conditions)}" if conditions else ""
+
+#     # Construct SQL query
+#     query = f"""
+#         SELECT
+#             i.item_group,
+#             i.name AS item_code,
+#             i.item_name AS item_name,
+#             i.stock_uom,
+#             i.sales_uom,
+#             i.brand,
+#             CASE
+#                 WHEN ip.buying = 1 THEN ip.price_list_rate
+#                 ELSE NULL
+#             END AS buying_price,
+#             CASE
+#                 WHEN ip.selling = 1 THEN ip.price_list_rate
+#                 ELSE NULL
+#             END AS selling_price,
+#             COALESCE(SUM(b.actual_qty), 0) AS stock_qty,
+#             COALESCE(AVG(b.actual_qty), 0) AS valuation_rate,
+#             it.item_tax_template AS tax_template,
+#             iu.conversion_factor,
+#             iu.uom
+#         FROM
+#             `tabItem` i
+#         LEFT JOIN
+#             `tabItem Price` ip
+#             ON i.name = ip.item_code
+#         LEFT JOIN
+#             `tabBin` b
+#             ON i.name = b.item_code
+#         LEFT JOIN
+#             `tabItem Tax` it
+#             ON i.name = it.parent
+#         LEFT JOIN
+#             `tabUOM Conversion Detail` iu
+#             ON i.name = iu.parent
+#         {where_clause}
+#         GROUP BY
+#             i.item_group,
+#             i.name,
+#             i.item_name,
+#             i.stock_uom,
+#             i.sales_uom,
+#             i.brand,
+#             ip.buying,
+#             ip.selling,
+#             ip.price_list_rate,
+#             iu.conversion_factor,
+#             iu.uom,
+#             it.item_tax_template;
+#     """
+
+
+#     # Execute SQL query
+#     data = frappe.db.sql(query, values, as_dict=True)
+
+#     # Process results to merge duplicate entries
+#     result = {}
+#     for item in data:
+#         item_code = item['item_code']
+#         if item_code not in result:
+#             result[item_code] = item
+#         else:
+#             # Merge values from the duplicate record
+#             for key in ['buying_price', 'selling_price']:
+#                 if result[item_code][key] is None:
+#                     result[item_code][key] = item[key]
+
+#     # Convert back to list
+#     filtered_data = list(result.values())
+
+#     # Return the processed query results
+#     return filtered_data
+
+
 
 
 
 
 def get_data(filters):
-    # Extract filter values
     item_group = filters.get("item_group")
     item_name = filters.get("item_name")
     brand = filters.get("brand")
     stock_available = filters.get("stock_available")
 
-    # Initialize the where clause and values
-    conditions = []
+    conditions = ["i.disabled = 0"]  # ✅ Only enabled items
     values = {}
 
     if item_group:
@@ -51,10 +171,8 @@ def get_data(filters):
     if stock_available:
         conditions.append("b.actual_qty > 0")
 
-    # Combine conditions into the where clause
     where_clause = f"WHERE {' AND '.join(conditions)}" if conditions else ""
 
-    # Construct SQL query
     query = f"""
         SELECT
             i.item_group,
@@ -72,24 +190,21 @@ def get_data(filters):
                 ELSE NULL
             END AS selling_price,
             COALESCE(SUM(b.actual_qty), 0) AS stock_qty,
-            COALESCE(AVG(b.actual_qty), 0) AS valuation_rate,
+            COALESCE(SUM(b.actual_qty) / NULLIF(iu.conversion_factor, 0), 0) AS stock_qty_in_sales_uom, -- ✅ Converted stock
+            COALESCE(AVG(b.valuation_rate), 0) AS valuation_rate,
             it.item_tax_template AS tax_template,
-            iu.conversion_factor,
-            iu.uom
+            iu.conversion_factor
         FROM
             `tabItem` i
         LEFT JOIN
-            `tabItem Price` ip
-            ON i.name = ip.item_code
+            `tabItem Price` ip ON i.name = ip.item_code
         LEFT JOIN
-            `tabBin` b
-            ON i.name = b.item_code
+            `tabBin` b ON i.name = b.item_code
         LEFT JOIN
-            `tabItem Tax` it
-            ON i.name = it.parent
+            `tabItem Tax` it ON i.name = it.parent
         LEFT JOIN
             `tabUOM Conversion Detail` iu
-            ON i.name = iu.parent
+                ON i.name = iu.parent AND iu.uom = i.sales_uom -- ✅ Only match sales_uom
         {where_clause}
         GROUP BY
             i.item_group,
@@ -102,37 +217,10 @@ def get_data(filters):
             ip.selling,
             ip.price_list_rate,
             iu.conversion_factor,
-            iu.uom,
-            it.item_tax_template;
+            it.item_tax_template
     """
 
-
-    # Execute SQL query
-    data = frappe.db.sql(query, values, as_dict=True)
-
-    # Process results to merge duplicate entries
-    result = {}
-    for item in data:
-        item_code = item['item_code']
-        if item_code not in result:
-            result[item_code] = item
-        else:
-            # Merge values from the duplicate record
-            for key in ['buying_price', 'selling_price']:
-                if result[item_code][key] is None:
-                    result[item_code][key] = item[key]
-
-    # Convert back to list
-    filtered_data = list(result.values())
-
-    # Return the processed query results
-    return filtered_data
-
-
-
-
-
-
+    return frappe.db.sql(query, values, as_dict=True)
 
 
 
