@@ -249,48 +249,94 @@ def get_data(filters):
 
     where_clause = f"WHERE {' AND '.join(conditions)}" if conditions else ""
 
+    # query = f"""
+    #     SELECT
+    #         i.item_group,
+    #         i.name AS item_code,
+    #         i.item_name,
+    #         i.stock_uom,
+    #         i.sales_uom,
+    #         i.brand,
+
+    #         -- ✅ Get latest buying price
+    #         MAX(CASE WHEN ip.buying = 1 THEN ip.price_list_rate ELSE NULL END) AS buying_price,
+
+    #         -- ✅ Get latest selling price
+    #         MAX(CASE WHEN ip.selling = 1 THEN ip.price_list_rate ELSE NULL END) AS selling_price,
+
+    #         COALESCE(SUM(b.actual_qty), 0) AS stock_qty,
+
+    #         COALESCE(SUM(b.actual_qty) / NULLIF(iu.conversion_factor, 0), 0) AS stock_qty_in_sales_uom,
+
+    #         COALESCE(AVG(b.valuation_rate), 0) AS valuation_rate,
+    #         it.item_tax_template AS tax_template,
+    #         iu.conversion_factor
+
+    #     FROM `tabItem` i
+    #     LEFT JOIN `tabItem Price` ip ON i.name = ip.item_code
+    #     LEFT JOIN `tabBin` b ON i.name = b.item_code
+    #     LEFT JOIN `tabItem Tax` it ON i.name = it.parent
+    #     LEFT JOIN `tabUOM Conversion Detail` iu ON i.name = iu.parent AND iu.uom = i.sales_uom
+
+    #     {where_clause}
+
+    #     GROUP BY
+    #         i.item_group,
+    #         i.name,
+    #         i.item_name,
+    #         i.stock_uom,
+    #         i.sales_uom,
+    #         i.brand,
+    #         it.item_tax_template,
+    #         iu.conversion_factor
+    # """
     query = f"""
-        SELECT
-            i.item_group,
-            i.name AS item_code,
-            i.item_name,
-            i.stock_uom,
-            i.sales_uom,
-            i.brand,
+    SELECT
+        i.item_group,
+        i.name AS item_code,
+        i.item_name,
+        i.stock_uom,
+        i.sales_uom,
+        i.brand,
 
-            -- ✅ Get latest buying price
-            MAX(CASE WHEN ip.buying = 1 THEN ip.price_list_rate ELSE NULL END) AS buying_price,
+        -- ✅ Get latest buying price
+        (SELECT price_list_rate FROM `tabItem Price`
+         WHERE item_code = i.name AND buying = 1
+         ORDER BY modified DESC LIMIT 1) AS buying_price,
 
-            -- ✅ Get latest selling price
-            MAX(CASE WHEN ip.selling = 1 THEN ip.price_list_rate ELSE NULL END) AS selling_price,
+        -- ✅ Get latest selling price
+        (SELECT price_list_rate FROM `tabItem Price`
+         WHERE item_code = i.name AND selling = 1
+         ORDER BY modified DESC LIMIT 1) AS selling_price,
 
-            COALESCE(SUM(b.actual_qty), 0) AS stock_qty,
+        -- ✅ Stock quantities from Bin
+        COALESCE(SUM(b.actual_qty), 0) AS stock_qty,
+        COALESCE(SUM(b.actual_qty) / NULLIF(iu.conversion_factor, 0), 0) AS stock_qty_in_sales_uom,
 
-            COALESCE(SUM(b.actual_qty) * (1 / NULLIF(iu.conversion_factor, 0)), 0) AS stock_qty_in_sales_uom,
+        -- ✅ Valuation
+        COALESCE(AVG(b.valuation_rate), 0) AS valuation_rate,
 
+        it.item_tax_template AS tax_template,
+        iu.conversion_factor
 
-            COALESCE(AVG(b.valuation_rate), 0) AS valuation_rate,
-            it.item_tax_template AS tax_template,
-            iu.conversion_factor
+    FROM `tabItem` i
+    LEFT JOIN `tabBin` b ON i.name = b.item_code
+    LEFT JOIN `tabItem Tax` it ON i.name = it.parent
+    LEFT JOIN `tabUOM Conversion Detail` iu ON i.name = iu.parent AND iu.uom = i.sales_uom
 
-        FROM `tabItem` i
-        LEFT JOIN `tabItem Price` ip ON i.name = ip.item_code
-        LEFT JOIN `tabBin` b ON i.name = b.item_code
-        LEFT JOIN `tabItem Tax` it ON i.name = it.parent
-        LEFT JOIN `tabUOM Conversion Detail` iu ON i.name = iu.parent AND iu.uom = i.sales_uom
+    {where_clause}
 
-        {where_clause}
-
-        GROUP BY
-            i.item_group,
-            i.name,
-            i.item_name,
-            i.stock_uom,
-            i.sales_uom,
-            i.brand,
-            it.item_tax_template,
-            iu.conversion_factor
+    GROUP BY
+        i.item_group,
+        i.name,
+        i.item_name,
+        i.stock_uom,
+        i.sales_uom,
+        i.brand,
+        it.item_tax_template,
+        iu.conversion_factor
     """
+
 
     return frappe.db.sql(query, values, as_dict=True)
 
