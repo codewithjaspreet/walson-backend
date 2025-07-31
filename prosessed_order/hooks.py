@@ -260,7 +260,7 @@ doc_events = {
 		# "before_submit" : "prosessed_order.crud_events.create_item_wise_batch",
 	},
 	
-}
+},
 
 fixtures = [
     {
