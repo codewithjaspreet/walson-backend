@@ -52,6 +52,9 @@ def before_save_batch(doc, method=None):
         if expiry_date:
             doc.expiry_date = expiry_date
 
+        if vendor_batch:
+            doc.custom_vendor_batch = vendor_batch
+
 
 def update_sales_order_workflow_state(doc, method=None):
     sales_order = str()
