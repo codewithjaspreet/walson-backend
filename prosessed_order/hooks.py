@@ -249,6 +249,19 @@ doc_events = {
 
 
 
+doc_events = {
+	
+	"Purchase Receipt": {
+	    "before_submit": "prosessed_order.crud_events.create_item_wise_batch",
+	},
+	
+	"Stock Entry": {
+		"validate" : "prosessed_order.crud_events.create_batch",
+		# "before_submit" : "prosessed_order.crud_events.create_item_wise_batch",
+	},
+	
+}
+
 fixtures = [
     {
         "dt": "Client Script",

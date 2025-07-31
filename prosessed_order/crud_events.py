@@ -1,4 +1,6 @@
 import frappe
+from erpnext.stock.doctype.batch.batch import make_batch
+
 
 def on_submit_stock_entry(doc, method=None):
     if isinstance(doc, object):
@@ -92,6 +94,7 @@ def fetch_valuation_rate(item_code, voucher_type, voucher_name):
 
 
 def calculate_gross_profit(doc, method=None):
+
     total_gross_profit = 0
     total_valuation = 0
 
@@ -127,3 +130,61 @@ def calculate_gross_profit(doc, method=None):
     if doc.doctype == 'Sales Invoice':
         doc.custom_gross_profit_percent = f"{doc.custom_gross_profit_percent:.2f}%"
         doc.custom_gross_profit = f"{doc.custom_gross_profit:.2f}"
+
+
+
+
+def create_item_wise_batch(doc, method=None):
+    if doc.doctype in ["Purchase Receipt", "Stock Entry"]:
+
+        if doc.doctype == "Stock Entry" and doc.stock_entry_type not in ["Manufacture", "Material Receipt", "Repack"]:
+            return
+
+        for item in doc.items:
+            if not frappe.db.get_value('Item', item.item_code, "create_new_batch"):
+                if not item.custom_vendor_batch:
+                    frappe.throw("Vendor Batch Error", f"Enter Vendor Batch on Item {item.item_code} for Batch Creation")
+
+                if not item.custom_expiry_date:
+                    frappe.throw("Expiry Date Error", f"Enter Expiry Date on Item {item.item_code} for Batch Creation")
+
+                batch_no = make_batch(
+                            frappe._dict(
+                                {
+                                    "item": item.item_code,
+                                    "batch_id": item.custom_vendor_batch,
+                                    "expiry_date": item.custom_expiry_date,
+                                    "reference_doctype": doc.doctype,
+                                    "reference_name": doc.name,
+                                }
+                            )
+                        )
+                item.batch_no = batch_no
+
+def create_batch(doc, method=None):
+     if doc.doctype == "Stock Entry":
+
+        if doc.stock_entry_type not in ["Manufacture", "Material Receipt", "Repack"]:
+            return
+
+        for item in doc.items:
+            if not frappe.db.get_value('Item', item.item_code, "create_new_batch") and not item.batch_no:
+                # if not item.custom_vendor_batch:
+                #     frappe.throw("Vendor Batch Error", f"Enter Vendor Batch on Item {item.item_code} for Batch Creation")
+
+                # if not item.custom_expiry_date:
+                #     frappe.throw("Expiry Date Error", f"Enter Expiry Date on Item {item.item_code} for Batch Creation")
+                if item.custom_vendor_batch and item.custom_expiry_date:
+                    batch_no = make_batch(
+                                frappe._dict(
+                                    {
+                                        "item": item.item_code,
+                                        "batch_id": item.custom_vendor_batch,
+                                        "expiry_date": item.custom_expiry_date,
+                                        "reference_doctype": doc.doctype,
+                                        "reference_name": doc.name,
+                                    }
+                                )
+                            )
+
+                    item.batch_no = batch_no
