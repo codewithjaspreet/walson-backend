@@ -345,6 +345,9 @@ fixtures = [
                 "Customer-custom_hide_price",
                 "Customer-custom_price_range",
                 "Customer-custom_range",
+
+                "Company-custom_disable_discount_apply",
+                "Company-custom_disable_price_edit",
                 
                 "Sales Invoice-custom_attach_proof",
                 "Sales Invoice-custom_gross_profit_percent",
@@ -358,6 +361,7 @@ fixtures = [
                 "Sales Invoice-custom_xero_invoice_id",
                 "Sales Invoice Item-custom_valuation_rate",
                 "Sales Invoice Item-custom_item_gross_profit",
+                "Sales Invoice Item-custom_item_gross_profit_percent",
                 
                 "Quotation-custom_order_source",
                 "Quotation-custom_quotation_detail_notes",
