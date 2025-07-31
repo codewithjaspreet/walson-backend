@@ -254,6 +254,9 @@ doc_events = {
 	"Purchase Receipt": {
 	    "before_submit": "prosessed_order.crud_events.create_item_wise_batch",
 	},
+    "Batch": {
+		"before_save" : "prosessed_manufacturing.crud_events.before_save_batch"
+	},
 	
 	"Stock Entry": {
 		"validate" : "prosessed_order.crud_events.create_batch",
