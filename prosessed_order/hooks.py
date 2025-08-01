@@ -266,9 +266,7 @@ doc_events = {
 		"before_save" : "prosessed_order.crud_events.before_save_batch"
 	},
 
-    "Purchase Order": {
-	    "on_submit" : "prosessed_order.crud_events.create_purchase_receipt"
-	},
+    
 	
 }
 
