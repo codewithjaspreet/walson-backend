@@ -1,5 +1,6 @@
 import frappe
 from erpnext.stock.doctype.batch.batch import make_batch
+from erpnext.buying.doctype.purchase_order.purchase_order import make_purchase_receipt
 
 
 def on_submit_stock_entry(doc, method=None):
@@ -354,3 +355,14 @@ def update_work_order_workflow_state(doc, method=None):
         wo_doc.save()
         wo_doc.submit()
 
+def create_purchase_receipt(doc, method=None):
+    allow_receipt = False
+    for item in doc.items:
+        if item.delivered_by_supplier != 1:
+            allow_receipt = True
+            break
+
+    if doc.status not in ["Closed", "On Hold"] and (doc.per_received < 100 and allow_receipt):
+        if doc.docstatus == 1 and doc.workflow_state == "Incoming Goods":
+            pr_doc = make_purchase_receipt(doc.name)
+            pr_doc.save()
