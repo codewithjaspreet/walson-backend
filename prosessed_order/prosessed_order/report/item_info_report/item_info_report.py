@@ -29,7 +29,7 @@ def get_columns():
     return [
         {"label": _("Item Group"), "fieldname": "item_group", "fieldtype": "Data", "width": 120},
         {"label": _("Item Code"), "fieldname": "item_code", "fieldtype": "Link", "options": "Item", "width": 120},
-        {"label": _("Item Name"), "fieldname": "item_name", "fieldtype": "Data", "width": 120},
+        {"label": _("Item Name"), "fieldname": "item_name", "fieldtype": "Data", "width": 300},
         {"label": _("UOM"), "fieldname": "stock_uom", "fieldtype": "Link", "options": "UOM", "width": 90},
         {"label": _("Buying Price"), "fieldname": "buying_price", "fieldtype": "Currency", "width": 100, "editable": True},
         {"label": _("Selling Price"), "fieldname": "selling_price", "fieldtype": "Currency", "width": 100, "editable": True},
