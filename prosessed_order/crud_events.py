@@ -57,7 +57,6 @@ def on_submit_stock_entry(doc, method=None):
 
 #         if vendor_batch:
 #             doc.custom_vendor_batch = vendor_batch
-
 def before_save_batch(doc, method=None):
     if not doc.reference_doctype or not doc.reference_name:
         return
@@ -78,7 +77,11 @@ def before_save_batch(doc, method=None):
 
             if item.custom_vendor_batch:
                 # Format: {last_3_digits_of_doc.name}-{batch_no}-{idx}
-                doc_name_suffix = doc.name[-3:] if len(doc.name) >= 3 else doc.name
+                if doc.reference_doctype == "Purchase Receipt":
+                    purchase_receipt = frappe.get_doc("Purchase Receipt", doc.reference_name)
+                    doc_name_suffix = purchase_receipt.name[-3:] if len(purchase_receipt.name) >= 3 else purchase_receipt.name
+                else:
+                    doc_name_suffix = doc.name[-3:] if len(doc.name) >= 3 else doc.name
                 doc.custom_vendor_batch = f"{doc_name_suffix}-{item.custom_vendor_batch}-{idx}"
             break
 
