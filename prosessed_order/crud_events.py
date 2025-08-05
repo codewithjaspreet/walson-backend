@@ -77,8 +77,8 @@ def before_save_batch(doc, method=None):
                 doc.expiry_date = item.custom_expiry_date
 
             if item.custom_vendor_batch:
-                # Append index to vendor batch
-                doc.custom_vendor_batch = f"{item.custom_vendor_batch}-{idx}"
+                # Format: {doc.name}-{batch_no}-{idx}
+                doc.custom_vendor_batch = f"{doc.name}-{item.custom_vendor_batch}-{idx}"
             break
 
 
