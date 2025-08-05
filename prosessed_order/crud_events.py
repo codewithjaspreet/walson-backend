@@ -60,19 +60,6 @@ def before_save_batch(doc, method=None):
 
 
 
-# def before_save_batch(doc, method=None):
-#     if doc.reference_doctype and doc.reference_doctype == "Purchase Receipt":
-#         expiry_date, vendor_batch = frappe.db.get_value("Purchase Receipt Item",
-#                         {"parent":doc.reference_name, "item_code":doc.item},
-#                         ["custom_expiry_date", "custom_vendor_batch"]
-#                         )
-
-#         if expiry_date:
-#             doc.expiry_date = expiry_date
-
-#         if vendor_batch:
-#             doc.custom_vendor_batch = vendor_batch
-
 
 def update_sales_order_workflow_state(doc, method=None):
     sales_order = str()
@@ -91,64 +78,8 @@ def update_sales_order_workflow_state(doc, method=None):
             doc.workflow_state,
             update_modified=False
         )
-def fetch_valuation_rate(item_code, voucher_type, voucher_name):
-    """
-    Fetches the valuation rate from the Bin doctype based on the item_code.
-    """
-    # Query Bin doctype for the valuation rate
-    valuation_rate = frappe.db.get_value(
-        "Stock Ledger Entry",
-        {
-            "item_code": item_code,
-            "voucher_type": voucher_type,
-            "voucher_no": voucher_name
-        },
-        "valuation_rate"
-    )
 
-    return valuation_rate or 0
-
-
-def calculate_gross_profit(doc, method=None):
-
-    total_gross_profit = 0
-    total_valuation = 0
-
-    for item in doc.items:
-        valuation_rate = 0
-        gross_profit = 0
-
-        # Fetch valuation rate for the item using fetch_valuation_rate function
-        if doc.doctype == 'Sales Invoice':
-            valuation_rate = fetch_valuation_rate(item.item_code, doc.doctype, doc.name)
-            item.custom_valuation_rate = valuation_rate
-            item.custom_item_gross_profit = (item.stock_uom_rate * item.stock_qty) - (valuation_rate * item.stock_qty)
-            gross_profit = item.custom_item_gross_profit
-            total_valuation += valuation_rate * item.stock_qty
-
-        elif doc.doctype == 'Sales Order':
-            gross_profit = item.gross_profit
-            total_valuation += item.valuation_rate * item.stock_qty
-
-        # Accumulate item_gross_profit for the entire invoice
-        total_gross_profit += gross_profit
-
-    # Set total Gross Profit on the Sales Invoice using custom_gross_profit field
-    doc.custom_gross_profit = round(total_gross_profit, 2)
-
-    # Calculate Gross Profit % at the invoice level and set it in custom_gross_profit_percent field
-    if total_valuation > 0:
-        gross_profit_percent = (total_gross_profit / total_valuation) * 100
-        doc.custom_gross_profit_percent = round(gross_profit_percent, 2)
-    else:
-        doc.custom_gross_profit_percent = 0.00
-
-    if doc.doctype == 'Sales Invoice':
-        doc.custom_gross_profit_percent = f"{doc.custom_gross_profit_percent:.2f}%"
-        doc.custom_gross_profit = f"{doc.custom_gross_profit:.2f}"
-
-
-
+        
 
 def create_item_wise_batch(doc, method=None):
     if doc.doctype in ["Purchase Receipt", "Stock Entry"]:
@@ -207,3 +138,121 @@ def create_batch(doc, method=None):
                             )
 
                     item.batch_no = batch_no
+
+
+
+
+
+def fetch_valuation_rate(item_code, voucher_type, voucher_name):
+    """
+    Fetches the valuation rate from the Bin doctype based on the item_code.
+    """
+    # Query Bin doctype for the valuation rate
+    valuation_rate = frappe.db.get_value(
+        "Stock Ledger Entry",
+        {
+            "item_code": item_code,
+            "voucher_type": voucher_type,
+            "voucher_no": voucher_name
+        },
+        "valuation_rate"
+    )
+
+    return valuation_rate or 0
+
+
+
+
+from erpnext.accounts.report.gross_profit.gross_profit import execute as run_gross_profit_report
+from frappe.utils import flt
+import frappe
+
+def calculate_gross_profit(doc, method=None):
+    """
+    Populates:
+    - For Sales Invoice: custom fields at item + invoice level
+    - For Sales Order: only custom_gross_profit and custom_gross_profit_percent at document level
+    Using ERPNext’s built-in Gross Profit report logic
+    """
+    if doc.doctype not in ("Sales Invoice", "Sales Order") or not doc.items:
+        return
+
+    date_field = doc.posting_date if doc.doctype == "Sales Invoice" else doc.transaction_date
+
+    filters = frappe._dict({
+        "company": doc.company,
+        "from_date": date_field,
+        "to_date": date_field,
+        "group_by": "Invoice",
+    })
+
+    if doc.doctype == 'Sales Invoice':
+        filters["sales_invoice"] = doc.name
+    elif doc.doctype == 'Sales Order':
+        filters["sales_order"] = doc.name
+
+    try:
+        columns, data = run_gross_profit_report(filters)
+    except Exception as e:
+        frappe.log_error(str(e), "Gross Profit Calculation Error")
+        return
+
+    item_map = {
+        (item.item_code, item.item_name): item for item in doc.items
+    }
+
+    total_gross_profit = 0.0
+    total_selling = 0.0
+    total_buying = 0.0
+
+    for row in data:
+        if not isinstance(row, dict):
+            continue
+        # Only consider item lines (not subtotal/parent lines)
+        if not row.get("item_code"):
+            continue
+
+        gross_profit = flt(row.get("gross_profit"))
+        buying_amount = flt(row.get("buying_amount"))
+        selling_amount = flt(row.get("selling_amount"))
+
+        total_gross_profit += gross_profit
+        total_selling += selling_amount
+        total_buying += buying_amount
+
+        if doc.doctype == "Sales Invoice":
+            item_key = (row.get("item_code"), row.get("item_name"))
+            item = item_map.get(item_key)
+            if item:
+                item.custom_valuation_rate = flt(row.get("valuation_rate"))
+                item.custom_item_gross_profit = gross_profit
+                item.custom_item_gross_profit_percent = flt(row.get("gross_profit_%"))
+
+    doc.custom_gross_profit = round(total_gross_profit, 2)
+
+    if doc.doctype == "Sales Invoice":
+        gross_profit_percent = (total_gross_profit / total_selling) * 100 if total_selling else 0
+        doc.custom_gross_profit_percent = f"{round(gross_profit_percent, 3):.3f}%"
+        doc.custom_gross_profit = f"{float(doc.custom_gross_profit):.2f}"
+    elif doc.doctype == "Sales Order":
+        gross_profit_on_order = 0.0
+        total_valuation_on_order = 0.0
+        total_selling_on_order = 0.0
+
+        for item in doc.items:
+            valuation_rate = flt(item.valuation_rate)
+            stock_qty = flt(item.stock_qty)
+            amount = flt(item.amount)
+            item_gross_profit = amount - (valuation_rate * stock_qty)
+            gross_profit_on_order += item_gross_profit
+            total_valuation_on_order += valuation_rate * stock_qty
+            total_selling_on_order += amount
+
+        gross_profit_percent_on_order = (
+            (gross_profit_on_order / total_selling_on_order) * 100 if total_selling_on_order else 0
+        )
+
+        doc.custom_gross_profit = f"{round(gross_profit_on_order, 2):.2f}"
+        doc.custom_gross_profit_percent = f"{round(gross_profit_percent_on_order, 2):.2f}%"
+
+

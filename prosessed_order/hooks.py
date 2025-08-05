@@ -132,24 +132,6 @@ doctype_list_js = {
 # Document Events
 # ---------------
 # Hook on document methods and events
-
-doc_events = {
-    "Sales Order": {
-        "validate": "prosessed_order.crud_events.calculate_gross_profit",
-    },
-    "Batch": {
-        "before_save": "prosessed_order.crud_events.before_save_batch"
-    },
-    "Sales Invoice": {
-        "validate": "prosessed_order.crud_events.update_sales_order_workflow_state",
-        "on_submit": "prosessed_order.crud_events.calculate_gross_profit",
-        "on_update_after_submit": "prosessed_order.crud_events.update_sales_order_workflow_state"
-    },
-    "Quotation": {
-        "before_save": "prosessed_order.utils.before_save_quotation"
-    }
-}
-
 # Scheduled Tasks
 # ---------------
 
@@ -249,26 +231,26 @@ doc_events = {
 
 
 
+
+
 doc_events = {
-	
-	"Purchase Receipt": {
-	    "before_submit": "prosessed_order.crud_events.create_item_wise_batch",
-        "on_submit": "prosessed_order.crud_events.update_purchase_order_workflow_state",
-	    "on_update_after_submit": "prosessed_order.crud_events.update_purchase_order_workflow_state"
-
-	},
-	
-	"Stock Entry": {
-		"validate" : "prosessed_order.crud_events.create_batch",
-		# "before_submit" : "prosessed_order.crud_events.create_item_wise_batch",
-	},
-     "Batch": {
-		"before_save" : "prosessed_order.crud_events.before_save_batch"
-	},
-
-    
-	
+    "Sales Order": {
+        "validate": "prosessed_order.crud_events.calculate_gross_profit",
+    },
+    "Batch": {
+        "before_save": "prosessed_order.crud_events.before_save_batch"
+    },
+    "Sales Invoice": {
+        "validate": "prosessed_order.crud_events.update_sales_order_workflow_state",
+        "on_submit": "prosessed_order.crud_events.calculate_gross_profit",
+        "on_update_after_submit": "prosessed_order.crud_events.update_sales_order_workflow_state"
+    },
+    "Quotation": {
+        "before_save": "prosessed_order.utils.before_save_quotation"
+    }
 }
+
+
 
 fixtures = [
     {
