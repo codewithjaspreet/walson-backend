@@ -77,8 +77,9 @@ def before_save_batch(doc, method=None):
                 doc.expiry_date = item.custom_expiry_date
 
             if item.custom_vendor_batch:
-                # Format: {doc.name}-{batch_no}-{idx}
-                doc.custom_vendor_batch = f"{doc.name}-{item.custom_vendor_batch}-{idx}"
+                # Format: {last_3_digits_of_doc.name}-{batch_no}-{idx}
+                doc_name_suffix = doc.name[-3:] if len(doc.name) >= 3 else doc.name
+                doc.custom_vendor_batch = f"{doc_name_suffix}-{item.custom_vendor_batch}-{idx}"
             break
 
 
