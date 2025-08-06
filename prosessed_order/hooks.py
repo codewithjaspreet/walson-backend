@@ -257,7 +257,11 @@ fixtures = [
                 "Sales Invoice - Client",
                 "Purchase Order - Client",
                 "Purchase Order - Client",
-                "Stock Entry - Client"
+                "Stock Entry - Client",
+                "Non GST Customers - Sales Order",
+                "Non GST Customers - Sales Invoice",
+                "Non GST Supplier - Purchase Order",
+                "Non GST Supplier - Purchase Invoice"
             ]]
         }
     },
@@ -296,6 +300,22 @@ fixtures = [
                 "Sales Order Flow",
                 "PO workflow",
                 "Sales Rep"
+            ]]
+        }
+    },
+    {
+        "dt": "Customer Group",
+        "filters": {
+            "name": ["in", [
+                "Non GST Customer"
+            ]]
+        }
+    },
+    {
+        "dt": "Supplier Group",
+        "filters": {
+            "name": ["in", [
+                "Non GST Suppliers"
             ]]
         }
     },
