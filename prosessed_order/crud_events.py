@@ -163,64 +163,123 @@ def fetch_valuation_rate(item_code, voucher_type, voucher_name):
 
 
 
+
 from erpnext.accounts.report.gross_profit.gross_profit import execute as run_gross_profit_report
 from frappe.utils import flt
 import frappe
 
 def calculate_gross_profit(doc, method=None):
     """
-    Populates:
-    - For Sales Invoice: custom fields at item + invoice level
-    - For Sales Order: only custom_gross_profit and custom_gross_profit_percent at document level
-    Using ERPNext’s built-in Gross Profit report logic
-    """
-    if doc.doctype not in ("Sales Invoice", "Sales Order") or not doc.items:
-        return
+    Calculates and sets:
+    - custom_gross_profit
+    - custom_gross_profit_percent
 
-    date_field = doc.posting_date if doc.doctype == "Sales Invoice" else doc.transaction_date
+    For Sales Order only, using ERPNext’s Gross Profit report logic.
+    """
+    if doc.doctype != "Sales Order" or not doc.items:
+        return
 
     filters = frappe._dict({
         "company": doc.company,
-        "from_date": date_field,
-        "to_date": date_field,
+        "from_date": doc.transaction_date,
+        "to_date": doc.transaction_date,
         "group_by": "Invoice",
+        "sales_order": doc.name
     })
-
-    if doc.doctype == 'Sales Invoice':
-        filters["sales_invoice"] = doc.name
-    elif doc.doctype == 'Sales Order':
-        filters["sales_order"] = doc.name
 
     try:
         columns, data = run_gross_profit_report(filters)
     except Exception as e:
-        frappe.log_error(str(e), "Gross Profit Calculation Error")
+        frappe.log_error(str(e), "Gross Profit Calculation Error (Sales Order)")
         return
 
-    item_map = {
-        (item.item_code, item.item_name): item for item in doc.items
-    }
+    gross_profit_on_order = 0.0
+    total_valuation_on_order = 0.0
+    total_selling_on_order = 0.0
 
-    total_gross_profit = 0.0
-    total_selling = 0.0
-    total_buying = 0.0
+    for item in doc.items:
+        valuation_rate = flt(item.valuation_rate)
+        stock_qty = flt(item.stock_qty)
+        amount = flt(item.amount)
 
-    for row in data:
-        if not isinstance(row, dict):
-            continue
-        # Only consider item lines (not subtotal/parent lines)
-        if not row.get("item_code"):
-            continue
+        item_gross_profit = amount - (valuation_rate * stock_qty)
 
-        gross_profit = flt(row.get("gross_profit"))
-        buying_amount = flt(row.get("buying_amount"))
-        selling_amount = flt(row.get("selling_amount"))
+        gross_profit_on_order += item_gross_profit
+        total_valuation_on_order += valuation_rate * stock_qty
+        total_selling_on_order += amount
 
-        total_gross_profit += gross_profit
-        total_selling += selling_amount
-        total_buying += buying_amount
+    gross_profit_percent_on_order = (
+        (gross_profit_on_order / total_selling_on_order) * 100 if total_selling_on_order else 0
+    )
 
-        if doc.doctype == "Sales Invoice":
+    doc.custom_gross_profit = flt(gross_profit_on_order, 2)
+    doc.custom_gross_profit_percent = flt(gross_profit_percent_on_order, 2)
+
+
+
+
+
+
+
+
+
+import frappe
+from frappe.utils import flt
+from erpnext.accounts.report.gross_profit.gross_profit import execute as run_gross_profit_report
+
+@frappe.whitelist()
+def calculate_sales_invoice_gross_profit(doc=None, method=None):
+    """
+    Calculate gross profit for Sales Invoice using ERPNext's built-in Gross Profit report logic.
+    This ensures consistency with the Gross Profit report numbers.
+    
+    Updates:
+    - custom_sales_invoice_gross_profit (Float)
+    - custom_sales_invoice_gross_profit_percent (Data)
+    
+    Can be called from client-side or server-side hooks.
+    """
+    if isinstance(doc, str):
+        doc = frappe.get_doc("Sales Invoice", doc)
+    elif isinstance(doc, dict):
+        doc = frappe.get_doc(doc)
+    elif not doc:
+        return
+
+    if doc.doctype != "Sales Invoice" or not doc.items:
+        return
+
+    try:
+        filters = frappe._dict({
+            "company": doc.company,
+            "from_date": doc.posting_date,
+            "to_date": doc.posting_date,
+            "group_by": "Invoice",
+            "sales_invoice": doc.name
+        })
+
+        columns, data = run_gross_profit_report(filters)
+
+        item_map = {
+            (item.item_code, item.item_name): item for item in doc.items
+        }
+
+        total_gross_profit = 0.0
+        total_selling = 0.0
+        total_buying = 0.0
+
+        for row in data:
+            if not isinstance(row, dict) or not row.get("item_code"):
+                continue
+
+            gross_profit = flt(row.get("gross_profit"))
+            buying_amount = flt(row.get("buying_amount"))
+            selling_amount = flt(row.get("selling_amount"))
+
+            total_gross_profit += gross_profit
+            total_selling += selling_amount
+            total_buying += buying_amount
+
             item_key = (row.get("item_code"), row.get("item_name"))
             item = item_map.get(item_key)
             if item:
@@ -228,61 +287,156 @@ def calculate_gross_profit(doc, method=None):
                 item.custom_item_gross_profit = gross_profit
                 item.custom_item_gross_profit_percent = flt(row.get("gross_profit_%"))
 
-    doc.custom_gross_profit = round(total_gross_profit, 2)
-
-    if doc.doctype == "Sales Invoice":
         gross_profit_percent = (total_gross_profit / total_selling) * 100 if total_selling else 0
-        doc.custom_gross_profit_percent = f"{round(gross_profit_percent, 3):.3f}%"
-        doc.custom_gross_profit = f"{float(doc.custom_gross_profit):.2f}"
-    
-    
-    elif doc.doctype == "Sales Order":
-        # Manual calculation for Sales Order using current valuation rates
-        total_gross_profit = 0.0
-        
-        for item in doc.items:
-            item_code = item.item_code
-            selling_amount = flt(item.amount)  # This already contains qty × rate
-            
-            # Get current valuation rate
-            valuation_rate = get_current_valuation_rate(item_code, doc.company, item.warehouse)
-            
-            # Calculate buying amount (cost) - use stock_qty for proper UOM conversion
-            stock_qty = flt(item.stock_qty) if hasattr(item, 'stock_qty') else flt(item.qty)
-            buying_amount = flt(valuation_rate) * stock_qty
-            
-            # Calculate gross profit for this item
-            item_gross_profit = selling_amount - buying_amount
-            total_gross_profit += item_gross_profit
-        
-        # Use document total for percentage calculation
-        order_total = flt(doc.total)
-        
-        # Calculate overall gross profit percentage
-        gross_profit_percent = (total_gross_profit / order_total) * 100 if order_total else 0
-        
-        # Populate document-level fields - set as float values, not formatted strings
-        doc.custom_gross_profit = round(total_gross_profit, 2)
-        doc.custom_gross_profit_percent = round(gross_profit_percent, 2)
+
+        profit_value = flt(total_gross_profit, 2)
+        percent_value = f"{round(gross_profit_percent, 3):.3f}%"
+
+        update_data = {
+            "custom_sales_invoice_gross_profit": profit_value,
+            "custom_sales_invoice_gross_profit_percent": percent_value
+        }
+
+        if frappe.db.exists("Sales Invoice", doc.name):
+            frappe.db.set_value("Sales Invoice", doc.name, update_data, update_modified=False)
+
+            for item in doc.items:
+                if hasattr(item, 'custom_valuation_rate') and item.custom_valuation_rate:
+                    item_update_data = {
+                        "custom_valuation_rate": item.custom_valuation_rate,
+                        "custom_item_gross_profit": item.custom_item_gross_profit,
+                        "custom_item_gross_profit_percent": item.custom_item_gross_profit_percent
+                    }
+                    frappe.db.set_value("Sales Invoice Item", item.name, item_update_data, update_modified=False)
+
+            frappe.db.commit()
+
+        return {
+            "gross_profit": profit_value,
+            "gross_profit_percent": percent_value,
+            "total_selling": total_selling,
+            "total_buying": total_buying,
+            "message": "Gross profit calculated successfully"
+        }
+
+    except Exception as e:
+        error_msg = f"Error calculating gross profit for Sales Invoice {doc.name}: {str(e)}"
+        frappe.log_error(error_msg, "Sales Invoice Gross Profit Error")
+        return {"error": str(e)}
 
 
 
 
 def get_current_valuation_rate(item_code, company, warehouse=None):
-    """Get current valuation rate for an item"""
+    """
+    Get the current valuation rate for an item - same as in calculate_gross_profit function.
+    This is kept for compatibility but the main function now uses the report logic.
+    """
     try:
-        # Method 1: Get from bin if warehouse is specified
+        # Try to get from stock ledger entry first
+        filters = {
+            "item_code": item_code,
+            "company": company,
+            "is_cancelled": 0
+        }
+        
         if warehouse:
-            valuation_rate = frappe.db.get_value(
+            filters["warehouse"] = warehouse
+        
+        # Get the latest valuation rate from Stock Ledger Entry
+        sle = frappe.db.get_list("Stock Ledger Entry", 
+            filters=filters,
+            fields=["valuation_rate"],
+            order_by="posting_date desc, posting_time desc, creation desc",
+            limit=1
+        )
+        
+        if sle and sle[0].valuation_rate:
+            return flt(sle[0].valuation_rate)
+        
+        # Fallback to get valuation rate from bin
+        if warehouse:
+            bin_doc = frappe.db.get_value("Bin", 
+                {"item_code": item_code, "warehouse": warehouse}, 
+                "valuation_rate"
+            )
+            if bin_doc:
+                return flt(bin_doc)
+        
+        # Final fallback to item's standard rate
+        item_doc = frappe.get_doc("Item", item_code)
+        return flt(item_doc.standard_rate or 0)
+        
+    except Exception as e:
+        frappe.logger().error(f"Error getting valuation rate for {item_code}: {str(e)}")
+        return 0.0
+
+
+
+
+
+def get_item_valuation_rate(item_code, company, warehouse=None):
+    """
+    Get the valuation rate for an item.
+    """
+    try:
+        # Try to get from stock ledger entry first
+        filters = {
+            "item_code": item_code,
+            "company": company,
+            "is_cancelled": 0
+        }
+        
+        if warehouse:
+            filters["warehouse"] = warehouse
+        
+        # Get the latest valuation rate from Stock Ledger Entry
+        sle = frappe.db.get_list("Stock Ledger Entry", 
+            filters=filters,
+            fields=["valuation_rate"],
+            order_by="posting_date desc, posting_time desc, creation desc",
+            limit=1
+        )
+        
+        if sle and sle[0].valuation_rate:
+            return flt(sle[0].valuation_rate)
+        
+        # Fallback to get valuation rate from bin
+        if warehouse:
+            bin_doc = frappe.db.get_value("Bin", 
+                {"item_code": item_code, "warehouse": warehouse}, 
+                "valuation_rate"
+            )
+            if bin_doc:
+                return flt(bin_doc)
+        
+        # Final fallback to item's standard rate
+        item_doc = frappe.get_doc("Item", item_code)
+        return flt(item_doc.standard_rate or 0)
+        
+    except Exception as e:
+        frappe.logger().error(f"Error getting valuation rate for {item_code}: {str(e)}")
+        return 0.0
+
+# def get_item_valuation_rate(item_code, company, warehouse=None):
+    """
+    Get the valuation rate for an item using multiple fallback methods.
+    
+    Returns the best available valuation rate or 0 if none found.
+    """
+    try:
+        # Method 1: Get from Bin table if warehouse is specified
+        if warehouse:
+            bin_rate = frappe.db.get_value(
                 "Bin", 
                 {"item_code": item_code, "warehouse": warehouse}, 
                 "valuation_rate"
             )
-            if valuation_rate and flt(valuation_rate) > 0:
-                return flt(valuation_rate)
+            if bin_rate and float(bin_rate) > 0:
+                return float(bin_rate)
         
-        # Method 2: Get latest stock ledger entry valuation rate
-        valuation_rate = frappe.db.sql("""
+        # Method 2: Get latest incoming rate from Stock Ledger Entry
+        stock_ledger_rate = frappe.db.sql("""
             SELECT incoming_rate 
             FROM `tabStock Ledger Entry` 
             WHERE item_code = %s 
@@ -293,10 +447,15 @@ def get_current_valuation_rate(item_code, company, warehouse=None):
             LIMIT 1
         """, (item_code, company))
         
-        if valuation_rate and valuation_rate[0][0]:
-            return flt(valuation_rate[0][0])
+        if stock_ledger_rate and stock_ledger_rate[0][0]:
+            return float(stock_ledger_rate[0][0])
         
-        # Method 3: Get from item price (buying)
+        # Method 3: Get from Item's standard rate
+        standard_rate = frappe.db.get_value("Item", item_code, "standard_rate")
+        if standard_rate and float(standard_rate) > 0:
+            return float(standard_rate)
+        
+        # Method 4: Get from buying price list
         buying_price_list = frappe.db.get_single_value("Buying Settings", "buying_price_list")
         if buying_price_list:
             buying_price = frappe.db.get_value(
@@ -308,11 +467,10 @@ def get_current_valuation_rate(item_code, company, warehouse=None):
                 },
                 "price_list_rate"
             )
-            
-            if buying_price:
-                return flt(buying_price)
+            if buying_price and float(buying_price) > 0:
+                return float(buying_price)
         
-        # Method 4: Get last purchase rate from Purchase Receipt
+        # Method 5: Get last purchase rate
         last_purchase_rate = frappe.db.sql("""
             SELECT pri.rate
             FROM `tabPurchase Receipt Item` pri
@@ -325,25 +483,12 @@ def get_current_valuation_rate(item_code, company, warehouse=None):
         """, (item_code, company))
         
         if last_purchase_rate and last_purchase_rate[0][0]:
-            return flt(last_purchase_rate[0][0])
+            return float(last_purchase_rate[0][0])
         
-        # Method 5: Get standard rate from item master
-        standard_rate = frappe.db.get_value("Item", item_code, "standard_rate")
-        if standard_rate:
-            return flt(standard_rate)
-        
-        # Method 6: Get any item price for this item
-        any_price = frappe.db.get_value(
-            "Item Price",
-            {"item_code": item_code},
-            "price_list_rate"
-        )
-        
-        if any_price:
-            return flt(any_price)
-        
+        # If no rate found, return 0
+        frappe.log_error(f"No valuation rate found for item {item_code}", "Sales Invoice Gross Profit")
         return 0.0
         
     except Exception as e:
-        frappe.log_error(f"Error getting valuation rate for {item_code}: {str(e)}", "Valuation Rate Error")
+        frappe.log_error(f"Error getting valuation rate for item {item_code}: {str(e)}", "Sales Invoice Gross Profit Error")
         return 0.0
