@@ -234,25 +234,116 @@ def calculate_gross_profit(doc, method=None):
         gross_profit_percent = (total_gross_profit / total_selling) * 100 if total_selling else 0
         doc.custom_gross_profit_percent = f"{round(gross_profit_percent, 3):.3f}%"
         doc.custom_gross_profit = f"{float(doc.custom_gross_profit):.2f}"
+    
+    
     elif doc.doctype == "Sales Order":
-        gross_profit_on_order = 0.0
-        total_valuation_on_order = 0.0
-        total_selling_on_order = 0.0
-
+        # Manual calculation for Sales Order using current valuation rates
+        total_gross_profit = 0.0
+        
         for item in doc.items:
-            valuation_rate = flt(item.valuation_rate)
-            stock_qty = flt(item.stock_qty)
-            amount = flt(item.amount)
-            item_gross_profit = amount - (valuation_rate * stock_qty)
-            gross_profit_on_order += item_gross_profit
-            total_valuation_on_order += valuation_rate * stock_qty
-            total_selling_on_order += amount
+            item_code = item.item_code
+            selling_amount = flt(item.amount)  # This already contains qty × rate
+            
+            # Get current valuation rate
+            valuation_rate = get_current_valuation_rate(item_code, doc.company, item.warehouse)
+            
+            # Calculate buying amount (cost) - use stock_qty for proper UOM conversion
+            stock_qty = flt(item.stock_qty) if hasattr(item, 'stock_qty') else flt(item.qty)
+            buying_amount = flt(valuation_rate) * stock_qty
+            
+            # Calculate gross profit for this item
+            item_gross_profit = selling_amount - buying_amount
+            total_gross_profit += item_gross_profit
+        
+        # Use document total for percentage calculation
+        order_total = flt(doc.total)
+        
+        # Calculate overall gross profit percentage
+        gross_profit_percent = (total_gross_profit / order_total) * 100 if order_total else 0
+        
+        # Populate document-level fields - set as float values, not formatted strings
+        doc.custom_gross_profit = round(total_gross_profit, 2)
+        doc.custom_gross_profit_percent = round(gross_profit_percent, 2)
 
-        gross_profit_percent_on_order = (
-            (gross_profit_on_order / total_selling_on_order) * 100 if total_selling_on_order else 0
+
+
+
+def get_current_valuation_rate(item_code, company, warehouse=None):
+    """Get current valuation rate for an item"""
+    try:
+        # Method 1: Get from bin if warehouse is specified
+        if warehouse:
+            valuation_rate = frappe.db.get_value(
+                "Bin", 
+                {"item_code": item_code, "warehouse": warehouse}, 
+                "valuation_rate"
+            )
+            if valuation_rate and flt(valuation_rate) > 0:
+                return flt(valuation_rate)
+        
+        # Method 2: Get latest stock ledger entry valuation rate
+        valuation_rate = frappe.db.sql("""
+            SELECT incoming_rate 
+            FROM `tabStock Ledger Entry` 
+            WHERE item_code = %s 
+                AND company = %s 
+                AND incoming_rate > 0
+                AND is_cancelled = 0
+            ORDER BY posting_date DESC, posting_time DESC, creation DESC 
+            LIMIT 1
+        """, (item_code, company))
+        
+        if valuation_rate and valuation_rate[0][0]:
+            return flt(valuation_rate[0][0])
+        
+        # Method 3: Get from item price (buying)
+        buying_price_list = frappe.db.get_single_value("Buying Settings", "buying_price_list")
+        if buying_price_list:
+            buying_price = frappe.db.get_value(
+                "Item Price",
+                {
+                    "item_code": item_code,
+                    "buying": 1,
+                    "price_list": buying_price_list
+                },
+                "price_list_rate"
+            )
+            
+            if buying_price:
+                return flt(buying_price)
+        
+        # Method 4: Get last purchase rate from Purchase Receipt
+        last_purchase_rate = frappe.db.sql("""
+            SELECT pri.rate
+            FROM `tabPurchase Receipt Item` pri
+            JOIN `tabPurchase Receipt` pr ON pri.parent = pr.name
+            WHERE pri.item_code = %s 
+                AND pr.company = %s
+                AND pr.docstatus = 1
+            ORDER BY pr.posting_date DESC, pr.posting_time DESC
+            LIMIT 1
+        """, (item_code, company))
+        
+        if last_purchase_rate and last_purchase_rate[0][0]:
+            return flt(last_purchase_rate[0][0])
+        
+        # Method 5: Get standard rate from item master
+        standard_rate = frappe.db.get_value("Item", item_code, "standard_rate")
+        if standard_rate:
+            return flt(standard_rate)
+        
+        # Method 6: Get any item price for this item
+        any_price = frappe.db.get_value(
+            "Item Price",
+            {"item_code": item_code},
+            "price_list_rate"
         )
-
-        doc.custom_gross_profit = f"{round(gross_profit_on_order, 2):.2f}"
-        doc.custom_gross_profit_percent = f"{round(gross_profit_percent_on_order, 2):.2f}%"
-
-
+        
+        if any_price:
+            return flt(any_price)
+        
+        return 0.0
+        
+    except Exception as e:
+        frappe.log_error(f"Error getting valuation rate for {item_code}: {str(e)}", "Valuation Rate Error")
+        return 0.0
