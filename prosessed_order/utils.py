@@ -55,6 +55,7 @@ import frappe
 #             if not item.warehouse:
 #                 item.warehouse = main_warehouse
 
+
 def before_save_quotation(doc, method):
     def get_sorting_key(item):
         item_group = item.item_group or ""

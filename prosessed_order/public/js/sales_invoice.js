@@ -1,14 +1,79 @@
 frappe.ui.form.on('Sales Invoice', {
+    on_submit: function (frm) {
+        console.log('Sales Invoice submitted, calculating gross profit...');
 
-    onload: function(frm) {
+        frappe.show_alert({
+            message: __('Calculating gross profit...'),
+            indicator: 'blue'
+        });
+
+        frappe.call({
+            method: 'prosessed_order.crud_events.calculate_sales_invoice_gross_profit',
+            args: {
+                doc: frm.doc
+            },
+            callback: function (r) {
+                if (r.message) {
+                    // Update fields directly without reload
+                    frm.set_value("custom_sales_invoice_gross_profit", r.message.gross_profit);
+                    frm.set_value("custom_sales_invoice_gross_profit_percent", r.message.gross_profit_percent);
+
+                    frm.refresh_field("custom_sales_invoice_gross_profit");
+                    frm.refresh_field("custom_sales_invoice_gross_profit_percent");
+
+                    frappe.show_alert({
+                        message: __('Gross profit calculated successfully'),
+                        indicator: 'green'
+                    });
+                }
+            },
+            error: function (err) {
+                console.error('Error calculating gross profit:', err);
+                frappe.show_alert({
+                    message: __('Error calculating gross profit. Please refresh the page.'),
+                    indicator: 'red'
+                });
+            }
+        });
+    },
+
+    onload: function (frm) {
+        toggle_stock_entry_button(frm);
+        show_gp_fields(frm);
+    },
+
+    update_stock: function (frm) {
         toggle_stock_entry_button(frm);
     },
-    update_stock: function(frm) {
-        toggle_stock_entry_button(frm);
-    },
-    refresh: function(frm) {
-        frm.add_custom_button(__('Add Stock'), function() {
 
+    validate: function (frm) {
+        show_gp_fields(frm);
+    },
+
+    refresh: function (frm) {
+        show_gp_fields(frm);
+
+        if (frm.doc.docstatus === 1) {
+            frm.add_custom_button(__('Calculate Gross Profit'), function () {
+                frappe.call({
+                    method: 'prosessed_order.crud_events.calculate_sales_invoice_gross_profit',
+                    args: {
+                        doc: frm.doc
+                    },
+                    callback: function (r) {
+                        if (r.message) {
+                            frm.set_value("custom_sales_invoice_gross_profit", r.message.gross_profit);
+                            frm.set_value("custom_sales_invoice_gross_profit_percent", r.message.gross_profit_percent);
+                            frm.refresh_field("custom_sales_invoice_gross_profit");
+                            frm.refresh_field("custom_sales_invoice_gross_profit_percent");
+                            frappe.msgprint(__('Gross profit calculated and updated.'));
+                        }
+                    }
+                });
+            });
+        }
+
+        frm.add_custom_button(__('Add Stock'), function () {
             if (!frm.doc.items || !Array.isArray(frm.doc.items)) {
                 frappe.msgprint(__('No items found in the Sales Invoice.'));
                 return;
@@ -23,103 +88,83 @@ frappe.ui.form.on('Sales Invoice', {
 
             const dialog = new frappe.ui.Dialog({
                 title: __('Create Stock Entry'),
-                fields: [
-                    {
-                        fieldtype: 'Table',
-                        fieldname: 'items_table',
-                        label: 'Items',
-                        // description: __('Items with stock_qty > actual_qty'),
-                        fields: [
-                            {
-                                fieldtype: 'Link',
-                                fieldname: 'item_code',
-                                label: __('Item Code'),
-                                options: 'Item', // Link to 'Item' doctype
-                                in_list_view: 1,
-                                read_only: 0
-                            },
-                            {
-                                fieldtype: 'Float',
-                                fieldname: 'stock_qty',
-                                label: __('Stock Qty (Available for Transfer)'),
-                                in_list_view: 1,
-                                read_only: 0
-                            },
-                            {
-                                fieldtype: 'Data',
-                                fieldname: 'uom',
-                                label: __('Stock UOM'),
-                                in_list_view: 1,
-                                read_only: 0
-                            },
-                            // {
-                            //     fieldtype: 'Currency',
-                            //     fieldname: 'stock_uom_rate',
-                            //     label: __('Rate (AUD)'),
-                            //     in_list_view: 1,
-                            //     read_only: 0
-                            // }
-                        ],
-                        data: items_to_add.map(item => ({
+                fields: [{
+                    fieldtype: 'Table',
+                    fieldname: 'items_table',
+                    label: 'Items',
+                    fields: [
+                        {
+                            fieldtype: 'Link',
+                            fieldname: 'item_code',
+                            label: __('Item Code'),
+                            options: 'Item',
+                            in_list_view: 1
+                        },
+                        {
+                            fieldtype: 'Float',
+                            fieldname: 'stock_qty',
+                            label: __('Stock Qty (Available for Transfer)'),
+                            in_list_view: 1
+                        },
+                        {
+                            fieldtype: 'Data',
+                            fieldname: 'uom',
+                            label: __('Stock UOM'),
+                            in_list_view: 1
+                        }
+                    ],
+                    data: items_to_add.map(item => ({
+                        item_code: item.item_code,
+                        stock_qty: item.stock_qty - item.actual_qty,
+                        uom: item.stock_uom
+                    })),
+                    get_data: function () {
+                        return items_to_add.map(item => ({
                             item_code: item.item_code,
                             stock_qty: item.stock_qty - item.actual_qty,
-                            uom: item.stock_uom,
-                            // stock_uom_rate: item.stock_uom_rate
-                        })),
-                        get_data: function() {
-                            return items_to_add.map(item => ({
-                                item_code: item.item_code,
-                                stock_qty: item.stock_qty - item.actual_qty,
-                                uom: item.stock_uom,
-                                // stock_uom_rate: item.stock_uom_rate
-                            }));
-                        }
+                            uom: item.stock_uom
+                        }));
                     }
-                ],
-                primary_action: function() {
+                }],
+                primary_action: function () {
                     const data = dialog.get_values();
                     if (!data || !data.items_table || data.items_table.length === 0) {
                         frappe.msgprint(__('Please fill in all required fields.'));
                         return;
                     }
 
-                    // Prepare the stock entry data
                     const stock_entry_data = {
                         doctype: 'Stock Entry',
-                        stock_entry_type: 'Material Receipt',  // Specify the type
+                        stock_entry_type: 'Material Receipt',
                         company: frm.doc.company || 'Your Company Name',
                         posting_date: frappe.datetime.now_date(),
                         posting_time: frappe.datetime.now_time(),
                         items: data.items_table.map(row => ({
                             item_code: row.item_code,
                             qty: row.stock_qty,
-                            uom: row.stock_uom,
-                            stock_uom: row.stock_uom,
-                            // basic_rate: row.stock_uom_rate,
-                            t_warehouse: frm.doc.set_warehouse, 
+                            uom: row.uom,
+                            stock_uom: row.uom,
+                            t_warehouse: frm.doc.set_warehouse
                         }))
                     };
 
-                    // Insert and then submit the stock entry
                     frappe.call({
                         method: 'frappe.client.insert',
                         args: {
                             doc: stock_entry_data
                         },
-                        callback: function(r) {
+                        callback: function (r) {
                             if (r.message) {
                                 const stock_entry_name = r.message.name;
-                                
-                                // Now submit the Stock Entry
+
                                 frappe.call({
                                     method: 'frappe.client.submit',
                                     args: {
-                                        doc: r.message 
+                                        doc: r.message
                                     },
-                                    callback: function(submit_r) {
+                                    callback: function () {
                                         frappe.msgprint(__('Stock Entry created and submitted successfully.'));
-                                        
-                                        // Add a comment linking to the Sales Invoice
+
                                         frappe.call({
                                             method: 'frappe.desk.form.utils.add_comment',
                                             args: {
@@ -132,16 +177,16 @@ frappe.ui.form.on('Sales Invoice', {
                                         });
 
                                         dialog.hide();
-                                        frm.refresh(); 
+                                        frm.refresh();
                                     },
-                                    error: function(err) {
+                                    error: function (err) {
                                         console.error(err);
                                         frappe.msgprint(__('An error occurred while submitting the Stock Entry.'));
                                     }
                                 });
                             }
                         },
-                        error: function(err) {
+                        error: function (err) {
                             console.error(err);
                             frappe.msgprint(__('An error occurred while creating the Stock Entry.'));
                         }
@@ -150,9 +195,17 @@ frappe.ui.form.on('Sales Invoice', {
                 primary_action_label: __('Submit')
             });
 
-            // Show the dialog
             dialog.show();
         });
     }
 });
 
+// Helper to show gross profit fields
+function show_gp_fields(frm) {
+    frm.toggle_display(['custom_sales_invoice_gross_profit', 'custom_sales_invoice_gross_profit_percent'], true);
+}
+
+// Optional: toggle button logic placeholder
+function toggle_stock_entry_button(frm) {
+    // Custom logic can go here if needed later
+}

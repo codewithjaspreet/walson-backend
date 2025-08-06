@@ -132,24 +132,6 @@ doctype_list_js = {
 # Document Events
 # ---------------
 # Hook on document methods and events
-
-doc_events = {
-    "Sales Order": {
-        "validate": "prosessed_order.crud_events.calculate_gross_profit",
-    },
-    "Batch": {
-        "before_save": "prosessed_order.crud_events.before_save_batch"
-    },
-    "Sales Invoice": {
-        "validate": "prosessed_order.crud_events.update_sales_order_workflow_state",
-        "on_submit": "prosessed_order.crud_events.calculate_gross_profit",
-        "on_update_after_submit": "prosessed_order.crud_events.update_sales_order_workflow_state"
-    },
-    "Quotation": {
-        "before_save": "prosessed_order.utils.before_save_quotation"
-    }
-}
-
 # Scheduled Tasks
 # ---------------
 
@@ -249,26 +231,30 @@ doc_events = {
 
 
 
+
 doc_events = {
-	
-	"Purchase Receipt": {
-	    "before_submit": "prosessed_order.crud_events.create_item_wise_batch",
-        "on_submit": "prosessed_order.crud_events.update_purchase_order_workflow_state",
-	    "on_update_after_submit": "prosessed_order.crud_events.update_purchase_order_workflow_state"
-
-	},
-	
-	"Stock Entry": {
-		"validate" : "prosessed_order.crud_events.create_batch",
-		# "before_submit" : "prosessed_order.crud_events.create_item_wise_batch",
-	},
-     "Batch": {
-		"before_save" : "prosessed_order.crud_events.before_save_batch"
-	},
-
-    
-	
+    "Sales Order": {
+        "validate": "prosessed_order.crud_events.calculate_gross_profit",
+    },
+    "Batch": {
+        "before_save": "prosessed_order.crud_events.before_save_batch"
+    },
+    "Sales Invoice": {
+        "validate": "prosessed_order.crud_events.update_sales_order_workflow_state",
+        "on_submit": "prosessed_order.crud_events.calculate_sales_invoice_gross_profit",
+        "after_submit": [
+            "prosessed_order.crud_events.calculate_gross_profit",
+            "prosessed_order.crud_events.update_sales_order_workflow_state"
+        ]
+    },
+    "Quotation": {
+        "before_save": "prosessed_order.utils.before_save_quotation"
+    }
 }
+
+
+
+
 
 fixtures = [
     {
@@ -350,10 +336,15 @@ fixtures = [
                 "Customer-custom_hide_price",
                 "Customer-custom_price_range",
                 "Customer-custom_range",
+
+                "Company-custom_disable_discount_apply",
+                "Company-custom_disable_price_edit",
                 
                 "Sales Invoice-custom_attach_proof",
                 "Sales Invoice-custom_gross_profit_percent",
                 "Sales Invoice-custom_gross_profit",
+                "Sales Invoice-custom_sales_invoice_gross_profit",
+                "Sales Invoice-custom_sales_invoice_gross_profit_percent",
                 "Sales Invoice-custom_xero_invoice_status",
                 "Sales Invoice-custom_xero_credit_note_number",
                 "Sales Invoice-custom_xero_credit_note_id",
@@ -363,6 +354,7 @@ fixtures = [
                 "Sales Invoice-custom_xero_invoice_id",
                 "Sales Invoice Item-custom_valuation_rate",
                 "Sales Invoice Item-custom_item_gross_profit",
+                "Sales Invoice Item-custom_item_gross_profit_percent",
                 
                 "Quotation-custom_order_source",
                 "Quotation-custom_quotation_detail_notes",
