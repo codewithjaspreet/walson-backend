@@ -344,3 +344,26 @@ def get_current_valuation_rate(item_code, company, warehouse=None):
     except Exception as e:
         frappe.log_error(f"Error getting valuation rate for {item_code}: {str(e)}", "Valuation Rate Error")
         return 0.0
+
+
+
+
+def update_purchase_order_workflow_state(doc, method=None):
+    purchase_order = str()
+    if doc.items:
+        for item in doc.items:
+            if item.purchase_order:
+                purchase_order = item.purchase_order
+                break
+
+    if purchase_order and doc.docstatus == 1:
+        frappe.db.set_value("Purchase Order",
+            {
+                "name":purchase_order
+            },
+            "workflow_state",
+            doc.workflow_state,
+            update_modified=False
+        )
+
+
