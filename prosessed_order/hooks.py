@@ -253,15 +253,20 @@ doc_events = {
 	
 	"Purchase Receipt": {
 	    "before_submit": "prosessed_order.crud_events.create_item_wise_batch",
-	},
-    "Batch": {
-		"before_save" : "prosessed_order.crud_events.before_save_batch"
+        "on_submit": "prosessed_order.crud_events.update_purchase_order_workflow_state",
+	    "on_update_after_submit": "prosessed_order.crud_events.update_purchase_order_workflow_state"
+
 	},
 	
 	"Stock Entry": {
 		"validate" : "prosessed_order.crud_events.create_batch",
 		# "before_submit" : "prosessed_order.crud_events.create_item_wise_batch",
 	},
+     "Batch": {
+		"before_save" : "prosessed_order.crud_events.before_save_batch"
+	},
+
+    
 	
 }
 
