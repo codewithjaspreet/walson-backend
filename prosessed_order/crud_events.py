@@ -87,7 +87,7 @@ def create_item_wise_batch(doc, method=None):
         if doc.doctype == "Stock Entry" and doc.stock_entry_type not in ["Manufacture", "Material Receipt", "Repack"]:
             return
 
-        for item in doc.items:
+        for idx, item in enumerate(doc.items, 1):
             if not frappe.db.get_value('Item', item.item_code, "create_new_batch"):
                 if not item.custom_vendor_batch:
                     frappe.throw("Vendor Batch Error", f"Enter Vendor Batch on Item {item.item_code} for Batch Creation")
@@ -95,11 +95,20 @@ def create_item_wise_batch(doc, method=None):
                 if not item.custom_expiry_date:
                     frappe.throw("Expiry Date Error", f"Enter Expiry Date on Item {item.item_code} for Batch Creation")
 
+                # Create vendor batch name with index
+                vendor_batch_with_index = f"{item.custom_vendor_batch}-{idx}"
+                
+                # Get doc name suffix for batch ID
+                doc_name_suffix = doc.name[-3:] if len(doc.name) >= 3 else doc.name
+                
+                # Create batch ID in format: {vendor_batch}/{doc_name_suffix}/{idx}
+                batch_id = f"{item.custom_vendor_batch}/{doc_name_suffix}/{idx}"
+
                 batch_no = make_batch(
                             frappe._dict(
                                 {
                                     "item": item.item_code,
-                                    "batch_id": item.custom_vendor_batch,
+                                    "batch_id": batch_id,
                                     "expiry_date": item.custom_expiry_date,
                                     "reference_doctype": doc.doctype,
                                     "reference_name": doc.name,
@@ -116,20 +125,27 @@ def create_batch(doc, method=None):
 
         for idx, item in enumerate(doc.items, 1):
             if not frappe.db.get_value('Item', item.item_code, "create_new_batch") and not item.batch_no:
-                # if not item.custom_vendor_batch:
-                #     frappe.throw("Vendor Batch Error", f"Enter Vendor Batch on Item {item.item_code} for Batch Creation")
+                if not item.custom_vendor_batch:
+                    frappe.throw("Vendor Batch Error", f"Enter Vendor Batch on Item {item.item_code} for Batch Creation")
 
-                # if not item.custom_expiry_date:
-                #     frappe.throw("Expiry Date Error", f"Enter Expiry Date on Item {item.item_code} for Batch Creation")
+                if not item.custom_expiry_date:
+                    frappe.throw("Expiry Date Error", f"Enter Expiry Date on Item {item.item_code} for Batch Creation")
+                
                 if item.custom_vendor_batch and item.custom_expiry_date:
-                    # Append serial number to vendor batch
-                    vendor_batch_with_serial = f"{item.custom_vendor_batch}-{idx}"
+                    # Create vendor batch name with index
+                    vendor_batch_with_index = f"{item.custom_vendor_batch}-{idx}"
+                    
+                    # Get doc name suffix for batch ID
+                    doc_name_suffix = doc.name[-3:] if len(doc.name) >= 3 else doc.name
+                    
+                    # Create batch ID in format: {vendor_batch}/{doc_name_suffix}/{idx}
+                    batch_id = f"{item.custom_vendor_batch}/{doc_name_suffix}/{idx}"
                     
                     batch_no = make_batch(
                                 frappe._dict(
                                     {
                                         "item": item.item_code,
-                                        "batch_id": vendor_batch_with_serial,
+                                        "batch_id": batch_id,
                                         "expiry_date": item.custom_expiry_date,
                                         "reference_doctype": doc.doctype,
                                         "reference_name": doc.name,
@@ -344,3 +360,24 @@ def get_current_valuation_rate(item_code, company, warehouse=None):
     except Exception as e:
         frappe.log_error(f"Error getting valuation rate for {item_code}: {str(e)}", "Valuation Rate Error")
         return 0.0
+
+
+
+def update_purchase_order_workflow_state(doc, method=None):
+    purchase_order = str()
+    if doc.items:
+        for item in doc.items:
+            if item.purchase_order:
+                purchase_order = item.purchase_order
+                break
+
+    if purchase_order and doc.docstatus == 1:
+        frappe.db.set_value("Purchase Order",
+            {
+                "name":purchase_order
+            },
+            "workflow_state",
+            doc.workflow_state,
+            update_modified=False
+        )
+
