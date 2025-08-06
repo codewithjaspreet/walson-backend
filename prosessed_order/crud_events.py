@@ -82,7 +82,7 @@ def before_save_batch(doc, method=None):
                     doc_name_suffix = purchase_receipt.name[-3:] if len(purchase_receipt.name) >= 3 else purchase_receipt.name
                 else:
                     doc_name_suffix = doc.name[-3:] if len(doc.name) >= 3 else doc.name
-                doc.custom_vendor_batch = f"{doc_name_suffix}-{item.custom_vendor_batch}-{idx}"
+                doc.custom_vendor_batch = f"{item.custom_vendor_batch}/{doc_name_suffix}/{idx}"
             break
 
 
