@@ -29,8 +29,9 @@ def get_columns():
     return [
         {"label": _("Item Group"), "fieldname": "item_group", "fieldtype": "Data", "width": 120},
         {"label": _("Item Code"), "fieldname": "item_code", "fieldtype": "Link", "options": "Item", "width": 120},
-        {"label": _("Item Name"), "fieldname": "item_name", "fieldtype": "Data", "width": 120},
+        {"label": _("Item Name"), "fieldname": "item_name", "fieldtype": "Data", "width": 300},
         {"label": _("UOM"), "fieldname": "stock_uom", "fieldtype": "Link", "options": "UOM", "width": 90},
+        {"label": _("Valuation Rate"), "fieldname": "valuation_rate", "fieldtype": "Float", "width": 100},
         {"label": _("Buying Price"), "fieldname": "buying_price", "fieldtype": "Currency", "width": 100, "editable": True},
         {"label": _("Selling Price"), "fieldname": "selling_price", "fieldtype": "Currency", "width": 100, "editable": True},
         {"label": _("Stock"), "fieldname": "stock_qty", "fieldtype": "Float", "width": 90},
@@ -38,7 +39,6 @@ def get_columns():
         {"label": _("Sales UOM"), "fieldname": "sales_uom", "fieldtype": "Link", "options": "UOM", "width": 90},
         {"label": _("Tax Template"), "fieldname": "tax_template", "fieldtype": "Link", "options": "Item Tax Template", "width": 120},
         {"label": _("Conversion Factor"), "fieldname": "conversion_factor", "fieldtype": "Float", "width": 100},
-        {"label": _("Valuation Rate"), "fieldname": "valuation_rate", "fieldtype": "Float", "width": 100},
     ]
 
 
