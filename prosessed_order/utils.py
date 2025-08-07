@@ -55,47 +55,32 @@ import frappe
 #             if not item.warehouse:
 #                 item.warehouse = main_warehouse
 
+
 def before_save_quotation(doc, method):
     def get_sorting_key(item):
         item_group = item.item_group or ""
         item_name = (item.item_name or "").lower()
+        
+        # Get priority from item group
+        priority = frappe.db.get_value("Item Group", item_group, "custom_priority_rank")
+        
+        # If priority exists, use it for sorting, otherwise use alphabetical
+        if priority is not None:
+            try:
+                return (int(priority), item_name)
+            except (TypeError, ValueError):
+                pass
+        
+        # Fallback to alphabetical sorting
+        return (9999, item_name)
 
-        # Get item group doc and parent group
-        item_group_doc = frappe.get_doc("Item Group", item_group)
-        parent_group = item_group_doc.parent_item_group or ""
-
-        # Try to fetch priority from item group or parent
-        priority = item_group_doc.custom_priority_rank
-        if priority is None and parent_group:
-            priority = frappe.db.get_value("Item Group", parent_group, "custom_priority_rank")
-
-        # Convert to int safely
-        try:
-            priority = int(priority)
-        except (TypeError, ValueError):
-            priority = 9999
-
-        return (
-            priority,
-            parent_group.lower(),
-            item_group.lower(),
-            item_name
-        )
-
-    # Step 1: Sort using custom priority logic
+    # Sort items
     sorted_items = sorted(doc.items, key=get_sorting_key)
-
-    # Step 2: Re-index items
+    
+    # Re-index items
     for idx, item in enumerate(sorted_items, start=1):
         item.idx = idx
     doc.items = sorted_items
-
-    # Step 3: Assign default warehouse if missing
-    main_warehouse = next((item.warehouse for item in doc.items if item.warehouse), None)
-    if main_warehouse:
-        for item in doc.items:
-            if not item.warehouse:
-                item.warehouse = main_warehouse
 
 
 
