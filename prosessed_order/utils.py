@@ -82,6 +82,15 @@ def before_save_quotation(doc, method):
         item.idx = idx
     doc.items = sorted_items
 
+    # Step 3: Find first item with a warehouse
+    main_warehouse = next((item.warehouse for item in doc.items if item.warehouse), None)
+
+    # Step 4: Set all items' warehouse to main_warehouse if missing
+    if main_warehouse:
+        for item in doc.items:
+            if not item.warehouse:
+                item.warehouse = main_warehouse
+
 
 
 import json
