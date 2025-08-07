@@ -249,7 +249,18 @@ doc_events = {
     },
     "Quotation": {
         "before_save": "prosessed_order.utils.before_save_quotation"
-    }
+    },
+    "Purchase Receipt": {
+	    "before_submit": "prosessed_order.crud_events.create_item_wise_batch",
+        "on_submit": "prosessed_order.crud_events.update_purchase_order_workflow_state",
+	    "on_update_after_submit": "prosessed_order.crud_events.update_purchase_order_workflow_state"
+
+	},
+	
+	"Stock Entry": {
+		"validate" : "prosessed_order.crud_events.create_batch",
+		# "before_submit" : "prosessed_order.crud_events.create_item_wise_batch",
+	},
 }
 
 
@@ -351,7 +362,6 @@ fixtures = [
                 "Sales Invoice-custom_xero_sales_invoice_id",
                 "Sales Invoice-custom_xero_invoice_id",
                 "Sales Invoice Item-custom_valuation_rate",
-                
                 
                 "Quotation-custom_order_source",
                 "Quotation-custom_quotation_detail_notes",
