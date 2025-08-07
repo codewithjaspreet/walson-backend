@@ -211,7 +211,7 @@ def calculate_gross_profit(doc, method=None):
     total_selling_on_order = 0.0
 
     for item in doc.items:
-        valuation_rate = flt(item.valuation_rate)
+        valuation_rate = flt(get_sales_order_valuation_rate(item.item_code, item.warehouse))
         stock_qty = flt(item.stock_qty)
         amount = flt(item.amount)
 
@@ -397,7 +397,7 @@ def calculate_sales_invoice_gross_profit(doc=None, method=None):
     except Exception as e:
         error_msg = f"Error calculating gross profit for Sales Invoice {doc.name}: {str(e)}"
         frappe.log_error(error_msg, "Sales Invoice Gross Profit Error")
-        return {"error": str(e)}
+        return None
       
       
 
@@ -444,3 +444,38 @@ def get_item_valuation_rate(item_code, company, warehouse=None):
         frappe.logger().error(f"Error getting valuation rate for {item_code}: {str(e)}")
         return 0.0
 
+
+
+def get_sales_order_valuation_rate(item_code, warehouse=None):
+    """
+    Get valuation rate for Sales Order:
+    1. From Bin (if warehouse is provided)
+    2. From 'Standard Buying' price list
+    3. Else, return 0.0
+    """
+    try:
+        # Step 1: Bin.valuation_rate
+        if warehouse:
+            bin_rate = frappe.db.get_value("Bin", {
+                "item_code": item_code,
+                "warehouse": warehouse
+            }, "valuation_rate")
+            if bin_rate and float(bin_rate) > 0:
+                return float(bin_rate)
+        # Step 2: Fixed Buying Price List: 'Standard Buying'
+        buying_price = frappe.db.get_value(
+            "Item Price",
+            {
+                "item_code": item_code,
+                "buying": 1,
+                "price_list": "Standard Buying"
+            },
+            "price_list_rate"
+        )
+        if buying_price and float(buying_price) > 0:
+            return float(buying_price)
+        # Step 3: Fallback
+        return 0.0
+    except Exception as e:
+        frappe.log_error(f"Error getting Sales Order valuation rate for {item_code}: {str(e)}")
+        return 0.0
