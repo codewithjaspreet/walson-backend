@@ -352,8 +352,6 @@ fixtures = [
                 "Company-custom_disable_price_edit",
                 
                 "Sales Invoice-custom_attach_proof",
-                "Sales Invoice-custom_gross_profit_percent",
-                "Sales Invoice-custom_gross_profit",
                 "Sales Invoice-custom_sales_invoice_gross_profit",
                 "Sales Invoice-custom_sales_invoice_gross_profit_percent",
                 "Sales Invoice-custom_xero_invoice_status",
@@ -364,8 +362,6 @@ fixtures = [
                 "Sales Invoice-custom_xero_sales_invoice_id",
                 "Sales Invoice-custom_xero_invoice_id",
                 "Sales Invoice Item-custom_valuation_rate",
-                "Sales Invoice Item-custom_item_gross_profit",
-                "Sales Invoice Item-custom_item_gross_profit_percent",
                 
                 "Quotation-custom_order_source",
                 "Quotation-custom_quotation_detail_notes",
