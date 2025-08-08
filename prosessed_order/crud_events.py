@@ -90,7 +90,6 @@ def create_item_wise_batch(doc, method=None):
         for idx, item in enumerate(doc.items, 1):
             # Check if item has batch tracking enabled
             if not frappe.db.get_value('Item', item.item_code, "has_batch_no"):
-                frappe.throw("Batch Tracking Error", f"Batch tracking is not enabled for Item {item.item_code}. Please enable 'Has Batch No' in Item master.")
                 return
 
             if not frappe.db.get_value('Item', item.item_code, "create_new_batch"):
