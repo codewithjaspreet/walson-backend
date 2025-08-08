@@ -338,6 +338,15 @@ fixtures = [
         }
     },
     {
+        "dt": "Property Setter",
+        "filters": {
+            "name": ["in", [
+                "Sales Invoice-naming_series-default",
+                "Sales Invoice-naming_series-options"
+            ]]
+        }
+    },
+    {
         "dt": "Custom Field",
         "filters": {
             "name": ["in", [
@@ -354,6 +363,7 @@ fixtures = [
                 "Sales Order-custom_sales_rep",
                 "Sales Order Item-custom_item_detail_notes",
                 "Sales Order-custom_field_visit",
+                "Sales Order-custom_city",
                 
                 "Address-custom_note",
                 
