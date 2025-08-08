@@ -128,11 +128,11 @@ def create_batch(doc, method=None):
         if doc.stock_entry_type not in ["Manufacture", "Material Receipt", "Repack"]:
             return
 
-        
+       
 
         for idx, item in enumerate(doc.items, 1):
 
-            if not item.has_batch_no:
+            if not frappe.db.get_value('Item', item.item_code, "has_batch_no"):
                 return 
 
             if not frappe.db.get_value('Item', item.item_code, "create_new_batch") and not item.batch_no:
