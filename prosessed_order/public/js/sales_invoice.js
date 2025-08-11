@@ -53,25 +53,25 @@ frappe.ui.form.on('Sales Invoice', {
     refresh: function (frm) {
         show_gp_fields(frm);
 
-        if (frm.doc.docstatus === 1) {
-            frm.add_custom_button(__('Calculate Gross Profit'), function () {
-                frappe.call({
-                    method: 'prosessed_order.crud_events.calculate_sales_invoice_gross_profit',
-                    args: {
-                        doc: frm.doc
-                    },
-                    callback: function (r) {
-                        if (r.message) {
-                            frm.set_value("custom_sales_invoice_gross_profit", r.message.gross_profit);
-                            frm.set_value("custom_sales_invoice_gross_profit_percent", r.message.gross_profit_percent);
-                            frm.refresh_field("custom_sales_invoice_gross_profit");
-                            frm.refresh_field("custom_sales_invoice_gross_profit_percent");
-                            frappe.msgprint(__('Gross profit calculated and updated.'));
-                        }
-                    }
-                });
-            });
-        }
+        // if (frm.doc.docstatus === 1) {
+        //     frm.add_custom_button(__('Calculate Gross Profit'), function () {
+        //         frappe.call({
+        //             method: 'prosessed_order.crud_events.calculate_sales_invoice_gross_profit',
+        //             args: {
+        //                 doc: frm.doc
+        //             },
+        //             callback: function (r) {
+        //                 if (r.message) {
+        //                     frm.set_value("custom_sales_invoice_gross_profit", r.message.gross_profit);
+        //                     frm.set_value("custom_sales_invoice_gross_profit_percent", r.message.gross_profit_percent);
+        //                     frm.refresh_field("custom_sales_invoice_gross_profit");
+        //                     frm.refresh_field("custom_sales_invoice_gross_profit_percent");
+        //                     frappe.msgprint(__('Gross profit calculated and updated.'));
+        //                 }
+        //             }
+        //         });
+        //     });
+        // }
 
         frm.add_custom_button(__('Add Stock'), function () {
             if (!frm.doc.items || !Array.isArray(frm.doc.items)) {

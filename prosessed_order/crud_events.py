@@ -88,6 +88,10 @@ def create_item_wise_batch(doc, method=None):
             return
 
         for idx, item in enumerate(doc.items, 1):
+            # Check if item has batch tracking enabled
+            if not frappe.db.get_value('Item', item.item_code, "has_batch_no"):
+                return
+
             if not frappe.db.get_value('Item', item.item_code, "create_new_batch"):
                 if not item.custom_vendor_batch:
                     frappe.throw("Vendor Batch Error", f"Enter Vendor Batch on Item {item.item_code} for Batch Creation")
@@ -123,13 +127,21 @@ def create_batch(doc, method=None):
         if doc.stock_entry_type not in ["Manufacture", "Material Receipt", "Repack"]:
             return
 
+       
+
         for idx, item in enumerate(doc.items, 1):
+
+            if not frappe.db.get_value('Item', item.item_code, "has_batch_no"):
+                return 
+
             if not frappe.db.get_value('Item', item.item_code, "create_new_batch") and not item.batch_no:
                 if not item.custom_vendor_batch:
                     frappe.throw("Vendor Batch Error", f"Enter Vendor Batch on Item {item.item_code} for Batch Creation")
 
                 if not item.custom_expiry_date:
                     frappe.throw("Expiry Date Error", f"Enter Expiry Date on Item {item.item_code} for Batch Creation")
+
+            
                 
                 if item.custom_vendor_batch and item.custom_expiry_date:
                     # Create vendor batch name with index

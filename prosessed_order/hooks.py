@@ -275,7 +275,11 @@ fixtures = [
                 "Sales Invoice - Client",
                 "Purchase Order - Client",
                 "Purchase Order - Client",
-                "Stock Entry - Client"
+                "Stock Entry - Client",
+                "Non GST Customers - Sales Order",
+                "Non GST Customers - Sales Invoice",
+                "Non GST Supplier - Purchase Order",
+                "Non GST Supplier - Purchase Invoice"
             ]]
         }
     },
@@ -318,6 +322,31 @@ fixtures = [
         }
     },
     {
+        "dt": "Customer Group",
+        "filters": {
+            "name": ["in", [
+                "Non GST Customer"
+            ]]
+        }
+    },
+    {
+        "dt": "Supplier Group",
+        "filters": {
+            "name": ["in", [
+                "Non GST Suppliers"
+            ]]
+        }
+    },
+    {
+        "dt": "Property Setter",
+        "filters": {
+            "name": ["in", [
+                "Sales Invoice-naming_series-default",
+                "Sales Invoice-naming_series-options"
+            ]]
+        }
+    },
+    {
         "dt": "Custom Field",
         "filters": {
             "name": ["in", [
@@ -334,6 +363,7 @@ fixtures = [
                 "Sales Order-custom_sales_rep",
                 "Sales Order Item-custom_item_detail_notes",
                 "Sales Order-custom_field_visit",
+                "Sales Order-custom_city",
                 
                 "Address-custom_note",
                 
@@ -352,8 +382,6 @@ fixtures = [
                 "Company-custom_disable_price_edit",
                 
                 "Sales Invoice-custom_attach_proof",
-                "Sales Invoice-custom_gross_profit_percent",
-                "Sales Invoice-custom_gross_profit",
                 "Sales Invoice-custom_sales_invoice_gross_profit",
                 "Sales Invoice-custom_sales_invoice_gross_profit_percent",
                 "Sales Invoice-custom_xero_invoice_status",
@@ -364,8 +392,6 @@ fixtures = [
                 "Sales Invoice-custom_xero_sales_invoice_id",
                 "Sales Invoice-custom_xero_invoice_id",
                 "Sales Invoice Item-custom_valuation_rate",
-                "Sales Invoice Item-custom_item_gross_profit",
-                "Sales Invoice Item-custom_item_gross_profit_percent",
                 
                 "Quotation-custom_order_source",
                 "Quotation-custom_quotation_detail_notes",
