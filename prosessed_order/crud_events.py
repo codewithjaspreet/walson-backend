@@ -134,7 +134,7 @@ def create_batch(doc, method=None):
             if not frappe.db.get_value('Item', item.item_code, "has_batch_no"):
                 continue
 
-            if not frappe.db.get_value('Item', item.item_code, "create_new_batch") and not item.batch_no:
+            if not frappe.db.get_value('Item', item.item_code, "create_new_batch"):
                 if not item.custom_vendor_batch:
                     frappe.throw("Vendor Batch Error", f"Enter Vendor Batch on Item {item.item_code} for Batch Creation")
 
