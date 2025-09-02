@@ -45,9 +45,9 @@ frappe.pages["catalogue"].on_page_load = function (wrapper) {
       prosessed_order.pages.catalogue.generate_pdf();
   });
 
-  page.add_action_item(__("Print All Items"), function() {
-      prosessed_order.pages.catalogue.print_all_items();
-  });
+  // page.add_action_item(__("Print All Items"), function() {
+  //     prosessed_order.pages.catalogue.print_all_items();
+  // });
 };
 
 prosessed_order.pages.catalogue = {
@@ -183,148 +183,234 @@ prosessed_order.pages.catalogue = {
         brand: $("#catalogue-brand").val() || "",
         search: $("#catalogue-search").val() || "",
         price_list: $("#catalogue-price-list").val() || "",
-        page_length: $("#catalogue-page-length").val() || 16
+        page_length: 0  // Always fetch all items for PDF generation
     };
 
-    //  Read checkboxes
+    // Read checkboxes
     const show_prices = $("#show-prices").is(":checked");
     const show_stock = $("#show-stock").is(":checked");
     const show_item_code = $("#show-product-code").is(":checked");
 
+    // Show initial popup
+    frappe.show_alert(__("PDF is getting generated in background..."), 3);
+    
+    // Create a floating progress indicator
+    let progressDiv = $(`
+        <div id="pdf-progress" style="
+            position: fixed; 
+            top: 20px; 
+            right: 20px; 
+            background: #fff; 
+            border: 2px solid #5e64ff; 
+            border-radius: 8px; 
+            padding: 15px; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15); 
+            z-index: 9999;
+            min-width: 250px;
+        ">
+            <div style="display: flex; align-items: center; margin-bottom: 10px; justify-content: space-between;">
+                <div style="display: flex; align-items: center;">
+                    <div class="spinner-border spinner-border-sm text-primary" style="margin-right: 10px;"></div>
+                    <strong>Generating PDF...</strong>
+                </div>
+                <button type="button" class="close" onclick="$('#pdf-progress').remove(); clearTimeout(timeoutId);" style="background: none; border: none; font-size: 18px; cursor: pointer; color: #666;">&times;</button>
+            </div>
+            <div style="font-size: 12px; color: #666;">
+                This may take a few moments. You can continue working.
+            </div>
+        </div>
+    `);
+    
+    $('body').append(progressDiv);
+    
+    // Set a timeout to show a message if PDF generation takes too long
+    let timeoutId = setTimeout(function() {
+        if ($('#pdf-progress').length) {
+            $('#pdf-progress').find('div:last').html('PDF generation is taking longer than expected. Please wait...');
+        }
+    }, 30000); // 30 seconds
+
     frappe.call({
-        method: "prosessed_order.prosessed_order.page.catalogue.catalogue.get_items",
-        args: { filters },
-        freeze: true,
-        freeze_message: __("Preparing print..."),
+        method: "prosessed_order.prosessed_order.page.catalogue.catalogue.generate_catalogue_pdf_background",
+        args: { 
+            filters: filters,
+            show_prices: show_prices,
+            show_stock: show_stock,
+            show_item_code: show_item_code
+        },
+        freeze: false,
         callback: function(r) {
-            if (r.message && r.message.group_tree) {
-                let html = `
-                    <div class="header">
-                        <img src="${window.location.origin}/files/company_logo.png" alt="Company Logo" />
-                        <h1>Fresh Deals</h1>
-                    </div>
-                `;
-                let itemCount = 0;
-
-                function render_group(group) {
-                    html += `<h2 class="group-title">${frappe.utils.escape_html(group.name)}</h2>`;
-                    (group.items || []).forEach(item => {
-                        if (itemCount % 9 === 0) {
-                            if (itemCount > 0) html += `</div><div class="page-break"></div>`;
-                            html += `<div class="catalogue-page">`;
-                        }
-
-                        // ✅ fix for image paths with fallback
-                        let image_url = "";
-                        if (item.image) {
-                            image_url = item.image.startsWith("http") ? item.image : window.location.origin + item.image;
-                        } else {
-                            image_url = window.location.origin + "/assets/prosessed_order/img/no-image.png";
-                        }
-
-                        const price_display = item.price ? `₹ ${parseFloat(item.price).toFixed(2)}` : "₹ 0.00";
-
-                        html += `
-                            <div class="catalogue-card">
-                                <img src="${image_url}" alt="${frappe.utils.escape_html(item.item_name)}"
-                                    onerror="this.src='${window.location.origin}/assets/prosessed_order/img/no-image.png'" />
-                                <div class="title">${frappe.utils.escape_html(item.item_name)}</div>
-                                <div class="subtitle">${frappe.utils.escape_html(item.brand || "")}</div>
-                                ${show_prices ? `<div class="price">${item.price ? `₹ ${parseFloat(item.price).toFixed(2)}` : "₹ 0.00"}</div>` : ""}
-                                ${show_item_code ? `<div class="item-code">${frappe.utils.escape_html(item.item_code || "")}</div>` : ""}
-                                ${show_stock ? `<div class="stock_qty">Stock: ${item.stock_qty || 0}</div>` : ""}
-                            </div>
-                        `;
-
-                        itemCount++;
-                    });
-
-                    group.children.forEach(child => render_group(child));
-                }
-
-                r.message.group_tree.forEach(g => render_group(g));
-                html += `</div>`;
-
-                const win = window.open("", "", "width=900,height=650");
-                win.document.write(`
-                    <html>
-                        <head>
-                            <title>Catalogue</title>
-                            <style>
-                                @page { size: A4; margin: 12mm; }
-                                body { font-family: Arial, sans-serif; color: #333; margin: 0; padding: 0; }
-                                .header { text-align: center; margin-bottom: 20px; }
-                                .header h1 { color: #d32f2f; margin: 10px 0; font-size: 24px; }
-                                .header img { width: 100px; height: auto; }
-                                .group-title { 
-                                    color: #d32f2f; 
-                                    font-size: 16px; 
-                                    font-weight: bold; 
-                                    margin: 20px 0 10px 0; 
-                                    border-bottom: 2px solid #d32f2f; 
-                                    padding-bottom: 5px;
-                                    display: block;
-                                    width: 100%;
-                                }
-                                .catalogue-page { 
-                                    position: relative; 
-                                    display: flex; 
-                                    flex-wrap: wrap; 
-                                    justify-content: flex-start; 
-                                    gap: 10px; 
-                                    z-index: 1;
-                                    background: #ffffffff;
-                                    min-height: 900px; /* ensures watermark fits on A4 */
-                                }
-                                .catalogue-page::before {
-                                    content: "";
-                                    position: absolute;
-                                    top: 0;
-                                    left: 0;
-                                    width: 100%;
-                                    height: 100%;
-                                    background-image: url("${window.location.origin}/assets/prosessed_order/img/Prosessed Logo.png");
-                                    background-repeat: no-repeat;
-                                    background-position: center center;
-                                    background-size: 300px auto; /* adjust size */
-                                    opacity: 0.3; /* dark for testing */
-                                    pointer-events: none;
-                                    z-index: 0;
-                                }
-
-                                .catalogue-card { 
-                                    width: 30%; 
-                                    border: 1.5px solid #d32f2f; 
-                                    border-radius: 8px; 
-                                    padding: 8px; 
-                                    margin-bottom: 8px; 
-                                    background: #fff; 
-                                    text-align: center; 
-                                    box-sizing: border-box; 
-                                    min-height: 100px; 
-                                    position: relative;
-                                    z-index: 1;
-                                }
-                                .catalogue-card img { width: 100%; height: 90px; object-fit: contain; margin-bottom: 6px; border-radius: 4px; }
-                                .title { font-weight: bold; font-size: 12px; margin-bottom: 3px; line-height: 1.2; }
-                                .subtitle { font-size: 10px; color: #666; margin-bottom: 3px; }
-                                .price { font-size: 13px; font-weight: bold; color: #fff; background: #d32f2f; padding: 3px 6px; border-radius: 4px; display: inline-block; margin-bottom: 2px; }
-                                .item-code { font-size: 9px; color: #888; }
-                                .stock_qty { font-size: 9px; color: #444; }
-                                .page-break { page-break-after: always; }
-                            </style>
-                        </head>
-                        <body>${html}</body>
-                    </html>
-                `);
-
-                win.document.close();
-                win.focus();
-                win.print();
+            // Clear the timeout
+            clearTimeout(timeoutId);
+            // Remove the progress indicator
+            $('#pdf-progress').remove();
+            
+            console.log("PDF generation response:", r);
+            
+            if (r.message && r.message.success) {
+                // Show success popup for background job start
+                frappe.show_alert(__("PDF generation started in background!"), 3);
+                
+                // Start checking job status periodically
+                prosessed_order.pages.catalogue.check_job_status(r.message.job_id);
+                
+            } else {
+                // Show error popup
+                const error_msg = r.message ? r.message.message : __("PDF generation failed");
+                frappe.show_alert(error_msg, 5, 'red');
+                
+                frappe.msgprint({
+                    title: __("Error"),
+                    message: error_msg,
+                    indicator: 'red'
+                });
             }
+        },
+        error: function(xhr, status, error) {
+            // Clear the timeout
+            clearTimeout(timeoutId);
+            // Remove the progress indicator on error
+            $('#pdf-progress').remove();
+            
+            // Show error message
+            frappe.show_alert(__("PDF generation failed. Please try again."), 5, 'red');
+            
+            frappe.msgprint({
+                title: __("Error"),
+                message: __("PDF generation failed. Please try again."),
+                indicator: 'red'
+            });
         }
     });
-},
+  },
+
+    // === Check Background Job Status ===
+  check_job_status: function(job_id) {
+    console.log("Starting job status check for:", job_id);
+    
+    // Check job status every 3 seconds
+    let checkInterval = setInterval(function() {
+      console.log("Checking job status...");
+      
+      frappe.call({
+        method: "prosessed_order.prosessed_order.page.catalogue.catalogue.check_job_status",
+        args: { job_id: job_id },
+        callback: function(r) {
+          console.log("Job status response:", r);
+          
+          if (r.message && r.message.success && r.message.status) {
+            console.log("Job status:", r.message.status);
+            
+            if (r.message.status === "Completed") {
+              console.log("Job completed, clearing interval");
+              clearInterval(checkInterval);
+              
+              // Show success message
+              frappe.show_alert(__("PDF generation completed successfully!"), 5);
+              
+              // Try to automatically download the PDF
+              prosessed_order.pages.catalogue.download_generated_pdf(job_id);
+              
+            } else if (r.message.status === "Failed") {
+              console.log("Job failed, clearing interval");
+              clearInterval(checkInterval);
+              
+              // Show error message
+              frappe.show_alert(__("PDF generation failed!"), 5, 'red');
+              
+              frappe.msgprint({
+                title: __("PDF Generation Failed"),
+                message: __("The PDF generation job failed. Please check the Background Jobs for error details and try again."),
+                indicator: 'blue'
+              });
+            }
+          } else {
+            console.log("No status found in response:", r.message);
+          }
+        },
+        error: function(xhr, status, error) {
+          console.log("Error checking job status:", error);
+          // If we can't check status, stop checking
+          clearInterval(checkInterval);
+          
+          // Show error message
+          frappe.show_alert(__("Error checking PDF generation status. Please check Background Jobs manually."), 5, 'red');
+        }
+      });
+    }, 3000); // Check every 3 seconds
+    
+    // Also add a timeout to stop checking after 2 minutes (faster response)
+    setTimeout(function() {
+      console.log("Timeout reached, clearing interval");
+      clearInterval(checkInterval);
+      
+      // Show timeout message
+      frappe.show_alert(__("PDF generation is taking longer than expected. Please check Background Jobs for status."), 5, 'orange');
+    }, 120000); // 2 minutes
+  },
+
+  // === Download Generated PDF ===
+  download_generated_pdf: function(job_id) {
+    // Get the job details to find the generated file
+    frappe.call({
+      method: "prosessed_order.prosessed_order.page.catalogue.catalogue.check_job_status",
+      args: { job_id: job_id },
+      callback: function(r) {
+        if (r.message && r.message.result) {
+          try {
+            const result = JSON.parse(r.message.result);
+            if (result && result.file_url) {
+              // Automatically download the PDF
+              const link = document.createElement('a');
+              link.href = result.file_url;
+              link.download = result.filename || 'catalogue.pdf';
+              link.target = '_blank';
+              document.body.appendChild(link);
+              link.click();
+              document.body.removeChild(link);
+              
+
+              
+              // Show success message
+              frappe.msgprint({
+                title: __("PDF Downloaded Successfully!"),
+                message: __("Your PDF catalogue has been automatically downloaded to your computer."),
+                indicator: 'green'
+              });
+            } else {
+              // Fallback: show file location
+              show_file_location_message();
+            }
+          } catch (e) {
+            // Fallback: show file location
+            show_file_location_message();
+          }
+        } else {
+          // Fallback: show file location
+          show_file_location_message();
+        }
+      },
+      error: function() {
+        // Fallback: show file location
+        show_file_location_message();
+      }
+    });
+  },
+
+  // === Show File Location Message ===
+  show_file_location_message: function() {
+    frappe.msgprint({
+      title: __("PDF Ready for Download"),
+      message: __("Your PDF catalogue has been generated successfully!<br><br>To download the PDF:<br>1. Go to Files in Frappe<br>2. Look for a file named 'catalogue_YYYYMMDD_HHMMSS.pdf'<br>3. Click on the file to download<br><br>Or check the Background Jobs for the file path."),
+      indicator: 'green',
+      primary_action: {
+        label: __("Open Files"),
+        action: function() {
+          frappe.set_route("List", "File");
+        }
+      }
+    });
+  },
 
 
   // === Print ALL items ===
@@ -496,5 +582,12 @@ prosessed_order.pages.catalogue = {
           }
         }
     });
+    },
+    
+    // === Cleanup All Progress Indicators ===
+    cleanup_all_indicators: function() {
+        // Remove all progress indicators
+        $('#pdf-progress').remove();
+        console.log("Progress indicators cleaned up");
     }
 };
