@@ -269,6 +269,14 @@ doc_events = {
 
 fixtures = [
     {
+        "dt": "DocType",
+        "filters": {
+            "name": ["in", [
+                "Reset OTP"
+            ]]
+        }
+    },
+    {
         "dt": "Client Script",
         "filters": {
             "name": ["in", [
