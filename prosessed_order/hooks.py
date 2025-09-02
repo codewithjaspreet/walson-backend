@@ -355,6 +355,26 @@ fixtures = [
         }
     },
     {
+        "dt": "Workspace",
+        "filters": {
+            "name": ["in", [
+                "Sales Dashboard"
+            ]]
+        }
+    },
+    {
+        "dt": "Report",
+        "filters": {
+            "name": ["in", [
+                "Top Selling Items",
+                "Less Selling Items",
+                "Overstock Items",
+                "Under Stock Items",
+                "Current Stock and Sales Movement"
+            ]]
+        }
+    },
+    {
         "dt": "Custom Field",
         "filters": {
             "name": ["in", [

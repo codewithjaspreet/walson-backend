@@ -1,0 +1,65 @@
+{
+ "charts": [],
+ "content": "[{\"id\":\"hHKxDJj84g\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Sales Dashboard</span>\",\"col\":12}}]",
+ "creation": "2025-09-01 12:09:58.582698",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "website",
+ "idx": 0,
+ "indicator_color": "green",
+ "is_hidden": 0,
+ "label": "Sales Dashboard",
+ "links": [],
+ "modified": "2025-09-01 12:15:42.955406",
+ "modified_by": "Administrator",
+ "module": "Prosessed Order",
+ "name": "Sales Dashboard",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 28.0,
+ "shortcuts": [
+  {
+   "doc_view": "List",
+   "label": "Less Selling Items",
+   "link_to": "Less Selling Items",
+   "report_ref_doctype": "Bin",
+   "type": "Report"
+  },
+  {
+   "doc_view": "List",
+   "label": "Top Selling Items",
+   "link_to": "Top Selling Items",
+   "report_ref_doctype": "Sales Invoice",
+   "type": "Report"
+  },
+  {
+   "doc_view": "List",
+   "label": "Overstock Items",
+   "link_to": "Overstock Items",
+   "report_ref_doctype": "Sales Invoice",
+   "type": "Report"
+  },
+  {
+   "doc_view": "List",
+   "label": "Under Stock Items",
+   "link_to": "Under Stock Items",
+   "report_ref_doctype": "Bin",
+   "type": "Report"
+  },
+  {
+   "doc_view": "List",
+   "label": "Current Stock and Sales Movement",
+   "link_to": "Current Stock and Sales Movement",
+   "report_ref_doctype": "Bin",
+   "type": "Report"
+  }
+ ],
+ "title": "Sales Dashboard"
+}
