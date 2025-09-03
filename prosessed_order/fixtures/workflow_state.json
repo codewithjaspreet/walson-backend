@@ -228,15 +228,6 @@
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2024-09-23 09:27:16.900916",
-  "name": "Ready for Pickup",
-  "style": "Warning",
-  "workflow_state_name": "Ready for Pickup"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
   "modified": "2024-10-01 08:38:22.423228",
   "name": "Reviewing",
   "style": "",

@@ -2,6 +2,50 @@
  {
   "docstatus": 0,
   "doctype": "Client Script",
+  "dt": "Sales Order",
+  "enabled": 1,
+  "modified": "2025-08-08 10:45:29.027049",
+  "module": "Prosessed Order",
+  "name": "Non GST Customers - Sales Order",
+  "script": "frappe.ui.form.on('Sales Order', {\r\n    validate: function(frm) {\r\n        if (frm.doc.customer) {\r\n            return frappe.db.get_value(\"Customer\", frm.doc.customer, \"customer_group\")\r\n                .then(r => {\r\n                    const customer_group = r.message.customer_group;\r\n                    // console.log(\"Customer Group:\", customer_group);\r\n                    \r\n                    if (customer_group === \"Non GST Customer\") {\r\n                        frm.doc.items.forEach(row => {\r\n                            if (row.item_tax_template) {\r\n                                row.item_tax_template = \"\";\r\n                            }\r\n                        });\r\n                        frm.refresh_field(\"items\");\r\n                        frm.set_value(\"taxes_and_charges\", \"\");\r\n                        frm.doc.taxes = [];\r\n                        frm.refresh_field(\"taxes\");\r\n                    }\r\n                });\r\n        }\r\n    }\r\n});\r\n",
+  "view": "Form"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
+  "dt": "Sales Invoice",
+  "enabled": 1,
+  "modified": "2025-08-08 10:45:29.064931",
+  "module": "Prosessed Order",
+  "name": "Non GST Customers - Sales Invoice",
+  "script": "frappe.ui.form.on('Sales Invoice', {\r\n    validate: function(frm) {\r\n        if (frm.doc.customer) {\r\n            return frappe.db.get_value(\"Customer\", frm.doc.customer, \"customer_group\")\r\n                .then(r => {\r\n                    const customer_group = r.message.customer_group;\r\n                    // console.log(\"Customer Group:\", customer_group);\r\n                    \r\n                    if (customer_group === \"Non GST Customer\") {\r\n                        frm.doc.items.forEach(row => {\r\n                            if (row.item_tax_template) {\r\n                                row.item_tax_template = \"\";\r\n                            }\r\n                        });\r\n                        frm.refresh_field(\"items\");\r\n                        frm.set_value(\"taxes_and_charges\", \"\");\r\n                        frm.doc.taxes = [];\r\n                        frm.refresh_field(\"taxes\");\r\n                    }\r\n                });\r\n        }\r\n    }\r\n});\r\n",
+  "view": "Form"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
+  "dt": "Purchase Order",
+  "enabled": 1,
+  "modified": "2025-08-08 10:45:29.105023",
+  "module": "Prosessed Order",
+  "name": "Non GST Supplier - Purchase Order",
+  "script": "frappe.ui.form.on('Purchase Order', {\r\n    validate: function(frm) {\r\n        if (frm.doc.supplier) {\r\n            return frappe.db.get_value(\"Supplier\", frm.doc.supplier, \"supplier_group\")\r\n                .then(r => {\r\n                    const supplier_group = r.message.supplier_group;\r\n                    console.log(\"Supplier Group:\", supplier_group);\r\n                    \r\n                    if (supplier_group === \"Non GST Suppliers\") {\r\n                        // Clear item tax templates\r\n                        frm.doc.items.forEach(row => {\r\n                            if (row.item_tax_template) {\r\n                                row.item_tax_template = \"\";\r\n                            }\r\n                        });\r\n                        frm.refresh_field(\"items\");\r\n                        frm.set_value(\"taxes_and_charges\", \"\");\r\n                        frm.doc.taxes = [];\r\n                        frm.refresh_field(\"taxes\");\r\n                    }\r\n                });\r\n        }\r\n    }\r\n});\r\n",
+  "view": "Form"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
+  "dt": "Purchase Invoice",
+  "enabled": 1,
+  "modified": "2025-08-08 10:45:29.143570",
+  "module": "Prosessed Order",
+  "name": "Non GST Supplier - Purchase Invoice",
+  "script": "frappe.ui.form.on('Purchase Invoice', {\r\n    validate: function(frm) {\r\n        if (frm.doc.supplier) {\r\n            return frappe.db.get_value(\"Supplier\", frm.doc.supplier, \"supplier_group\")\r\n                .then(r => {\r\n                    const supplier_group = r.message.supplier_group;\r\n                    console.log(\"Supplier Group:\", supplier_group);\r\n                    \r\n                    if (supplier_group === \"Non GST Suppliers\") {\r\n                        // Clear item tax templates\r\n                        frm.doc.items.forEach(row => {\r\n                            if (row.item_tax_template) {\r\n                                row.item_tax_template = \"\";\r\n                            }\r\n                        });\r\n                        frm.refresh_field(\"items\");\r\n                        frm.set_value(\"taxes_and_charges\", \"\");\r\n                        frm.doc.taxes = [];\r\n                        frm.refresh_field(\"taxes\");\r\n                    }\r\n                });\r\n        }\r\n    }\r\n});\r\n",
+  "view": "Form"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
   "dt": "Purchase Order",
   "enabled": 1,
   "modified": "2024-12-05 19:17:37.420040",
@@ -26,10 +70,10 @@
   "doctype": "Client Script",
   "dt": "Sales Invoice",
   "enabled": 1,
-  "modified": "2024-12-12 23:49:05.463633",
+  "modified": "2025-08-08 10:45:27.292635",
   "module": "Prosessed Order",
   "name": "Sales Invoice - Client",
-  "script": "frappe.ui.form.on('Sales Invoice', {\n\tis_return: (frm) => {\n\t\tif (frm.doc.is_return && frm.is_new()) {\n\t\t    frm.set_value('naming_series', \"CN-YY-\")\n\t\t    frm.refresh_field(\"naming_series\")\n\t\t}\n\t}\n})",
+  "script": "frappe.ui.form.on('Sales Invoice', {\r\n\tvalidate: (frm) => {\r\n\t\tif (frm.doc.is_return) {\r\n\t\t\tfrm.set_value('naming_series', \"CN-.YY.-\");\r\n\t\t\tfrm.refresh_field(\"naming_series\");\r\n\t\t}\r\n\t}\r\n});\r\n",
   "view": "Form"
  }
 ]
