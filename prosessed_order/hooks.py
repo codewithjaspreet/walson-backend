@@ -32,7 +32,9 @@ doctype_js = {
                 "Sales Order" : "public/js/sales_order.js",
                 "Sales Invoice" : "public/js/sales_invoice.js",
                 "Item" : "public/js/items.js",
-                "Customer" : "public/js/customer.js"
+                "Customer" : "public/js/customer.js",
+                "Purchase Order" : "public/js/purchase_order_item.js",
+                "Purchase Receipt" : "public/js/purchase_receipt_item.js"
 			}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 doctype_list_js = {
