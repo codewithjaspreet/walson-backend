@@ -357,14 +357,6 @@ fixtures = [
         }
     },
     {
-        "dt": "Workspace",
-        "filters": {
-            "name": ["in", [
-                "Insights & Analytics"
-            ]]
-        }
-    },
-    {
         "dt": "Report",
         "filters": {
             "name": ["in", [
