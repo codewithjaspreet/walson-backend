@@ -1,11 +1,11 @@
 {
  "charts": [
   {
-   "chart_name": "Sales order Value",
-   "label": "Sales order Value"
+   "chart_name": "Sales Order Value Monthly",
+   "label": "Sales Order Value Monthly"
   }
  ],
- "content": "[{\"id\":\"3uqwHDTYnX\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Insights &amp; Analytics</span>\",\"col\":12}},{\"id\":\"Lod8oByL0a\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Profitability Report\",\"col\":3}},{\"id\":\"XZy1L7cLJv\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Item Info Report\",\"col\":3}},{\"id\":\"mqELYif2Zm\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Purchase Order Consumption Pattern\",\"col\":3}},{\"id\":\"6wCT3VX8gq\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Sales Person Analysis\",\"col\":3}},{\"id\":\"1Z7dGW8zMX\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Sales</b></span>\",\"col\":12}},{\"id\":\"DwY-WzX-uU\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"No Of Orders\",\"col\":4}},{\"id\":\"e_Me18SbZ6\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Sales order This Month\",\"col\":4}},{\"id\":\"hSPJcK9tMh\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Sales order Till Date\",\"col\":4}},{\"id\":\"Z9HZIqP9cc\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"No Of Invoices\",\"col\":4}},{\"id\":\"OlbEh5qnEG\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Sales Invoice This Month\",\"col\":4}},{\"id\":\"ibPNT_p3J-\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Sales Invoice Till Date\",\"col\":4}},{\"id\":\"Qq9-wdTmWZ\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Sales order Value\",\"col\":12}},{\"id\":\"jXbH9K8cOy\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Gross Profit This Month\",\"col\":4}},{\"id\":\"JrA3oJESIQ\",\"type\":\"paragraph\",\"data\":{\"text\":\"test\",\"col\":12}},{\"id\":\"VEZSvGTMI3\",\"type\":\"card\",\"data\":{\"card_name\":\"Sales Pattern Reports\",\"col\":4}}]",
+ "content": "[{\"id\":\"3uqwHDTYnX\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Insights &amp; Analytics</span>\",\"col\":12}},{\"id\":\"1Z7dGW8zMX\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Sales</b></span>\",\"col\":12}},{\"id\":\"DwY-WzX-uU\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"No Of Orders\",\"col\":4}},{\"id\":\"e_Me18SbZ6\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Sales order This Month\",\"col\":4}},{\"id\":\"hSPJcK9tMh\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Sales order Till Date\",\"col\":4}},{\"id\":\"Z9HZIqP9cc\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"No Of Invoices\",\"col\":4}},{\"id\":\"OlbEh5qnEG\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Sales Invoice This Month\",\"col\":4}},{\"id\":\"ibPNT_p3J-\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Sales Invoice Till Date\",\"col\":4}},{\"id\":\"tCUYF-GMX8\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Sales Order Value Monthly\",\"col\":12}},{\"id\":\"jXbH9K8cOy\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Gross Profit This Month\",\"col\":4}},{\"id\":\"JrA3oJESIQ\",\"type\":\"paragraph\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Reports</span>\",\"col\":12}},{\"id\":\"VEZSvGTMI3\",\"type\":\"card\",\"data\":{\"card_name\":\"Sales Pattern Reports\",\"col\":4}}]",
  "creation": "2025-09-07 03:31:30.721526",
  "custom_blocks": [],
  "docstatus": 0,
@@ -78,7 +78,7 @@
    "type": "Link"
   }
  ],
- "modified": "2025-09-08 11:54:13.128417",
+ "modified": "2025-09-08 20:20:45.428292",
  "modified_by": "Administrator",
  "module": "Prosessed Order",
  "name": "Insights & Analytics",
@@ -122,39 +122,6 @@
   }
  ],
  "sequence_id": 29.0,
- "shortcuts": [
-  {
-   "color": "Grey",
-   "doc_view": "List",
-   "label": "Profitability Report",
-   "link_to": "Gross Profit",
-   "report_ref_doctype": "Sales Invoice",
-   "type": "Report"
-  },
-  {
-   "color": "Grey",
-   "doc_view": "List",
-   "label": "Item Info Report",
-   "link_to": "Item Info report",
-   "report_ref_doctype": "Item",
-   "type": "Report"
-  },
-  {
-   "color": "Grey",
-   "doc_view": "List",
-   "label": "Purchase Order Consumption Pattern",
-   "link_to": "Purchase Order Consumption",
-   "report_ref_doctype": "Purchase Order",
-   "type": "Report"
-  },
-  {
-   "color": "Grey",
-   "doc_view": "List",
-   "label": "Sales Person Analysis",
-   "link_to": "Sales Person Analysis",
-   "report_ref_doctype": "Sales Order",
-   "type": "Report"
-  }
- ],
+ "shortcuts": [],
  "title": "Insights & Analytics"
 }
