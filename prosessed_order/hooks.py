@@ -360,7 +360,7 @@ fixtures = [
         "dt": "Workspace",
         "filters": {
             "name": ["in", [
-                "Sales Dashboard"
+                "Insights & Analytics"
             ]]
         }
     },
