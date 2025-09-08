@@ -78,7 +78,7 @@
    "type": "Link"
   }
  ],
- "modified": "2025-09-08 20:20:45.428292",
+ "modified": "2025-09-08 21:54:50.867563",
  "modified_by": "Administrator",
  "module": "Prosessed Order",
  "name": "Insights & Analytics",
@@ -89,7 +89,7 @@
   },
   {
    "label": "No Of Orders",
-   "number_card_name": "No Of Orders"
+   "number_card_name": "No Of Orders This Month"
   },
   {
    "label": "Sales order This Month",
@@ -101,7 +101,7 @@
   },
   {
    "label": "No Of Invoices",
-   "number_card_name": "No Of Invoices"
+   "number_card_name": "No Of Invoices This Month"
   },
   {
    "label": "Sales Invoice This Month",
@@ -116,11 +116,7 @@
  "parent_page": "",
  "public": 1,
  "quick_lists": [],
- "roles": [
-  {
-   "role": "System Manager"
-  }
- ],
+ "roles": [],
  "sequence_id": 29.0,
  "shortcuts": [],
  "title": "Insights & Analytics"
