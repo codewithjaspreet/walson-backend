@@ -357,6 +357,28 @@ fixtures = [
         }
     },
     {
+        "dt": "Number Card",
+        "filters": {
+            "name": ["in", [
+                "Gross Profit This Month",
+                "Sales Invoice Till Date",
+                "Sales order Till Date",
+                "Sales Invoice This Month",
+                "Sales order This Month",
+                "No Of Orders",
+                "No Of Invoices"
+            ]]
+        }
+    },
+    {
+        "dt": "Dashboard Chart",
+        "filters": {
+            "name": ["in", [
+                "Sales order Value"
+            ]]
+        }
+    },
+    {
         "dt": "Report",
         "filters": {
             "name": ["in", [
