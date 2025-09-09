@@ -1,0 +1,49 @@
+[
+ {
+  "aggregate_function_based_on": null,
+  "based_on": null,
+  "chart_name": "Sales order Value",
+  "chart_type": "Report",
+  "color": null,
+  "currency": "AUD",
+  "custom_options": "{\"x_field\": \"sales_order\", \"chart_type\": \"Bar\", \"y_axis_fields\": [{\"idx\": 1, \"__islocal\": true, \"y_field\": \"amount\", \"name\": \"row 1\"}], \"y_fields\": [\"amount\"], \"colors\": [null]}",
+  "docstatus": 0,
+  "doctype": "Dashboard Chart",
+  "document_type": null,
+  "dynamic_filters_json": null,
+  "filters_json": "{\"company\":\"Jagan-dev\",\"from_date\":\"2025-08-08\",\"to_date\":\"2025-09-08\",\"sales_order\":[],\"status\":[\"To Deliver and Bill\"]}",
+  "from_date": null,
+  "group_by_based_on": null,
+  "group_by_type": "Count",
+  "heatmap_year": null,
+  "is_public": 0,
+  "is_standard": 0,
+  "last_synced_on": null,
+  "modified": "2025-09-08 11:37:04.606500",
+  "module": "Selling",
+  "name": "Sales order Value",
+  "number_of_groups": 0,
+  "parent_document_type": null,
+  "report_name": "Sales Order Analysis",
+  "roles": [],
+  "show_values_over_chart": 0,
+  "source": null,
+  "time_interval": "Yearly",
+  "timeseries": 0,
+  "timespan": "Last Year",
+  "to_date": null,
+  "type": "Bar",
+  "use_report_chart": 0,
+  "value_based_on": null,
+  "x_field": "sales_order",
+  "y_axis": [
+   {
+    "color": null,
+    "parent": "Sales order Value",
+    "parentfield": "y_axis",
+    "parenttype": "Dashboard Chart",
+    "y_field": "amount"
+   }
+  ]
+ }
+]

@@ -79,7 +79,7 @@ def update_sales_order_workflow_state(doc, method=None):
             update_modified=False
         )
 
-        
+
 
 def create_item_wise_batch(doc, method=None):
     if doc.doctype in ["Purchase Receipt", "Stock Entry"]:
@@ -88,6 +88,10 @@ def create_item_wise_batch(doc, method=None):
             return
 
         for idx, item in enumerate(doc.items, 1):
+            # Check if item has batch tracking enabled
+            if not frappe.db.get_value('Item', item.item_code, "has_batch_no"):
+                continue
+
             if not frappe.db.get_value('Item', item.item_code, "create_new_batch"):
                 if not item.custom_vendor_batch:
                     frappe.throw("Vendor Batch Error", f"Enter Vendor Batch on Item {item.item_code} for Batch Creation")
@@ -97,10 +101,10 @@ def create_item_wise_batch(doc, method=None):
 
                 # Create vendor batch name with index
                 vendor_batch_with_index = f"{item.custom_vendor_batch}-{idx}"
-                
+
                 # Get doc name suffix for batch ID
                 doc_name_suffix = doc.name[-3:] if len(doc.name) >= 3 else doc.name
-                
+
                 # Create batch ID in format: {vendor_batch}/{doc_name_suffix}/{idx}
                 batch_id = f"{item.custom_vendor_batch}/{doc_name_suffix}/{idx}"
 
@@ -123,24 +127,32 @@ def create_batch(doc, method=None):
         if doc.stock_entry_type not in ["Manufacture", "Material Receipt", "Repack"]:
             return
 
+
+
         for idx, item in enumerate(doc.items, 1):
-            if not frappe.db.get_value('Item', item.item_code, "create_new_batch") and not item.batch_no:
+
+            if not frappe.db.get_value('Item', item.item_code, "has_batch_no"):
+                continue
+
+            if not frappe.db.get_value('Item', item.item_code, "create_new_batch"):
                 if not item.custom_vendor_batch:
                     frappe.throw("Vendor Batch Error", f"Enter Vendor Batch on Item {item.item_code} for Batch Creation")
 
                 if not item.custom_expiry_date:
                     frappe.throw("Expiry Date Error", f"Enter Expiry Date on Item {item.item_code} for Batch Creation")
-                
+
+
+
                 if item.custom_vendor_batch and item.custom_expiry_date:
                     # Create vendor batch name with index
                     vendor_batch_with_index = f"{item.custom_vendor_batch}-{idx}"
-                    
+
                     # Get doc name suffix for batch ID
                     doc_name_suffix = doc.name[-3:] if len(doc.name) >= 3 else doc.name
-                    
+
                     # Create batch ID in format: {vendor_batch}/{doc_name_suffix}/{idx}
                     batch_id = f"{item.custom_vendor_batch}/{doc_name_suffix}/{idx}"
-                    
+
                     batch_no = make_batch(
                                 frappe._dict(
                                     {
@@ -243,34 +255,34 @@ def get_current_valuation_rate(item_code, company, warehouse=None):
             "company": company,
             "is_cancelled": 0
         }
-        
+
         if warehouse:
             filters["warehouse"] = warehouse
-        
+
         # Get the latest valuation rate from Stock Ledger Entry
-        sle = frappe.db.get_list("Stock Ledger Entry", 
+        sle = frappe.db.get_list("Stock Ledger Entry",
             filters=filters,
             fields=["valuation_rate"],
             order_by="posting_date desc, posting_time desc, creation desc",
             limit=1
         )
-        
+
         if sle and sle[0].valuation_rate:
             return flt(sle[0].valuation_rate)
-        
+
         # Fallback to get valuation rate from bin
         if warehouse:
-            bin_doc = frappe.db.get_value("Bin", 
-                {"item_code": item_code, "warehouse": warehouse}, 
+            bin_doc = frappe.db.get_value("Bin",
+                {"item_code": item_code, "warehouse": warehouse},
                 "valuation_rate"
             )
             if bin_doc:
                 return flt(bin_doc)
-        
+
         # Final fallback to item's standard rate
         item_doc = frappe.get_doc("Item", item_code)
         return flt(item_doc.standard_rate or 0)
-        
+
     except Exception as e:
         frappe.logger().error(f"Error getting valuation rate for {item_code}: {str(e)}")
         return 0.0
@@ -297,7 +309,7 @@ def update_purchase_order_workflow_state(doc, method=None):
             update_modified=False
         )
 
-        
+
 import frappe
 from frappe.utils import flt
 from erpnext.accounts.report.gross_profit.gross_profit import execute as run_gross_profit_report
@@ -307,11 +319,11 @@ def calculate_sales_invoice_gross_profit(doc=None, method=None):
     """
     Calculate gross profit for Sales Invoice using ERPNext's built-in Gross Profit report logic.
     This ensures consistency with the Gross Profit report numbers.
-    
+
     Updates:
     - custom_sales_invoice_gross_profit (Float)
     - custom_sales_invoice_gross_profit_percent (Data)
-    
+
     Can be called from client-side or server-side hooks.
     """
     if isinstance(doc, str):
@@ -335,9 +347,29 @@ def calculate_sales_invoice_gross_profit(doc=None, method=None):
 
         columns, data = run_gross_profit_report(filters)
 
-        item_map = {
-            (item.item_code, item.item_name): item for item in doc.items
-        }
+        # Debug logging
+        frappe.logger().info(f"Gross Profit Report Data for {doc.name}: {len(data)} rows")
+        for row in data:
+            if isinstance(row, dict) and row.get("item_code"):
+                frappe.logger().info(f"Report Row: {row.get('item_code')} - GP: {row.get('gross_profit')} - GP%: {row.get('gross_profit_%')}")
+
+        frappe.logger().info(f"Sales Invoice Items: {len(doc.items)} items")
+        for item in doc.items:
+            frappe.logger().info(f"SI Item: {item.item_code} - {item.item_name}")
+
+        # Create a list-based mapping to handle duplicate item codes
+        item_map = {}
+        for idx, item in enumerate(doc.items):
+            if item.item_code not in item_map:
+                item_map[item.item_code] = []
+            item_map[item.item_code].append((idx, item))
+
+        # Additional debug logging for duplicate items
+        frappe.logger().info(f"Item mapping created:")
+        for item_code, items_list in item_map.items():
+            frappe.logger().info(f"  {item_code}: {len(items_list)} occurrences")
+            for idx, item in items_list:
+                frappe.logger().info(f"    Index {idx}: Qty={item.qty}, Amount={item.amount}")
 
         total_gross_profit = 0.0
         total_selling = 0.0
@@ -355,12 +387,53 @@ def calculate_sales_invoice_gross_profit(doc=None, method=None):
             total_selling += selling_amount
             total_buying += buying_amount
 
-            item_key = (row.get("item_code"), row.get("item_name"))
-            item = item_map.get(item_key)
+            item = None
+            item_code = row.get("item_code")
+            row_qty = flt(row.get("qty", 0))
+            row_amount = flt(row.get("selling_amount", 0))
+
+            # Strategy 1: Find by item_code and quantity/amount matching
+            if item_code in item_map:
+                # Create a copy to iterate over safely
+                items_to_check = item_map[item_code].copy()
+                for idx, doc_item in items_to_check:
+                    doc_qty = flt(doc_item.qty, 0)
+                    doc_amount = flt(doc_item.amount, 0)
+                    
+                    # Use dynamic tolerance for better precision
+                    tolerance_qty = max(0.01, abs(doc_qty) * 0.001)
+                    tolerance_amount = max(0.01, abs(doc_amount) * 0.001)
+                    
+                    # Match by quantity and amount (most precise)
+                    if abs(doc_qty - row_qty) < tolerance_qty and abs(doc_amount - row_amount) < tolerance_amount:
+                        item = doc_item
+                        # Remove this item from the original list safely
+                        try:
+                            item_map[item_code].remove((idx, doc_item))
+                        except ValueError:
+                            frappe.logger().warning(f"Could not remove item {item_code} from mapping")
+                        break
+                
+                # If no exact match found, use the first available item
+                if not item and item_map[item_code]:
+                    idx, item = item_map[item_code].pop(0)
+
+            # Strategy 2: Fallback - only if no items left in item_map
+            if not item and item_code in item_map and not item_map[item_code]:
+                # All items of this code have been matched, skip
+                frappe.logger().warning(f"All items for {item_code} have been matched, skipping report row")
+                continue
+
             if item:
+                # Set valuation rate
                 item.custom_valuation_rate = flt(row.get("valuation_rate"))
+                
+                # Set gross profit
                 item.custom_item_gross_profit = gross_profit
-                item.custom_item_gross_profit_percent = flt(row.get("gross_profit_%"))
+                
+                # Set gross profit percentage
+                gross_profit_percent = flt(row.get("gross_profit_%", 0))
+                item.custom_item_gross_profit_percent = gross_profit_percent
 
         gross_profit_percent = (total_gross_profit / total_selling) * 100 if total_selling else 0
 
@@ -375,15 +448,19 @@ def calculate_sales_invoice_gross_profit(doc=None, method=None):
         if frappe.db.exists("Sales Invoice", doc.name):
             frappe.db.set_value("Sales Invoice", doc.name, update_data, update_modified=False)
 
+            # Update all items, not just those with valuation_rate
             for item in doc.items:
-                if hasattr(item, 'custom_valuation_rate') and item.custom_valuation_rate:
-                    item_update_data = {
-                        "custom_valuation_rate": item.custom_valuation_rate,
-                        "custom_item_gross_profit": item.custom_item_gross_profit,
-                        "custom_item_gross_profit_percent": item.custom_item_gross_profit_percent
-                    }
+                item_update_data = {}
+                
+                if hasattr(item, 'custom_valuation_rate'):
+                    item_update_data["custom_valuation_rate"] = item.custom_valuation_rate
+                if hasattr(item, 'custom_item_gross_profit'):
+                    item_update_data["custom_item_gross_profit"] = item.custom_item_gross_profit
+                if hasattr(item, 'custom_item_gross_profit_percent'):
+                    item_update_data["custom_item_gross_profit_percent"] = item.custom_item_gross_profit_percent
+                
+                if item_update_data:
                     frappe.db.set_value("Sales Invoice Item", item.name, item_update_data, update_modified=False)
-
             frappe.db.commit()
 
         return {
@@ -398,8 +475,8 @@ def calculate_sales_invoice_gross_profit(doc=None, method=None):
         error_msg = f"Error calculating gross profit for Sales Invoice {doc.name}: {str(e)}"
         frappe.log_error(error_msg, "Sales Invoice Gross Profit Error")
         return None
-      
-      
+
+
 
 def get_item_valuation_rate(item_code, company, warehouse=None):
     """
@@ -412,34 +489,34 @@ def get_item_valuation_rate(item_code, company, warehouse=None):
             "company": company,
             "is_cancelled": 0
         }
-        
+
         if warehouse:
             filters["warehouse"] = warehouse
-        
+
         # Get the latest valuation rate from Stock Ledger Entry
-        sle = frappe.db.get_list("Stock Ledger Entry", 
+        sle = frappe.db.get_list("Stock Ledger Entry",
             filters=filters,
             fields=["valuation_rate"],
             order_by="posting_date desc, posting_time desc, creation desc",
             limit=1
         )
-        
+
         if sle and sle[0].valuation_rate:
             return flt(sle[0].valuation_rate)
-        
+
         # Fallback to get valuation rate from bin
         if warehouse:
-            bin_doc = frappe.db.get_value("Bin", 
-                {"item_code": item_code, "warehouse": warehouse}, 
+            bin_doc = frappe.db.get_value("Bin",
+                {"item_code": item_code, "warehouse": warehouse},
                 "valuation_rate"
             )
             if bin_doc:
                 return flt(bin_doc)
-        
+
         # Final fallback to item's standard rate
         item_doc = frappe.get_doc("Item", item_code)
         return flt(item_doc.standard_rate or 0)
-        
+
     except Exception as e:
         frappe.logger().error(f"Error getting valuation rate for {item_code}: {str(e)}")
         return 0.0

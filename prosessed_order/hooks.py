@@ -32,7 +32,9 @@ doctype_js = {
                 "Sales Order" : "public/js/sales_order.js",
                 "Sales Invoice" : "public/js/sales_invoice.js",
                 "Item" : "public/js/items.js",
-                "Customer" : "public/js/customer.js"
+                "Customer" : "public/js/customer.js",
+                "Purchase Order" : "public/js/purchase_order_item.js",
+                "Purchase Receipt" : "public/js/purchase_receipt_item.js"
 			}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 doctype_list_js = {
@@ -269,13 +271,25 @@ doc_events = {
 
 fixtures = [
     {
+        "dt": "DocType",
+        "filters": {
+            "name": ["in", [
+                "Reset OTP"
+            ]]
+        }
+    },
+    {
         "dt": "Client Script",
         "filters": {
             "name": ["in", [
                 "Sales Invoice - Client",
                 "Purchase Order - Client",
                 "Purchase Order - Client",
-                "Stock Entry - Client"
+                "Stock Entry - Client",
+                "Non GST Customers - Sales Order",
+                "Non GST Customers - Sales Invoice",
+                "Non GST Supplier - Purchase Order",
+                "Non GST Supplier - Purchase Invoice"
             ]]
         }
     },
@@ -318,6 +332,65 @@ fixtures = [
         }
     },
     {
+        "dt": "Customer Group",
+        "filters": {
+            "name": ["in", [
+                "Non GST Customer"
+            ]]
+        }
+    },
+    {
+        "dt": "Supplier Group",
+        "filters": {
+            "name": ["in", [
+                "Non GST Suppliers"
+            ]]
+        }
+    },
+    {
+        "dt": "Property Setter",
+        "filters": {
+            "name": ["in", [
+                "Sales Invoice-naming_series-default",
+                "Sales Invoice-naming_series-options"
+            ]]
+        }
+    },
+    {
+        "dt": "Number Card",
+        "filters": {
+            "name": ["in", [
+                "Gross Profit This Month",
+                "Sales Invoice Till Date",
+                "Sales order Till Date",
+                "Sales Invoice This Month",
+                "Sales order This Month",
+                "No Of Orders",
+                "No Of Invoices"
+            ]]
+        }
+    },
+    {
+        "dt": "Dashboard Chart",
+        "filters": {
+            "name": ["in", [
+                "Sales order Value"
+            ]]
+        }
+    },
+    {
+        "dt": "Report",
+        "filters": {
+            "name": ["in", [
+                "Top Selling Items",
+                "Less Selling Items",
+                "Overstock Items",
+                "Under Stock Items",
+                "Current Stock and Sales Movement"
+            ]]
+        }
+    },
+    {
         "dt": "Custom Field",
         "filters": {
             "name": ["in", [
@@ -334,6 +407,7 @@ fixtures = [
                 "Sales Order-custom_sales_rep",
                 "Sales Order Item-custom_item_detail_notes",
                 "Sales Order-custom_field_visit",
+                "Sales Order-custom_city",
                 
                 "Address-custom_note",
                 

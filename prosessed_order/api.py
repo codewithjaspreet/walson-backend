@@ -598,3 +598,31 @@ def create_user_in_external_system(email, customer_name, company):
 		frappe.throw("Failed to create user in external system. Please contact the administrator.")
 	frappe.msgprint(f"User '{email}' created successfully in the external system.")
 
+
+
+@frappe.whitelist()
+def get_last_buying_price(item_code):
+    result = frappe.db.sql("""
+        SELECT poi.rate
+        FROM `tabPurchase Order Item` poi
+        JOIN `tabPurchase Order` po ON po.name = poi.parent
+        WHERE poi.item_code = %(item_code)s
+			AND po.docstatus = 1
+        ORDER BY po.transaction_date DESC, po.creation DESC
+        LIMIT 1
+    """, {"item_code": item_code}, as_dict=True)
+
+    return result[0].rate if result else 0
+
+
+@frappe.whitelist()
+def get_average_buying_price(item_code):
+    result = frappe.db.sql("""
+        SELECT AVG(poi.rate) as avg_rate
+        FROM `tabPurchase Order Item` poi
+        JOIN `tabPurchase Order` po ON po.name = poi.parent
+        WHERE poi.item_code = %(item_code)s
+			AND po.docstatus = 1
+    """, {"item_code": item_code}, as_dict=True)
+
+    return result[0].avg_rate if result and result[0].avg_rate else 0
