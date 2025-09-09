@@ -1,7 +1,7 @@
 [
  {
-  "aggregate_function_based_on": "total",
-  "based_on": "creation",
+  "aggregate_function_based_on": "base_grand_total",
+  "based_on": "transaction_date",
   "chart_name": "Sales Order Value Monthly",
   "chart_type": "Sum",
   "color": null,
@@ -18,8 +18,8 @@
   "heatmap_year": null,
   "is_public": 0,
   "is_standard": 0,
-  "last_synced_on": "2025-09-09 16:25:02.211420",
-  "modified": "2025-09-09 16:16:24.811292",
+  "last_synced_on": "2025-09-09 16:41:57.408330",
+  "modified": "2025-09-09 16:38:17.145894",
   "module": "Prosessed Order",
   "name": "Sales Order Value Monthly",
   "number_of_groups": 0,
@@ -34,7 +34,7 @@
   "to_date": null,
   "type": "Bar",
   "use_report_chart": 0,
-  "value_based_on": "grand_total",
+  "value_based_on": "base_grand_total",
   "x_field": null,
   "y_axis": []
  }
