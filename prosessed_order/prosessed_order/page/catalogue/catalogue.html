@@ -1,0 +1,72 @@
+<div class="catalogue-page">
+    <!-- Filters Section -->
+    <div class="catalogue-filters">
+      <div class="filter-row">
+        <div class="filter-group">
+          <label>Product Code / Name</label>
+          <input id="catalogue-search" class="form-control" placeholder="Item name or code" />
+        </div>
+        <div class="filter-group">
+          <label>Item Group</label>
+          <select id="catalogue-item-group" class="form-control">
+            <!-- <option value="">All Item Groups</option> -->
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Brand</label>
+          <select id="catalogue-brand" class="form-control">
+            <!-- <option value="">All Brands</option> -->
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Price List</label>
+          <select id="catalogue-price-list" class="form-control">
+          </select>
+        </div>
+      </div>
+  
+      <!-- PDF Options -->
+      <div class="pdf-options-row">
+        <!-- <div class="filter-group">
+          <label>Items Per Row (PDF)</label>
+          <select id="catalogue-columns" class="form-control">
+            <option value="2">2 Items</option>
+            <option value="3">3 Items</option>
+            <option value="4" selected>4 Items</option>
+          </select>
+        </div> -->
+  
+        <div class="checkbox-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="show-prices" checked> Show Prices
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="show-product-code" checked> Show Product Code
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="show-stock"> Show Stock
+          </label>
+        </div>
+  
+        <!-- <div class="filter-group">
+          <label>Items Per Page (Screen)</label>
+          <select id="catalogue-page-length" class="form-control">
+            <option value="16" selected>16</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+          </select>
+        </div> -->
+  
+        <div class="filter-actions">
+          <button class="btn btn-primary" id="catalogue-apply">Apply Filters</button>
+          <button class="btn btn-default" id="catalogue-clear">Clear Filters</button>
+          <button class="btn btn-default" id="catalogue-refresh">Refresh</button>
+        </div>
+      </div>
+  
+    <!-- Catalogue Grid -->
+    <div class="catalogue-grid" id="catalogue-grid">
+      <div class="alert alert-info">Loading catalogue items...</div>
+    </div>
+  </div>
+  

@@ -1,0 +1,213 @@
+.catalogue-page {
+    position: relative; /* needed for the ::before overlay */
+    max-width: 1200px;
+    margin: 0 auto;
+    background-color: aliceblue;
+    padding: 20px;
+    overflow: hidden; /* ensures watermark stays inside */
+}
+
+.catalogue-page::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 150px;  /* smaller size */
+    height: 150px; /* smaller size */
+    background: url("/assets/jagan/img/Prosessed Logo.png") no-repeat center center;
+    background-size: contain;
+    opacity: 0.15; /* adjust transparency */
+    transform: translate(-50%, -50%); /* keep it centered */
+    pointer-events: none; /* so it doesn't block clicks */
+}
+
+
+.catalogue-filters {
+    margin-bottom: 20px;
+}
+
+.filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.filter-group {
+    flex: 1;
+    min-width: 30px;
+}
+
+.filter-group label {
+    display: block;
+    margin-bottom: 5px;
+}
+
+.form-control {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+.pdf-options-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.checkbox-group {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.filter-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.btn {
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.btn-primary {
+    background-color: #007bff;
+    color: white;
+    border: none;
+}
+
+.btn-default {
+    background-color: #f8f9fa;
+    border: 1px solid #ccc;
+}
+
+.btn-success {
+    background-color: #28a745;
+    color: white;
+    border: none;
+}
+
+.pdf-actions {
+    margin: 15px 0;
+}
+
+.pdf-status {
+    margin: 10px 0;
+}
+
+.catalogue-grid {
+    margin-top: 20px;
+}
+
+.item-group-headline {
+    margin: 20px 0 10px;
+    font-weight: bold;
+}
+
+.catalogue-row {
+    display: flex;
+    flex-wrap: wrap; /* allows wrapping */
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.catalogue-card {
+    flex: 0 0 calc(16.5% - 10px); /* 8 per row instead of 6 */
+    max-width: calc(16.5% - 10px);
+    border: 1px solid #ef0b0b;
+    padding: 10px;
+    text-align: center;
+    border-radius: 4px;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    height: 200px; /* 🔹 fixed height for all cards */
+    justify-content: space-between;
+}
+
+.catalogue-card .content {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+
+.catalogue-card .image {
+    height: 70px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 8px;
+    overflow: hidden;
+}
+
+.catalogue-card .image img {
+    max-height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+    border-radius: 4px;
+}
+
+
+
+.catalogue-card .title {
+    font-weight: bold;
+    font-size: 11px;
+}
+
+.catalogue-card .subtitle {
+    color: #666;
+    font-size: 11px;
+}
+
+.catalogue-card .item-code {
+    font-size: 11px;
+    color: #888;
+}
+
+.catalogue-card .price {
+    font-size: 11px;
+    color: #007bff;
+}
+
+.catalogue-card .stock_qty {
+    font-size: 11px;
+    color: #1b630c;
+}
+
+.line-break {
+    border-bottom: 1px solid #ccc;
+    margin: 20px 0;
+}
+
+.alert {
+    padding: 10px;
+    border-radius: 4px;
+}
+
+.alert-info {
+    background-color: #d1ecf1;
+    color: #0c5460;
+}
+
+.alert-warning {
+    background-color: #fff3cd;
+    color: #856404;
+}
+
+.alert-danger {
+    background-color: #f8d7da;
+    color: #721c24;
+}
