@@ -357,8 +357,8 @@ fixtures = [
                 "Sales order Till Date",
                 "Sales Invoice This Month",
                 "Sales order This Month",
-                "No Of Orders",
-                "No Of Invoices"
+                "No Of Orders This Month",
+                "No Of Invoices This Month"
             ]]
         }
     },
@@ -366,7 +366,7 @@ fixtures = [
         "dt": "Dashboard Chart",
         "filters": {
             "name": ["in", [
-                "Sales order Value"
+                "Sales Order Value Monthly"
             ]]
         }
     },
