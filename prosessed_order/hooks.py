@@ -365,10 +365,10 @@ fixtures = [
     {
         "dt": "Dashboard Chart",
         "filters": {
-            # "is_standard": 0,
+            "is_standard": 0,
             "name": ["in", [
                 "Sales Order Value Monthly",
-                "Sales Invoice Value Monthly"
+                
             ]]
         }
     },
