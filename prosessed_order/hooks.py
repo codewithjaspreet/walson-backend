@@ -351,14 +351,14 @@ fixtures = [
     {
         "dt": "Number Card",
         "filters": {
-            "name": ["in", [
+            "label": ["in", [
                 "Gross Profit This Month",
                 "Sales Invoice Till Date",
                 "Sales order Till Date",
                 "Sales Invoice This Month",
                 "Sales order This Month",
                 "No Of Orders This Month",
-                "No Of Invoices This Month"
+                "No Of Invoices"
             ]]
         }
     },
@@ -367,7 +367,8 @@ fixtures = [
         "filters": {
             "is_standard": 0,
             "name": ["in", [
-                "Sales Order Value Monthly"
+                "Sales Order Value Monthly",
+                
             ]]
         }
     },
