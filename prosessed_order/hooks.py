@@ -380,7 +380,12 @@ fixtures = [
                 "Less Selling Items",
                 "Overstock Items",
                 "Under Stock Items",
-                "Current Stock and Sales Movement"
+                "Current Stock and Sales Movement",
+                "Customer Wise Gross Profit",
+                "Monthly Wise Gross Profit",
+                "Sales Rep Wise Gross Profit",
+                "Item Group Wise Gross Profit",
+                "Invoice Wise Gross Profit"
             ]]
         }
     },

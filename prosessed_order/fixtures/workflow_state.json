@@ -201,15 +201,6 @@
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2024-10-03 14:13:04.474430",
-  "name": "Invoiced",
-  "style": "Success",
-  "workflow_state_name": "Invoiced"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
   "modified": "2024-08-27 14:45:11.736748",
   "name": "Hold",
   "style": "Warning",
@@ -241,5 +232,14 @@
   "name": "Reviewing",
   "style": "",
   "workflow_state_name": "Reviewing"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2024-10-03 14:13:04.474430",
+  "name": "Invoiced",
+  "style": "Success",
+  "workflow_state_name": "Invoiced"
  }
 ]

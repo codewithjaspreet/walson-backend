@@ -1,0 +1,32 @@
+{
+ "add_total_row": 0,
+ "add_translate_data": 0,
+ "columns": [],
+ "creation": "2025-09-15 13:48:40.598219",
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "filters": [],
+ "idx": 0,
+ "is_standard": "Yes",
+ "letterhead": null,
+ "modified": "2025-09-16 07:48:03.640481",
+ "modified_by": "Administrator",
+ "module": "Prosessed Order",
+ "name": "Customer Wise Gross Profit",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "query": "WITH CustomerSalesSummary AS (\r\n    SELECT \r\n        c.name AS customer_name,\r\n        c.customer_name AS customer_display_name,\r\n        COALESCE(addr.address_line1, '') AS address_line1,\r\n        COALESCE(st.sales_person, 'Unassigned') AS sales_rep,\r\n        \r\n        -- Overall Sales Total (from Sales Invoices) - Customer wise\r\n        ROUND(SUM(DISTINCT CASE\r\n            WHEN si.is_return = 0 THEN si.grand_total\r\n            ELSE 0\r\n        END), 2) AS overall_sales_total,\r\n        \r\n        -- Overall Buying Total (Cost of Goods Sold) - Customer wise\r\n        ROUND(SUM(CASE\r\n            WHEN si.is_return = 0 THEN (CASE\r\n                WHEN sii.incoming_rate > 0 THEN sii.stock_qty * sii.incoming_rate\r\n                ELSE COALESCE(\r\n                    (SELECT AVG(incoming_rate) \r\n                     FROM `tabStock Ledger Entry` \r\n                     WHERE item_code = sii.item_code \r\n                       AND warehouse = sii.warehouse \r\n                       AND is_cancelled = 0), 0)\r\n            END)\r\n            ELSE 0\r\n        END), 2) AS overall_buying_total,\r\n        \r\n        -- Gross Profit (Sales - Buying) - Customer wise\r\n        ROUND(SUM(CASE\r\n            WHEN si.is_return = 0 THEN (sii.base_net_amount - CASE\r\n                WHEN sii.incoming_rate > 0 THEN sii.stock_qty * sii.incoming_rate\r\n                ELSE COALESCE(\r\n                    (SELECT AVG(incoming_rate) \r\n                     FROM `tabStock Ledger Entry` \r\n                     WHERE item_code = sii.item_code \r\n                       AND warehouse = sii.warehouse \r\n                       AND is_cancelled = 0), 0)\r\n            END)\r\n            ELSE 0\r\n        END), 2) AS gross_profit\r\n        \r\n    FROM `tabCustomer` c\r\n    LEFT JOIN `tabSales Team` st ON c.name = st.parent \r\n        AND st.parenttype = 'Customer'\r\n    LEFT JOIN `tabAddress` addr ON c.name = addr.name \r\n        AND addr.is_primary_address = 1\r\n    LEFT JOIN `tabSales Invoice` si ON c.name = si.customer\r\n    LEFT JOIN `tabSales Invoice Item` sii ON si.name = sii.parent\r\n    WHERE c.disabled = 0\r\n      AND si.docstatus = 1\r\n      AND si.posting_date BETWEEN '2025-01-01' AND '2025-12-31'  -- Adjust date range as needed\r\n    GROUP BY \r\n        c.name, \r\n        c.customer_name, \r\n        addr.address_line1,\r\n        st.sales_person\r\n)\r\n\r\nSELECT \r\n    css.customer_display_name AS Customer_Name,\r\n    css.address_line1 AS Address,\r\n    css.sales_rep AS Sales_Rep,\r\n    css.overall_sales_total AS Overall_Sales_Total,\r\n    css.overall_buying_total AS Overall_Buying_Total,\r\n    css.gross_profit AS Gross_Profit,\r\n    CASE \r\n        WHEN css.overall_sales_total > 0 \r\n        THEN ROUND((css.gross_profit / css.overall_sales_total) * 100, 2)\r\n        ELSE 0\r\n    END AS Gross_Profit_Percent\r\n    \r\nFROM CustomerSalesSummary css\r\nWHERE css.overall_sales_total > 0  -- Only show customers with sales\r\nORDER BY \r\n    css.overall_sales_total DESC,\r\n    css.customer_display_name ASC\r\nLIMIT 1000;\r\n",
+ "ref_doctype": "Sales Invoice",
+ "report_name": "Customer Wise Gross Profit",
+ "report_type": "Script Report",
+ "roles": [
+  {
+   "role": "Accounts Manager"
+  },
+  {
+   "role": "Accounts User"
+  }
+ ],
+ "timeout": 0
+}

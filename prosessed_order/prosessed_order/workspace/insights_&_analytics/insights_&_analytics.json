@@ -5,7 +5,7 @@
    "label": "Sales Order Value Monthly"
   }
  ],
- "content": "[{\"id\":\"3uqwHDTYnX\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Insights &amp; Analytics</span>\",\"col\":12}},{\"id\":\"1Z7dGW8zMX\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Sales</b></span>\",\"col\":12}},{\"id\":\"DwY-WzX-uU\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"No Of Orders\",\"col\":4}},{\"id\":\"e_Me18SbZ6\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Sales order This Month\",\"col\":4}},{\"id\":\"hSPJcK9tMh\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Sales order Till Date\",\"col\":4}},{\"id\":\"Z9HZIqP9cc\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"No Of Invoices\",\"col\":4}},{\"id\":\"OlbEh5qnEG\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Sales Invoice This Month\",\"col\":4}},{\"id\":\"ibPNT_p3J-\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Sales Invoice Till Date\",\"col\":4}},{\"id\":\"tCUYF-GMX8\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Sales Order Value Monthly\",\"col\":12}},{\"id\":\"jXbH9K8cOy\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Gross Profit This Month\",\"col\":4}},{\"id\":\"JrA3oJESIQ\",\"type\":\"paragraph\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Reports</span>\",\"col\":12}},{\"id\":\"VEZSvGTMI3\",\"type\":\"card\",\"data\":{\"card_name\":\"Sales Pattern Reports\",\"col\":4}}]",
+ "content": "[{\"id\":\"3uqwHDTYnX\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Insights &amp; Analytics</span>\",\"col\":12}},{\"id\":\"1Z7dGW8zMX\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Sales</b></span>\",\"col\":12}},{\"id\":\"DwY-WzX-uU\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"No Of Orders\",\"col\":4}},{\"id\":\"e_Me18SbZ6\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Sales order This Month\",\"col\":4}},{\"id\":\"hSPJcK9tMh\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Sales order Till Date\",\"col\":4}},{\"id\":\"Z9HZIqP9cc\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"No Of Invoices\",\"col\":4}},{\"id\":\"OlbEh5qnEG\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Sales Invoice This Month\",\"col\":4}},{\"id\":\"ibPNT_p3J-\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Sales Invoice Till Date\",\"col\":4}},{\"id\":\"tCUYF-GMX8\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Sales Order Value Monthly\",\"col\":12}},{\"id\":\"jXbH9K8cOy\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Gross Profit This Month\",\"col\":4}},{\"id\":\"JrA3oJESIQ\",\"type\":\"paragraph\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Reports</span>\",\"col\":12}},{\"id\":\"VEZSvGTMI3\",\"type\":\"card\",\"data\":{\"card_name\":\"Sales Pattern Reports\",\"col\":4}},{\"id\":\"lZirWY5-k5\",\"type\":\"card\",\"data\":{\"card_name\":\"Profitability Reports\",\"col\":4}}]",
  "creation": "2025-09-07 03:31:30.721526",
  "custom_blocks": [],
  "docstatus": 0,
@@ -76,9 +76,68 @@
    "link_type": "Report",
    "onboard": 0,
    "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Profitability Reports",
+   "link_count": 5,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Invoice Wise Gross Profit",
+   "link_count": 0,
+   "link_to": "Invoice Wise Gross Profit",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Customer Wise Gross Profit",
+   "link_count": 0,
+   "link_to": "Customer Wise Gross Profit",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Item Group Wise Gross Profit",
+   "link_count": 0,
+   "link_to": "Item Group Wise Gross Profit",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Monthly Wise Gross Profit",
+   "link_count": 0,
+   "link_to": "Monthly Wise Gross Profit",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Sales Rep Wise Gross Profit",
+   "link_count": 0,
+   "link_to": "Sales Rep Wise Gross Profit",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
   }
  ],
- "modified": "2025-09-08 22:16:25.456820",
+ "modified": "2025-09-16 19:56:07.981866",
  "modified_by": "Administrator",
  "module": "Prosessed Order",
  "name": "Insights & Analytics",
