@@ -25,7 +25,7 @@ def execute(filters=None):
     query = f"""
     WITH CustomerSalesSummary AS (
         SELECT 
-            c.name AS customer_name,
+            c.name AS customer_id,
             c.customer_name AS customer_display_name,
             COALESCE(addr.address_line1, '') AS address_line1,
             COALESCE(st.sales_person, 'Unassigned') AS sales_rep,
@@ -77,7 +77,8 @@ def execute(filters=None):
     )
 
     SELECT 
-        css.customer_display_name AS customer_name,
+        css.customer_id,
+        css.customer_display_name,
         css.address_line1 AS address,
         css.sales_rep AS sales_rep,
         css.overall_sales_total,
@@ -100,7 +101,8 @@ def execute(filters=None):
 
 def get_columns():
     return [
-        {"label": _("Customer"), "fieldname": "customer_name", "fieldtype": "Link", "options": "Customer", "width": 180},
+        {"label": _("Customer ID"), "fieldname": "customer_id", "fieldtype": "Link", "options": "Customer", "width": 120},
+        {"label": _("Customer Name"), "fieldname": "customer_display_name", "fieldtype": "Data", "width": 180},
         {"label": _("Address"), "fieldname": "address", "fieldtype": "Data", "width": 200},
         {"label": _("Sales Person"), "fieldname": "sales_rep", "fieldtype": "Link", "options": "Sales Person", "width": 150},
         {"label": _("Overall Sales Total"), "fieldname": "overall_sales_total", "fieldtype": "Currency", "width": 150},

@@ -30,7 +30,8 @@ def execute(filters=None):
         SELECT 
             si.name AS invoice_id,
             si.posting_date AS invoice_date,
-            si.customer AS customer_name,
+            si.customer AS customer_id,
+            c.customer_name AS customer_display_name,
             COALESCE(st.sales_person, 'Unassigned') AS sales_rep,
             si.grand_total AS invoice_total,
             ROUND(SUM(
@@ -54,12 +55,13 @@ def execute(filters=None):
         LEFT JOIN `tabSales Team` st ON si.name = st.parent AND st.parenttype = 'Sales Invoice'
         LEFT JOIN `tabCustomer` c ON si.customer = c.name
         WHERE {where_clause}
-        GROUP BY si.name, si.posting_date, si.customer, st.sales_person, si.grand_total
+        GROUP BY si.name, si.posting_date, si.customer, c.customer_name, st.sales_person, si.grand_total
     )
     SELECT 
         ins.invoice_id,
         ins.invoice_date,
-        ins.customer_name,
+        ins.customer_id,
+        ins.customer_display_name,
         ins.sales_rep,
         ins.invoice_total,
         ins.invoice_gross_profit,
@@ -128,7 +130,8 @@ def get_columns():
     return [
         {"label": _("Invoice ID"), "fieldname": "invoice_id", "fieldtype": "Link", "options": "Sales Invoice", "width": 120},
         {"label": _("Invoice Date"), "fieldname": "invoice_date", "fieldtype": "Date", "width": 100},
-        {"label": _("Customer"), "fieldname": "customer_name", "fieldtype": "Link", "options": "Customer", "width": 150},
+        {"label": _("Customer ID"), "fieldname": "customer_id", "fieldtype": "Link", "options": "Customer", "width": 120},
+        {"label": _("Customer Name"), "fieldname": "customer_display_name", "fieldtype": "Data", "width": 180},
         {"label": _("Sales Person"), "fieldname": "sales_rep", "fieldtype": "Link", "options": "Sales Person", "width": 120},
         {"label": _("Invoice Total"), "fieldname": "invoice_total", "fieldtype": "Currency", "width": 120},
         {"label": _("Invoice Gross Profit"), "fieldname": "invoice_gross_profit", "fieldtype": "Currency", "width": 140},
