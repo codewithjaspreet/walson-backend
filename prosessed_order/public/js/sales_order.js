@@ -1,4 +1,20 @@
+console.log("Sales Order JS file loaded!");
 frappe.ui.form.on("Sales Order", {
+    delivery_date: function(frm) {
+        console.log("Delivery date event fired!");
+        console.log("Items count:", frm.doc.items ? frm.doc.items.length : 0);
+        
+        if (frm.doc.delivery_date && frm.doc.items && frm.doc.items.length > 0) {
+            frm.doc.items.forEach(row => {
+                row.delivery_date = frm.doc.delivery_date;
+            });
+            // Remove the msgprint - it's causing auto-save
+            // frappe.msgprint("Updated item delivery dates.");
+            console.log("Updated item delivery dates silently");
+        } else {
+            console.log("No items found or no delivery date");
+        }
+    },
     refresh: (frm) => {
         if (frm.doc.docstatus !== 1) {
             frm.trigger("load_item_card")

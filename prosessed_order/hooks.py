@@ -32,7 +32,9 @@ doctype_js = {
                 "Sales Order" : "public/js/sales_order.js",
                 "Sales Invoice" : "public/js/sales_invoice.js",
                 "Item" : "public/js/items.js",
-                "Customer" : "public/js/customer.js"
+                "Customer" : "public/js/customer.js",
+                "Purchase Order" : "public/js/purchase_order_item.js",
+                "Purchase Receipt" : "public/js/purchase_receipt_item.js"
 			}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 doctype_list_js = {
@@ -343,6 +345,47 @@ fixtures = [
             "name": ["in", [
                 "Sales Invoice-naming_series-default",
                 "Sales Invoice-naming_series-options"
+            ]]
+        }
+    },
+    {
+        "dt": "Number Card",
+        "filters": {
+            "label": ["in", [
+                "Gross Profit This Month",
+                "Sales Invoice Till Date",
+                "Sales order Till Date",
+                "Sales Invoice This Month",
+                "Sales order This Month",
+                "No Of Orders This Month",
+                "No Of Invoices"
+            ]]
+        }
+    },
+    {
+        "dt": "Dashboard Chart",
+        "filters": {
+            "is_standard": 0,
+            "name": ["in", [
+                "Sales Order Value Monthly",
+                
+            ]]
+        }
+    },
+    {
+        "dt": "Report",
+        "filters": {
+            "name": ["in", [
+                "Top Selling Items",
+                "Less Selling Items",
+                "Overstock Items",
+                "Under Stock Items",
+                "Current Stock and Sales Movement",
+                "Customer Wise Gross Profit",
+                "Monthly Wise Gross Profit",
+                "Sales Rep Wise Gross Profit",
+                "Item Group Wise Gross Profit",
+                "Invoice Wise Gross Profit"
             ]]
         }
     },

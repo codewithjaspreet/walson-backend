@@ -1,0 +1,32 @@
+{
+ "add_total_row": 0,
+ "add_translate_data": 0,
+ "columns": [],
+ "creation": "2025-09-15 13:50:44.577810",
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "filters": [],
+ "idx": 0,
+ "is_standard": "Yes",
+ "letterhead": null,
+ "modified": "2025-09-15 18:15:24.343337",
+ "modified_by": "Administrator",
+ "module": "Prosessed Order",
+ "name": "Monthly Wise Gross Profit",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "query": "WITH MonthlySalesData AS (\r\n    SELECT \r\n        -- Extract year and month for grouping\r\n        YEAR(si.posting_date) AS year_value,\r\n        MONTH(si.posting_date) AS month_value,\r\n        CONCAT(YEAR(si.posting_date), '-', LPAD(MONTH(si.posting_date), 2, '0')) AS month_display,\r\n        CONCAT(MONTHNAME(si.posting_date), ' ', YEAR(si.posting_date)) AS month_name,\r\n        \r\n        -- Count of invoices\r\n        COUNT(DISTINCT CASE WHEN si.is_return = 0 THEN si.name END) AS no_of_invoices,\r\n        \r\n        -- Overall Sales Total (from Sales Invoices)\r\n        ROUND(SUM(DISTINCT CASE\r\n            WHEN si.is_return = 0 THEN si.grand_total\r\n            ELSE 0\r\n        END), 2) AS overall_sales_total,\r\n        \r\n        -- Overall Buying Total (Cost of Goods Sold)\r\n        ROUND(SUM(CASE\r\n            WHEN si.is_return = 0 THEN (CASE\r\n                WHEN sii.incoming_rate > 0 THEN sii.stock_qty * sii.incoming_rate\r\n                ELSE COALESCE(\r\n                    (SELECT AVG(incoming_rate) \r\n                     FROM `tabStock Ledger Entry` \r\n                     WHERE item_code = sii.item_code \r\n                       AND warehouse = sii.warehouse \r\n                       AND is_cancelled = 0), 0)\r\n            END)\r\n            ELSE 0\r\n        END), 2) AS overall_buying_total,\r\n        \r\n        -- Gross Profit (Sales - Buying)\r\n        ROUND(SUM(CASE\r\n            WHEN si.is_return = 0 THEN (sii.base_net_amount - CASE\r\n                WHEN sii.incoming_rate > 0 THEN sii.stock_qty * sii.incoming_rate\r\n                ELSE COALESCE(\r\n                    (SELECT AVG(incoming_rate) \r\n                     FROM `tabStock Ledger Entry` \r\n                     WHERE item_code = sii.item_code \r\n                       AND warehouse = sii.warehouse \r\n                       AND is_cancelled = 0), 0)\r\n            END)\r\n            ELSE 0\r\n        END), 2) AS gross_profit\r\n        \r\n    FROM `tabSales Invoice` si\r\n    INNER JOIN `tabSales Invoice Item` sii ON si.name = sii.parent\r\n    LEFT JOIN `tabCustomer` c ON si.customer = c.name\r\n    WHERE si.docstatus = 1\r\n      AND c.disabled = 0\r\n      AND si.is_return = 0\r\n      AND si.posting_date >= '2024-01-01'  -- Adjust start date as needed\r\n      AND si.posting_date <= '2025-12-31'  -- Adjust end date as needed\r\n    GROUP BY \r\n        YEAR(si.posting_date),\r\n        MONTH(si.posting_date),\r\n        CONCAT(YEAR(si.posting_date), '-', LPAD(MONTH(si.posting_date), 2, '0')),\r\n        CONCAT(MONTHNAME(si.posting_date), ' ', YEAR(si.posting_date))\r\n)\r\n\r\nSELECT \r\n    msd.month_name AS Months,\r\n    msd.no_of_invoices AS No_of_Invoices,\r\n    msd.overall_sales_total AS Overall_Sales_Total,\r\n    msd.overall_buying_total AS Overall_Buying_Total,\r\n    msd.gross_profit AS Gross_Profit,\r\n    CASE \r\n        WHEN msd.overall_sales_total > 0 \r\n        THEN ROUND((msd.gross_profit / msd.overall_sales_total) * 100, 2)\r\n        ELSE 0\r\n    END AS Gross_Profit_Percent\r\n    \r\nFROM MonthlySalesData msd\r\nWHERE msd.overall_sales_total > 0  -- Only show months with sales\r\nORDER BY \r\n    msd.year_value ASC,\r\n    msd.month_value ASC\r\nLIMIT 1000;\r\n",
+ "ref_doctype": "Sales Invoice",
+ "report_name": "Monthly Wise Gross Profit",
+ "report_type": "Script Report",
+ "roles": [
+  {
+   "role": "Accounts Manager"
+  },
+  {
+   "role": "Accounts User"
+  }
+ ],
+ "timeout": 0
+}

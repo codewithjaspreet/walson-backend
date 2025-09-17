@@ -1,0 +1,44 @@
+{
+ "add_total_row": 0,
+ "add_translate_data": 0,
+ "columns": [],
+ "creation": "2025-08-11 19:42:29.914705",
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "filters": [],
+ "idx": 0,
+ "is_standard": "Yes",
+ "letterhead": null,
+ "modified": "2025-09-01 11:55:28.426160",
+ "modified_by": "Administrator",
+ "module": "Prosessed Order",
+ "name": "Current Stock and Sales Movement",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "query": "WITH AggregatedStock AS (\r\n    SELECT\r\n        item_code,\r\n        SUM(actual_qty) AS total_current_stock -- Aggregate stock across all warehouses\r\n    FROM\r\n        `tabBin`\r\n    GROUP BY\r\n        item_code\r\n)\r\nSELECT\r\n    CONCAT('<a href=\"/app/item/', stock.item_code, '\" target=\"_blank\">', stock.item_code, '</a>') AS item_code_link,\r\n    i.item_group AS item_group,\r\n    i.item_name AS item_name,\r\n    i.brand AS brand,\r\n\r\n    -- Stock in Units\r\n    COALESCE(stock.total_current_stock, 0) AS total_current_stock, \r\n\r\n    -- Stock in Cartons\r\n    IF(uom.conversion_factor IS NULL, \r\n        'Nil', \r\n        ROUND(stock.total_current_stock / uom.conversion_factor, 2)\r\n    ) AS total_current_stock_in_carton,\r\n\r\n    -- Sales in Units\r\n    COALESCE(SUM(si.stock_qty), 0) AS sold_last_3_months_stock_uom, \r\n\r\n    -- Sales in Cartons\r\n    IF(uom.conversion_factor IS NULL, \r\n        'Nil', \r\n        ROUND(SUM(si.stock_qty) / uom.conversion_factor, 2)\r\n    ) AS sold_last_3_months_carton\r\n\r\nFROM\r\n    AggregatedStock stock\r\nLEFT JOIN\r\n    `tabItem` i ON stock.item_code = i.item_code\r\nLEFT JOIN\r\n    `tabUOM Conversion Detail` uom \r\n        ON uom.parent = stock.item_code \r\n        AND uom.uom = 'Carton'\r\nLEFT JOIN\r\n    `tabSales Invoice Item` si ON stock.item_code = si.item_code\r\nLEFT JOIN\r\n    `tabSales Invoice` sinv ON si.parent = sinv.name\r\nWHERE\r\n    (sinv.docstatus = 1 -- Only include submitted invoices\r\n    AND sinv.posting_date BETWEEN DATE_SUB(CURDATE(), INTERVAL 3 MONTH) AND CURDATE())\r\n    OR sinv.posting_date IS NULL -- Include items without sales\r\nGROUP BY\r\n    stock.item_code, uom.conversion_factor\r\nORDER BY\r\n    sold_last_3_months_stock_uom DESC;\r\n",
+ "ref_doctype": "Bin",
+ "report_name": "Current Stock and Sales Movement",
+ "report_type": "Query Report",
+ "roles": [
+  {
+   "role": "Sales User"
+  },
+  {
+   "role": "Purchase User"
+  },
+  {
+   "role": "Stock User"
+  },
+  {
+   "role": "Stock Manager"
+  },
+  {
+   "role": "Purchase Manager"
+  },
+  {
+   "role": "Sales Manager"
+  }
+ ],
+ "timeout": 0
+}
