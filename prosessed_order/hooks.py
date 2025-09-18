@@ -281,7 +281,9 @@ fixtures = [
                 "Non GST Customers - Sales Order",
                 "Non GST Customers - Sales Invoice",
                 "Non GST Supplier - Purchase Order",
-                "Non GST Supplier - Purchase Invoice"
+                "Non GST Supplier - Purchase Invoice",
+                "Email Status Updation SI",
+                "Email Status Updation SO"
             ]]
         }
     },
