@@ -409,6 +409,13 @@ fixtures = [
                 "Sales Order Item-custom_item_detail_notes",
                 "Sales Order-custom_field_visit",
                 "Sales Order-custom_city",
+                "Sales Order-custom_link_to_communication",
+                "Sales Order-custom_email_status",
+                "Sales Order-custom_communication_status",
+                "Sales Order-custom_sent_to",
+                "Sales Order-custom_sent_on",
+                "Sales Order-custom_read_receipt_on",
+                "Sales Order-custom_email_status",
                 
                 "Address-custom_note",
                 
@@ -437,6 +444,13 @@ fixtures = [
                 "Sales Invoice-custom_xero_sales_invoice_id",
                 "Sales Invoice-custom_xero_invoice_id",
                 "Sales Invoice Item-custom_valuation_rate",
+                "Sales Invoice-custom_link_to_communication",
+                "Sales Invoice-custom_email_status",
+                "Sales Invoice-custom_communication_status",
+                "Sales Invoice-custom_sent_to",
+                "Sales Invoice-custom_sent_on",
+                "Sales Invoice-custom_read_receipt_on",
+                "Sales Invoice-custom_email_status",
                 
                 "Quotation-custom_order_source",
                 "Quotation-custom_quotation_detail_notes",
