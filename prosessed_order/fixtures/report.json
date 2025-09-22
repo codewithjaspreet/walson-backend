@@ -11,144 +11,6 @@
   "javascript": null,
   "json": null,
   "letter_head": null,
-  "modified": "2025-09-01 11:53:26.396268",
-  "module": "Prosessed Order",
-  "name": "Overstock Items",
-  "prepared_report": 0,
-  "query": "WITH sold AS (\r\n  SELECT\r\n    sii.item_code,\r\n    MAX(sii.item_name) AS item_name,\r\n    SUM(sii.qty*conversion_factor) AS sold_qty,\r\n    SUM(sii.net_amount)\tAS sold_value\r\n  FROM `tabSales Invoice` si\r\n  JOIN `tabSales Invoice Item` sii ON sii.parent = si.name\r\n  WHERE si.docstatus = 1\r\n    AND si.posting_date BETWEEN (CURDATE() - INTERVAL 90 DAY)  AND CURDATE()\r\n  GROUP BY sii.item_code\r\n),\r\nstock AS (\r\n  SELECT b.item_code, SUM(b.actual_qty) AS actual_qty\r\n  FROM `tabBin` b\r\n  GROUP BY b.item_code\r\n)\r\nSELECT\r\n  i.name AS item_code,\r\n  COALESCE(sl.item_name, i.item_name) AS item_name,\r\n  st.actual_qty,\r\n  -- carton qty calculation\r\n  IF(uom.conversion_factor IS NULL,\r\n      'Nil',\r\n      ROUND(st.actual_qty / uom.conversion_factor, 2)\r\n  ) AS actual_qty_in_carton,\r\n  COALESCE(sl.sold_qty, 0)  AS units_sold_last_3months,\r\n  COALESCE(sl.sold_value, 0) AS total_value_sold\r\nFROM stock st\r\nJOIN `tabItem` i\r\n  ON i.name = st.item_code\r\n-- join for carton UOM conversion factor\r\nLEFT JOIN `tabUOM Conversion Detail` uom\r\n  ON uom.parent = i.name\r\n  AND uom.uom = 'Carton'  -- change to your carton UOM name\r\nLEFT JOIN sold sl\r\n  ON sl.item_code = st.item_code\r\nWHERE i.disabled = 0\r\n  AND st.actual_qty > 0\r\n  AND st.actual_qty > 2 * COALESCE(sl.sold_qty, 0)\r\nORDER BY st.actual_qty DESC;",
-  "ref_doctype": "Sales Invoice",
-  "reference_report": null,
-  "report_name": "Overstock Items",
-  "report_script": null,
-  "report_type": "Query Report",
-  "roles": [
-   {
-    "parent": "Overstock Items",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "Accounts Manager"
-   },
-   {
-    "parent": "Overstock Items",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "Accounts User"
-   }
-  ],
-  "timeout": 0
- },
- {
-  "add_total_row": 0,
-  "add_translate_data": 0,
-  "columns": [],
-  "disabled": 0,
-  "docstatus": 0,
-  "doctype": "Report",
-  "filters": [],
-  "is_standard": "No",
-  "javascript": null,
-  "json": null,
-  "letter_head": null,
-  "modified": "2025-09-01 11:52:29.082578",
-  "module": "Prosessed Order",
-  "name": "Less Selling Items",
-  "prepared_report": 0,
-  "query": "SELECT \r\n    i.name AS item_code, \r\n    i.item_group, \r\n    i.item_name, \r\n    SUM(b.actual_qty) AS current_stock,\r\n    COALESCE(six_months_qty.qty_sold_6_months, 0) AS qty_sold_6_months\r\nFROM \r\n    `tabItem` i\r\nJOIN \r\n    `tabBin` b ON i.name = b.item_code\r\nLEFT JOIN (\r\n    SELECT \r\n        soi.item_code, \r\n        SUM(soi.stock_qty) AS qty_sold_6_months\r\n    FROM \r\n        `tabSales Invoice Item` soi\r\n    JOIN \r\n        `tabSales Invoice` si ON si.name = soi.parent\r\n    WHERE \r\n        si.docstatus = 1 \r\n    GROUP BY \r\n        soi.item_code\r\n) AS six_months_qty ON six_months_qty.item_code = i.name\r\nWHERE \r\n    i.disabled = 0 \r\n    AND b.actual_qty > 0\r\nGROUP BY \r\n    i.name\r\nORDER BY \r\n    qty_sold_6_months ASC;\r\n",
-  "ref_doctype": "Bin",
-  "reference_report": null,
-  "report_name": "Less Selling Items",
-  "report_script": null,
-  "report_type": "Query Report",
-  "roles": [
-   {
-    "parent": "Less Selling Items",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "Sales User"
-   },
-   {
-    "parent": "Less Selling Items",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "Purchase User"
-   },
-   {
-    "parent": "Less Selling Items",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "Stock User"
-   },
-   {
-    "parent": "Less Selling Items",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "Stock Manager"
-   },
-   {
-    "parent": "Less Selling Items",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "Purchase Manager"
-   },
-   {
-    "parent": "Less Selling Items",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "Sales Manager"
-   }
-  ],
-  "timeout": 0
- },
- {
-  "add_total_row": 0,
-  "add_translate_data": 0,
-  "columns": [],
-  "disabled": 0,
-  "docstatus": 0,
-  "doctype": "Report",
-  "filters": [],
-  "is_standard": "No",
-  "javascript": null,
-  "json": null,
-  "letter_head": null,
-  "modified": "2025-09-01 11:48:03.068213",
-  "module": "Prosessed Order",
-  "name": "Top Selling Items",
-  "prepared_report": 0,
-  "query": "SELECT \r\n    item_code AS item_code,\r\n    item_name AS item_name,\r\n    item_group AS item_group,\r\n    brand AS brand,\r\n    actual_qty AS actual_qty,\r\n    total_qty AS total_qty,\r\n    qty_in_carton AS carton_qty,\r\n    selling_amount AS selling_amount,\r\n    buying_amount AS buying_amount,\r\n    gross_profit AS gross_profit,\r\n    gross_profit_percent AS gross_profit_percent\r\nFROM (\r\n    SELECT \r\n        sii.item_code,\r\n        sii.item_name,\r\n        i.item_group,\r\n        i.brand,\r\n        b.actual_qty,\r\n        ROUND(SUM(sii.qty), 2) AS total_qty,\r\n\r\n        -- carton quantity calculation\r\n        IF(uom.conversion_factor IS NULL, \r\n            'Nil', \r\n            ROUND(SUM(sii.qty) / uom.conversion_factor, 2)\r\n        ) AS qty_in_carton,\r\n\r\n        ROUND(SUM(sii.base_net_amount), 2) AS selling_amount,\r\n        ROUND(SUM(sii.qty * COALESCE(sii.incoming_rate, 0)), 2) AS buying_amount,\r\n        ROUND(SUM(sii.base_net_amount) - SUM(sii.qty * COALESCE(sii.incoming_rate, 0)), 2) AS gross_profit,\r\n        CASE\r\n            WHEN SUM(sii.base_net_amount) > 0 THEN \r\n                ROUND(((SUM(sii.base_net_amount) - SUM(sii.qty * COALESCE(sii.incoming_rate, 0))) / SUM(sii.base_net_amount) * 100), 2)\r\n            ELSE 0\r\n        END AS gross_profit_percent\r\n\r\n    FROM `tabSales Invoice Item` sii\r\n    INNER JOIN `tabSales Invoice` si \r\n        ON si.name = sii.parent\r\n    INNER JOIN `tabItem` i \r\n        ON i.name = sii.item_code\r\n\r\n    -- join to get carton conversion factor\r\n    LEFT JOIN `tabUOM Conversion Detail` uom \r\n        ON uom.parent = i.name \r\n        AND uom.uom = 'Carton'  -- Change to your carton UOM name\r\n        \r\n     -- join to get actual qty from Bin\r\n    LEFT JOIN `tabBin` b\r\n        ON b.item_code = sii.item_code\r\n        AND b.warehouse = sii.warehouse\r\n\r\n    LEFT JOIN (\r\n        SELECT \r\n            item_code,\r\n            warehouse,\r\n            voucher_detail_no,\r\n            MAX(incoming_rate) AS incoming_rate\r\n        FROM `tabStock Ledger Entry`\r\n        WHERE voucher_type = 'Sales Invoice'\r\n          AND is_cancelled = 0\r\n        GROUP BY item_code, warehouse, voucher_detail_no\r\n    ) sle \r\n        ON sle.item_code = sii.item_code\r\n        AND sle.warehouse = sii.warehouse\r\n        AND sle.voucher_detail_no = sii.name\r\n\r\n    WHERE si.docstatus = 1\r\n      AND si.is_opening != 'Yes'\r\n      AND si.posting_date BETWEEN (CURDATE() - INTERVAL 90 DAY)  AND CURDATE()\r\n    GROUP BY \r\n        sii.item_code,\r\n        sii.item_name,\r\n        i.item_group,\r\n        i.brand,\r\n        uom.conversion_factor\r\n\r\n    ORDER BY selling_amount DESC\r\n) AS virtual_table;\r\n",
-  "ref_doctype": "Sales Invoice",
-  "reference_report": null,
-  "report_name": "Top Selling Items",
-  "report_script": null,
-  "report_type": "Query Report",
-  "roles": [
-   {
-    "parent": "Top Selling Items",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "Accounts Manager"
-   },
-   {
-    "parent": "Top Selling Items",
-    "parentfield": "roles",
-    "parenttype": "Report",
-    "role": "Accounts User"
-   }
-  ],
-  "timeout": 0
- },
- {
-  "add_total_row": 0,
-  "add_translate_data": 0,
-  "columns": [],
-  "disabled": 0,
-  "docstatus": 0,
-  "doctype": "Report",
-  "filters": [],
-  "is_standard": "No",
-  "javascript": null,
-  "json": null,
-  "letter_head": null,
   "modified": "2025-09-01 11:54:27.534055",
   "module": "Prosessed Order",
   "name": "Under Stock Items",
@@ -257,6 +119,334 @@
     "parentfield": "roles",
     "parenttype": "Report",
     "role": "Sales Manager"
+   }
+  ],
+  "timeout": 0
+ },
+ {
+  "add_total_row": 0,
+  "add_translate_data": 0,
+  "columns": [],
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Report",
+  "filters": [],
+  "is_standard": "No",
+  "javascript": null,
+  "json": null,
+  "letter_head": null,
+  "modified": "2025-09-01 11:53:26.396268",
+  "module": "Prosessed Order",
+  "name": "Overstock Items",
+  "prepared_report": 0,
+  "query": "WITH sold AS (\r\n  SELECT\r\n    sii.item_code,\r\n    MAX(sii.item_name) AS item_name,\r\n    SUM(sii.qty*conversion_factor) AS sold_qty,\r\n    SUM(sii.net_amount)\tAS sold_value\r\n  FROM `tabSales Invoice` si\r\n  JOIN `tabSales Invoice Item` sii ON sii.parent = si.name\r\n  WHERE si.docstatus = 1\r\n    AND si.posting_date BETWEEN (CURDATE() - INTERVAL 90 DAY)  AND CURDATE()\r\n  GROUP BY sii.item_code\r\n),\r\nstock AS (\r\n  SELECT b.item_code, SUM(b.actual_qty) AS actual_qty\r\n  FROM `tabBin` b\r\n  GROUP BY b.item_code\r\n)\r\nSELECT\r\n  i.name AS item_code,\r\n  COALESCE(sl.item_name, i.item_name) AS item_name,\r\n  st.actual_qty,\r\n  -- carton qty calculation\r\n  IF(uom.conversion_factor IS NULL,\r\n      'Nil',\r\n      ROUND(st.actual_qty / uom.conversion_factor, 2)\r\n  ) AS actual_qty_in_carton,\r\n  COALESCE(sl.sold_qty, 0)  AS units_sold_last_3months,\r\n  COALESCE(sl.sold_value, 0) AS total_value_sold\r\nFROM stock st\r\nJOIN `tabItem` i\r\n  ON i.name = st.item_code\r\n-- join for carton UOM conversion factor\r\nLEFT JOIN `tabUOM Conversion Detail` uom\r\n  ON uom.parent = i.name\r\n  AND uom.uom = 'Carton'  -- change to your carton UOM name\r\nLEFT JOIN sold sl\r\n  ON sl.item_code = st.item_code\r\nWHERE i.disabled = 0\r\n  AND st.actual_qty > 0\r\n  AND st.actual_qty > 2 * COALESCE(sl.sold_qty, 0)\r\nORDER BY st.actual_qty DESC;",
+  "ref_doctype": "Sales Invoice",
+  "reference_report": null,
+  "report_name": "Overstock Items",
+  "report_script": null,
+  "report_type": "Query Report",
+  "roles": [
+   {
+    "parent": "Overstock Items",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Accounts Manager"
+   },
+   {
+    "parent": "Overstock Items",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Accounts User"
+   }
+  ],
+  "timeout": 0
+ },
+ {
+  "add_total_row": 0,
+  "add_translate_data": 0,
+  "columns": [],
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Report",
+  "filters": [],
+  "is_standard": "No",
+  "javascript": null,
+  "json": null,
+  "letter_head": null,
+  "modified": "2025-09-01 11:52:29.082578",
+  "module": "Prosessed Order",
+  "name": "Less Selling Items",
+  "prepared_report": 0,
+  "query": "SELECT \r\n    i.name AS item_code, \r\n    i.item_group, \r\n    i.item_name, \r\n    SUM(b.actual_qty) AS current_stock,\r\n    COALESCE(six_months_qty.qty_sold_6_months, 0) AS qty_sold_6_months\r\nFROM \r\n    `tabItem` i\r\nJOIN \r\n    `tabBin` b ON i.name = b.item_code\r\nLEFT JOIN (\r\n    SELECT \r\n        soi.item_code, \r\n        SUM(soi.stock_qty) AS qty_sold_6_months\r\n    FROM \r\n        `tabSales Invoice Item` soi\r\n    JOIN \r\n        `tabSales Invoice` si ON si.name = soi.parent\r\n    WHERE \r\n        si.docstatus = 1 \r\n    GROUP BY \r\n        soi.item_code\r\n) AS six_months_qty ON six_months_qty.item_code = i.name\r\nWHERE \r\n    i.disabled = 0 \r\n    AND b.actual_qty > 0\r\nGROUP BY \r\n    i.name\r\nORDER BY \r\n    qty_sold_6_months ASC;\r\n",
+  "ref_doctype": "Bin",
+  "reference_report": null,
+  "report_name": "Less Selling Items",
+  "report_script": null,
+  "report_type": "Query Report",
+  "roles": [
+   {
+    "parent": "Less Selling Items",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Sales User"
+   },
+   {
+    "parent": "Less Selling Items",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Purchase User"
+   },
+   {
+    "parent": "Less Selling Items",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Stock User"
+   },
+   {
+    "parent": "Less Selling Items",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Stock Manager"
+   },
+   {
+    "parent": "Less Selling Items",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Purchase Manager"
+   },
+   {
+    "parent": "Less Selling Items",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Sales Manager"
+   }
+  ],
+  "timeout": 0
+ },
+ {
+  "add_total_row": 0,
+  "add_translate_data": 0,
+  "columns": [],
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Report",
+  "filters": [],
+  "is_standard": "Yes",
+  "javascript": null,
+  "json": null,
+  "letter_head": null,
+  "modified": "2025-09-15 15:52:05.253793",
+  "module": "Prosessed Order",
+  "name": "Invoice Wise Gross Profit",
+  "prepared_report": 0,
+  "query": "",
+  "ref_doctype": "Sales Invoice",
+  "reference_report": null,
+  "report_name": "Invoice Wise Gross Profit",
+  "report_script": null,
+  "report_type": "Script Report",
+  "roles": [
+   {
+    "parent": "Invoice Wise Gross Profit",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Accounts Manager"
+   },
+   {
+    "parent": "Invoice Wise Gross Profit",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Accounts User"
+   }
+  ],
+  "timeout": 0
+ },
+ {
+  "add_total_row": 0,
+  "add_translate_data": 0,
+  "columns": [],
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Report",
+  "filters": [],
+  "is_standard": "Yes",
+  "javascript": null,
+  "json": null,
+  "letter_head": null,
+  "modified": "2025-09-16 07:48:03.640481",
+  "module": "Prosessed Order",
+  "name": "Customer Wise Gross Profit",
+  "prepared_report": 0,
+  "query": "WITH CustomerSalesSummary AS (\r\n    SELECT \r\n        c.name AS customer_name,\r\n        c.customer_name AS customer_display_name,\r\n        COALESCE(addr.address_line1, '') AS address_line1,\r\n        COALESCE(st.sales_person, 'Unassigned') AS sales_rep,\r\n        \r\n        -- Overall Sales Total (from Sales Invoices) - Customer wise\r\n        ROUND(SUM(DISTINCT CASE\r\n            WHEN si.is_return = 0 THEN si.grand_total\r\n            ELSE 0\r\n        END), 2) AS overall_sales_total,\r\n        \r\n        -- Overall Buying Total (Cost of Goods Sold) - Customer wise\r\n        ROUND(SUM(CASE\r\n            WHEN si.is_return = 0 THEN (CASE\r\n                WHEN sii.incoming_rate > 0 THEN sii.stock_qty * sii.incoming_rate\r\n                ELSE COALESCE(\r\n                    (SELECT AVG(incoming_rate) \r\n                     FROM `tabStock Ledger Entry` \r\n                     WHERE item_code = sii.item_code \r\n                       AND warehouse = sii.warehouse \r\n                       AND is_cancelled = 0), 0)\r\n            END)\r\n            ELSE 0\r\n        END), 2) AS overall_buying_total,\r\n        \r\n        -- Gross Profit (Sales - Buying) - Customer wise\r\n        ROUND(SUM(CASE\r\n            WHEN si.is_return = 0 THEN (sii.base_net_amount - CASE\r\n                WHEN sii.incoming_rate > 0 THEN sii.stock_qty * sii.incoming_rate\r\n                ELSE COALESCE(\r\n                    (SELECT AVG(incoming_rate) \r\n                     FROM `tabStock Ledger Entry` \r\n                     WHERE item_code = sii.item_code \r\n                       AND warehouse = sii.warehouse \r\n                       AND is_cancelled = 0), 0)\r\n            END)\r\n            ELSE 0\r\n        END), 2) AS gross_profit\r\n        \r\n    FROM `tabCustomer` c\r\n    LEFT JOIN `tabSales Team` st ON c.name = st.parent \r\n        AND st.parenttype = 'Customer'\r\n    LEFT JOIN `tabAddress` addr ON c.name = addr.name \r\n        AND addr.is_primary_address = 1\r\n    LEFT JOIN `tabSales Invoice` si ON c.name = si.customer\r\n    LEFT JOIN `tabSales Invoice Item` sii ON si.name = sii.parent\r\n    WHERE c.disabled = 0\r\n      AND si.docstatus = 1\r\n      AND si.posting_date BETWEEN '2025-01-01' AND '2025-12-31'  -- Adjust date range as needed\r\n    GROUP BY \r\n        c.name, \r\n        c.customer_name, \r\n        addr.address_line1,\r\n        st.sales_person\r\n)\r\n\r\nSELECT \r\n    css.customer_display_name AS Customer_Name,\r\n    css.address_line1 AS Address,\r\n    css.sales_rep AS Sales_Rep,\r\n    css.overall_sales_total AS Overall_Sales_Total,\r\n    css.overall_buying_total AS Overall_Buying_Total,\r\n    css.gross_profit AS Gross_Profit,\r\n    CASE \r\n        WHEN css.overall_sales_total > 0 \r\n        THEN ROUND((css.gross_profit / css.overall_sales_total) * 100, 2)\r\n        ELSE 0\r\n    END AS Gross_Profit_Percent\r\n    \r\nFROM CustomerSalesSummary css\r\nWHERE css.overall_sales_total > 0  -- Only show customers with sales\r\nORDER BY \r\n    css.overall_sales_total DESC,\r\n    css.customer_display_name ASC\r\nLIMIT 1000;\r\n",
+  "ref_doctype": "Sales Invoice",
+  "reference_report": null,
+  "report_name": "Customer Wise Gross Profit",
+  "report_script": null,
+  "report_type": "Script Report",
+  "roles": [
+   {
+    "parent": "Customer Wise Gross Profit",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Accounts Manager"
+   },
+   {
+    "parent": "Customer Wise Gross Profit",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Accounts User"
+   }
+  ],
+  "timeout": 0
+ },
+ {
+  "add_total_row": 0,
+  "add_translate_data": 0,
+  "columns": [],
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Report",
+  "filters": [],
+  "is_standard": "Yes",
+  "javascript": null,
+  "json": null,
+  "letter_head": null,
+  "modified": "2025-09-15 18:15:24.343337",
+  "module": "Prosessed Order",
+  "name": "Monthly Wise Gross Profit",
+  "prepared_report": 0,
+  "query": "WITH MonthlySalesData AS (\r\n    SELECT \r\n        -- Extract year and month for grouping\r\n        YEAR(si.posting_date) AS year_value,\r\n        MONTH(si.posting_date) AS month_value,\r\n        CONCAT(YEAR(si.posting_date), '-', LPAD(MONTH(si.posting_date), 2, '0')) AS month_display,\r\n        CONCAT(MONTHNAME(si.posting_date), ' ', YEAR(si.posting_date)) AS month_name,\r\n        \r\n        -- Count of invoices\r\n        COUNT(DISTINCT CASE WHEN si.is_return = 0 THEN si.name END) AS no_of_invoices,\r\n        \r\n        -- Overall Sales Total (from Sales Invoices)\r\n        ROUND(SUM(DISTINCT CASE\r\n            WHEN si.is_return = 0 THEN si.grand_total\r\n            ELSE 0\r\n        END), 2) AS overall_sales_total,\r\n        \r\n        -- Overall Buying Total (Cost of Goods Sold)\r\n        ROUND(SUM(CASE\r\n            WHEN si.is_return = 0 THEN (CASE\r\n                WHEN sii.incoming_rate > 0 THEN sii.stock_qty * sii.incoming_rate\r\n                ELSE COALESCE(\r\n                    (SELECT AVG(incoming_rate) \r\n                     FROM `tabStock Ledger Entry` \r\n                     WHERE item_code = sii.item_code \r\n                       AND warehouse = sii.warehouse \r\n                       AND is_cancelled = 0), 0)\r\n            END)\r\n            ELSE 0\r\n        END), 2) AS overall_buying_total,\r\n        \r\n        -- Gross Profit (Sales - Buying)\r\n        ROUND(SUM(CASE\r\n            WHEN si.is_return = 0 THEN (sii.base_net_amount - CASE\r\n                WHEN sii.incoming_rate > 0 THEN sii.stock_qty * sii.incoming_rate\r\n                ELSE COALESCE(\r\n                    (SELECT AVG(incoming_rate) \r\n                     FROM `tabStock Ledger Entry` \r\n                     WHERE item_code = sii.item_code \r\n                       AND warehouse = sii.warehouse \r\n                       AND is_cancelled = 0), 0)\r\n            END)\r\n            ELSE 0\r\n        END), 2) AS gross_profit\r\n        \r\n    FROM `tabSales Invoice` si\r\n    INNER JOIN `tabSales Invoice Item` sii ON si.name = sii.parent\r\n    LEFT JOIN `tabCustomer` c ON si.customer = c.name\r\n    WHERE si.docstatus = 1\r\n      AND c.disabled = 0\r\n      AND si.is_return = 0\r\n      AND si.posting_date >= '2024-01-01'  -- Adjust start date as needed\r\n      AND si.posting_date <= '2025-12-31'  -- Adjust end date as needed\r\n    GROUP BY \r\n        YEAR(si.posting_date),\r\n        MONTH(si.posting_date),\r\n        CONCAT(YEAR(si.posting_date), '-', LPAD(MONTH(si.posting_date), 2, '0')),\r\n        CONCAT(MONTHNAME(si.posting_date), ' ', YEAR(si.posting_date))\r\n)\r\n\r\nSELECT \r\n    msd.month_name AS Months,\r\n    msd.no_of_invoices AS No_of_Invoices,\r\n    msd.overall_sales_total AS Overall_Sales_Total,\r\n    msd.overall_buying_total AS Overall_Buying_Total,\r\n    msd.gross_profit AS Gross_Profit,\r\n    CASE \r\n        WHEN msd.overall_sales_total > 0 \r\n        THEN ROUND((msd.gross_profit / msd.overall_sales_total) * 100, 2)\r\n        ELSE 0\r\n    END AS Gross_Profit_Percent\r\n    \r\nFROM MonthlySalesData msd\r\nWHERE msd.overall_sales_total > 0  -- Only show months with sales\r\nORDER BY \r\n    msd.year_value ASC,\r\n    msd.month_value ASC\r\nLIMIT 1000;\r\n",
+  "ref_doctype": "Sales Invoice",
+  "reference_report": null,
+  "report_name": "Monthly Wise Gross Profit",
+  "report_script": null,
+  "report_type": "Script Report",
+  "roles": [
+   {
+    "parent": "Monthly Wise Gross Profit",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Accounts Manager"
+   },
+   {
+    "parent": "Monthly Wise Gross Profit",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Accounts User"
+   }
+  ],
+  "timeout": 0
+ },
+ {
+  "add_total_row": 0,
+  "add_translate_data": 0,
+  "columns": [],
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Report",
+  "filters": [],
+  "is_standard": "Yes",
+  "javascript": null,
+  "json": null,
+  "letter_head": null,
+  "modified": "2025-09-15 18:15:24.293083",
+  "module": "Prosessed Order",
+  "name": "Sales Rep Wise Gross Profit",
+  "prepared_report": 0,
+  "query": "WITH SalesPersonCustomers AS (\r\n    SELECT COALESCE(st.sales_person, 'Unassigned') as sales_person,\r\n           COUNT(DISTINCT st.parent) as customer_count\r\n    FROM `tabCustomer` c\r\n    LEFT JOIN `tabSales Team` st ON c.name = st.parent\r\n        AND st.parenttype = 'Customer'\r\n    WHERE c.disabled = 0\r\n    GROUP BY COALESCE(st.sales_person, 'Unassigned')\r\n),\r\nSalesOrdersSummary AS (\r\n    SELECT\r\n        COALESCE(st.sales_person, 'Unassigned') AS sales_person,\r\n        COUNT(DISTINCT so.name) AS order_count,\r\n        ROUND(SUM(so.grand_total), 2) AS total_order_value\r\n    FROM `tabSales Order` so\r\n    LEFT JOIN `tabSales Team` st ON so.name = st.parent AND st.parenttype = 'Sales Order'\r\n    WHERE so.docstatus IN (0, 1)\r\n    GROUP BY COALESCE(st.sales_person, 'Unassigned')\r\n)\r\nSELECT\r\n    COALESCE(st.sales_person, 'Unassigned') AS \"Sales Person\",\r\n    COALESCE(spc.customer_count, 0) AS \"Customer Count\",\r\n    COUNT(DISTINCT CASE WHEN si.is_return = 0 THEN si.name END) AS \"Invoice Count\",\r\n    ROUND(SUM(DISTINCT si.grand_total), 2) AS \"Total Invoice Value\",\r\n    ROUND(SUM(CASE\r\n        WHEN si.is_return = 0 AND (sii.base_net_amount - CASE\r\n            WHEN sii.incoming_rate > 0 THEN sii.stock_qty * sii.incoming_rate\r\n            ELSE COALESCE((SELECT AVG(incoming_rate) FROM `tabStock Ledger Entry` WHERE item_code = sii.item_code AND warehouse = sii.warehouse AND is_cancelled = 0), 0)\r\n        END) > -500000 THEN (CASE\r\n            WHEN sii.incoming_rate > 0 THEN sii.stock_qty * sii.incoming_rate\r\n            ELSE COALESCE((SELECT AVG(incoming_rate) FROM `tabStock Ledger Entry` WHERE item_code = sii.item_code AND warehouse = sii.warehouse AND is_cancelled = 0), 0)\r\n        END)\r\n        ELSE 0\r\n    END), 2) AS \"Buying Amount\",\r\n    ROUND(SUM(CASE\r\n        WHEN si.is_return = 0 AND (sii.base_net_amount - CASE\r\n            WHEN sii.incoming_rate > 0 THEN sii.stock_qty * sii.incoming_rate\r\n            ELSE COALESCE((SELECT AVG(incoming_rate) FROM `tabStock Ledger Entry` WHERE item_code = sii.item_code AND warehouse = sii.warehouse AND is_cancelled = 0), 0)\r\n        END) > -500000 THEN (sii.base_net_amount - CASE\r\n            WHEN sii.incoming_rate > 0 THEN sii.stock_qty * sii.incoming_rate\r\n            ELSE COALESCE((SELECT AVG(incoming_rate) FROM `tabStock Ledger Entry` WHERE item_code = sii.item_code AND warehouse = sii.warehouse AND is_cancelled = 0), 0)\r\n        END)\r\n        ELSE 0\r\n    END), 2) AS \"Gross Profit Value\"\r\nFROM `tabSales Invoice` si\r\nINNER JOIN `tabSales Invoice Item` sii ON si.name = sii.parent\r\nLEFT JOIN `tabSales Team` st ON si.name = st.parent\r\nAND st.parenttype = 'Sales Invoice'\r\nLEFT JOIN SalesPersonCustomers spc ON COALESCE(st.sales_person, 'Unassigned') = spc.sales_person\r\nLEFT JOIN `tabSales Order` so ON sii.sales_order = so.name\r\nLEFT JOIN `tabCustomer` c ON si.customer = c.name\r\nWHERE si.docstatus = 1\r\n  AND (so.docstatus = 1\r\n       OR so.docstatus IS NULL)\r\n  AND c.disabled = 0\r\nGROUP BY COALESCE(st.sales_person, 'Unassigned'), spc.customer_count\r\nORDER BY CASE\r\n             WHEN st.sales_person IS NULL THEN 1\r\n             ELSE 0\r\n         END,\r\n         st.sales_person ASC\r\nLIMIT 1000;",
+  "ref_doctype": "Sales Invoice",
+  "reference_report": null,
+  "report_name": "Sales Rep Wise Gross Profit",
+  "report_script": null,
+  "report_type": "Script Report",
+  "roles": [
+   {
+    "parent": "Sales Rep Wise Gross Profit",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Accounts Manager"
+   },
+   {
+    "parent": "Sales Rep Wise Gross Profit",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Accounts User"
+   }
+  ],
+  "timeout": 0
+ },
+ {
+  "add_total_row": 0,
+  "add_translate_data": 0,
+  "columns": [],
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Report",
+  "filters": [],
+  "is_standard": "Yes",
+  "javascript": null,
+  "json": null,
+  "letter_head": null,
+  "modified": "2025-09-15 18:15:24.210346",
+  "module": "Prosessed Order",
+  "name": "Item Group Wise Gross Profit",
+  "prepared_report": 0,
+  "query": "SELECT\r\n    COALESCE(sii.item_group, 'Unknown') AS item_group,\r\n    ROUND(SUM(CASE\r\n        WHEN si.is_return = 0 THEN sii.base_net_amount\r\n        ELSE 0\r\n    END), 2) AS overall_sales_total,\r\n    ROUND(SUM(CASE\r\n        WHEN si.is_return = 0 THEN (CASE\r\n            WHEN sii.incoming_rate > 0 THEN sii.stock_qty * sii.incoming_rate\r\n            ELSE COALESCE((SELECT AVG(incoming_rate) FROM `tabStock Ledger Entry` WHERE item_code = sii.item_code AND warehouse = sii.warehouse AND is_cancelled = 0), 0)\r\n        END)\r\n        ELSE 0\r\n    END), 2) AS overall_buying_total,\r\n    ROUND(SUM(CASE\r\n        WHEN si.is_return = 0 THEN (sii.base_net_amount - CASE\r\n            WHEN sii.incoming_rate > 0 THEN sii.stock_qty * sii.incoming_rate\r\n            ELSE COALESCE((SELECT AVG(incoming_rate) FROM `tabStock Ledger Entry` WHERE item_code = sii.item_code AND warehouse = sii.warehouse AND is_cancelled = 0), 0)\r\n        END)\r\n        ELSE 0\r\n    END), 2) AS gross_profit,\r\n    ROUND(CASE \r\n        WHEN SUM(CASE\r\n            WHEN si.is_return = 0 THEN sii.base_net_amount\r\n            ELSE 0\r\n        END) > 0 THEN \r\n            (SUM(CASE\r\n                WHEN si.is_return = 0 THEN (sii.base_net_amount - CASE\r\n                    WHEN sii.incoming_rate > 0 THEN sii.stock_qty * sii.incoming_rate\r\n                    ELSE COALESCE((SELECT AVG(incoming_rate) FROM `tabStock Ledger Entry` WHERE item_code = sii.item_code AND warehouse = sii.warehouse AND is_cancelled = 0), 0)\r\n                END)\r\n                ELSE 0\r\n            END) / SUM(CASE\r\n                WHEN si.is_return = 0 THEN sii.base_net_amount\r\n                ELSE 0\r\n            END)) * 100\r\n        ELSE 0\r\n    END, 2) AS gross_profit_percentage\r\nFROM `tabSales Invoice` si\r\nINNER JOIN `tabSales Invoice Item` sii ON si.name = sii.parent\r\nLEFT JOIN `tabSales Order` so ON sii.sales_order = so.name\r\nLEFT JOIN `tabCustomer` c ON si.customer = c.name\r\nWHERE si.docstatus = 1\r\n  AND (so.docstatus = 1\r\n       OR so.docstatus IS NULL)\r\n  AND c.disabled = 0\r\nGROUP BY sii.item_group\r\nORDER BY overall_sales_total DESC\r\nLIMIT 1000;",
+  "ref_doctype": "Sales Invoice",
+  "reference_report": null,
+  "report_name": "Item Group Wise Gross Profit",
+  "report_script": null,
+  "report_type": "Script Report",
+  "roles": [
+   {
+    "parent": "Item Group Wise Gross Profit",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Accounts Manager"
+   },
+   {
+    "parent": "Item Group Wise Gross Profit",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Accounts User"
+   }
+  ],
+  "timeout": 0
+ },
+ {
+  "add_total_row": 0,
+  "add_translate_data": 0,
+  "columns": [],
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Report",
+  "filters": [],
+  "is_standard": "No",
+  "javascript": null,
+  "json": null,
+  "letter_head": null,
+  "modified": "2025-09-15 09:28:28.382117",
+  "module": "Prosessed Order",
+  "name": "Top Selling Items",
+  "prepared_report": 0,
+  "query": "SELECT \r\n    item_code AS item_code,\r\n    item_name AS item_name,\r\n    item_group AS item_group,\r\n    brand AS brand,\r\n    actual_qty AS actual_qty,\r\n    total_qty AS total_qty,\r\n    qty_in_carton AS carton_qty,\r\n    selling_amount AS selling_amount\r\nFROM (\r\n    SELECT \r\n        sii.item_code,\r\n        sii.item_name,\r\n        i.item_group,\r\n        i.brand,\r\n        b.actual_qty,\r\n        ROUND(SUM(sii.qty), 2) AS total_qty,\r\n\r\n        -- carton quantity calculation\r\n        IF(uom.conversion_factor IS NULL, \r\n            'Nil', \r\n            ROUND(SUM(sii.qty) / uom.conversion_factor, 2)\r\n        ) AS qty_in_carton,\r\n\r\n        ROUND(SUM(sii.base_net_amount), 2) AS selling_amount\r\n\r\n    FROM `tabSales Invoice Item` sii\r\n    INNER JOIN `tabSales Invoice` si \r\n        ON si.name = sii.parent\r\n    INNER JOIN `tabItem` i \r\n        ON i.name = sii.item_code\r\n\r\n    -- join to get carton conversion factor\r\n    LEFT JOIN `tabUOM Conversion Detail` uom \r\n        ON uom.parent = i.name \r\n        AND uom.uom = 'Carton'  -- Change to your carton UOM name\r\n        \r\n     -- join to get actual qty from Bin\r\n    LEFT JOIN `tabBin` b\r\n        ON b.item_code = sii.item_code\r\n        AND b.warehouse = sii.warehouse\r\n\r\n    LEFT JOIN (\r\n        SELECT \r\n            item_code,\r\n            warehouse,\r\n            voucher_detail_no,\r\n            MAX(incoming_rate) AS incoming_rate\r\n        FROM `tabStock Ledger Entry`\r\n        WHERE voucher_type = 'Sales Invoice'\r\n          AND is_cancelled = 0\r\n        GROUP BY item_code, warehouse, voucher_detail_no\r\n    ) sle \r\n        ON sle.item_code = sii.item_code\r\n        AND sle.warehouse = sii.warehouse\r\n        AND sle.voucher_detail_no = sii.name\r\n\r\n    WHERE si.docstatus = 1\r\n      AND si.is_opening != 'Yes'\r\n      AND si.posting_date BETWEEN (CURDATE() - INTERVAL 90 DAY)  AND CURDATE()\r\n    GROUP BY \r\n        sii.item_code,\r\n        sii.item_name,\r\n        i.item_group,\r\n        i.brand,\r\n        uom.conversion_factor\r\n\r\n    ORDER BY selling_amount DESC\r\n) AS virtual_table;\r\n",
+  "ref_doctype": "Sales Invoice",
+  "reference_report": null,
+  "report_name": "Top Selling Items",
+  "report_script": null,
+  "report_type": "Query Report",
+  "roles": [
+   {
+    "parent": "Top Selling Items",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Accounts Manager"
+   },
+   {
+    "parent": "Top Selling Items",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Accounts User"
    }
   ],
   "timeout": 0

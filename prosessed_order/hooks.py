@@ -281,7 +281,9 @@ fixtures = [
                 "Non GST Customers - Sales Order",
                 "Non GST Customers - Sales Invoice",
                 "Non GST Supplier - Purchase Order",
-                "Non GST Supplier - Purchase Invoice"
+                "Non GST Supplier - Purchase Invoice",
+                "Email Status Updation SI",
+                "Email Status Updation SO"
             ]]
         }
     },
@@ -380,7 +382,12 @@ fixtures = [
                 "Less Selling Items",
                 "Overstock Items",
                 "Under Stock Items",
-                "Current Stock and Sales Movement"
+                "Current Stock and Sales Movement",
+                "Customer Wise Gross Profit",
+                "Monthly Wise Gross Profit",
+                "Sales Rep Wise Gross Profit",
+                "Item Group Wise Gross Profit",
+                "Invoice Wise Gross Profit"
             ]]
         }
     },
@@ -402,6 +409,13 @@ fixtures = [
                 "Sales Order Item-custom_item_detail_notes",
                 "Sales Order-custom_field_visit",
                 "Sales Order-custom_city",
+                "Sales Order-custom_link_to_communication",
+                "Sales Order-custom_email_status",
+                "Sales Order-custom_communication_status",
+                "Sales Order-custom_sent_to",
+                "Sales Order-custom_sent_on",
+                "Sales Order-custom_read_receipt_on",
+                "Sales Order-custom_email_status",
                 
                 "Address-custom_note",
                 
@@ -430,6 +444,13 @@ fixtures = [
                 "Sales Invoice-custom_xero_sales_invoice_id",
                 "Sales Invoice-custom_xero_invoice_id",
                 "Sales Invoice Item-custom_valuation_rate",
+                "Sales Invoice-custom_link_to_communication",
+                "Sales Invoice-custom_email_status",
+                "Sales Invoice-custom_communication_status",
+                "Sales Invoice-custom_sent_to",
+                "Sales Invoice-custom_sent_on",
+                "Sales Invoice-custom_read_receipt_on",
+                "Sales Invoice-custom_email_status",
                 
                 "Quotation-custom_order_source",
                 "Quotation-custom_quotation_detail_notes",
