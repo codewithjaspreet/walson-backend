@@ -1,7 +1,8 @@
-# Copyright (c) 2025, Prosessed and contributors
-# For license information, please see license.txt
+# Monthly Totals Only Version
 import frappe
 from frappe import _
+from erpnext.buying.utils import get_last_purchase_details
+from frappe.utils import flt
 
 def execute(filters=None):
     if not filters:
@@ -22,88 +23,147 @@ def execute(filters=None):
 
     where_clause = " AND ".join(conditions)
 
-    # check which field exists in Delivery Note Item (sales_order or against_sales_order)
-    dn_meta = frappe.db.sql("DESC `tabDelivery Note Item`", as_dict=True)
-    dn_fields = [d["Field"] for d in dn_meta]
-    if "sales_order" in dn_fields:
-        so_field = "dni.sales_order"
-    else:
-        so_field = "dni.against_sales_order"
-
-    query = f"""
-        WITH MonthlySalesData AS (
-            SELECT 
-                YEAR(si.posting_date) AS year_value,
-                MONTH(si.posting_date) AS month_value,
-                CONCAT(MONTHNAME(si.posting_date), ' ', YEAR(si.posting_date)) AS month_name,
-
-                COUNT(DISTINCT CASE WHEN si.is_return = 0 THEN si.name END) AS no_of_invoices,
-
-                -- match Gross Profit report logic: use base_net_amount
-                ROUND(SUM(CASE
-                    WHEN si.is_return = 0 THEN sii.base_net_amount ELSE 0 END), 2) AS overall_sales_total,
-
-                -- buying amount calculation
-                ROUND(SUM(CASE
-                    WHEN si.is_return = 0 THEN (CASE
-                        WHEN sii.incoming_rate > 0 THEN sii.stock_qty * sii.incoming_rate
-                        ELSE COALESCE((
-                            SELECT AVG(sle.valuation_rate)
-                            FROM `tabStock Ledger Entry` sle
-                            WHERE sle.item_code = sii.item_code 
-                              AND sle.warehouse = sii.warehouse 
-                              AND sle.is_cancelled = 0
-                        ), 0)
-                    END)
-                    ELSE 0
-                END), 2) AS overall_buying_total,
-
-                -- gross profit
-                ROUND(SUM(CASE
-                    WHEN si.is_return = 0 THEN (sii.base_net_amount - CASE
-                        WHEN sii.incoming_rate > 0 THEN sii.stock_qty * sii.incoming_rate
-                        ELSE COALESCE((
-                            SELECT AVG(sle.valuation_rate)
-                            FROM `tabStock Ledger Entry` sle
-                            WHERE sle.item_code = sii.item_code 
-                              AND sle.warehouse = sii.warehouse 
-                              AND sle.is_cancelled = 0
-                        ), 0)
-                    END)
-                    ELSE 0
-                END), 2) AS gross_profit
-
-            FROM `tabSales Invoice` si
-            INNER JOIN `tabSales Invoice Item` sii ON si.name = sii.parent
-            LEFT JOIN `tabCustomer` c ON si.customer = c.name
-            WHERE {where_clause}
-            GROUP BY YEAR(si.posting_date), MONTH(si.posting_date)
-        )
+    # Get sales data
+    sales_items = frappe.db.sql(f"""
         SELECT 
-            msd.month_name AS Months,
-            msd.no_of_invoices AS No_of_Invoices,
-            msd.overall_sales_total AS Overall_Sales_Total,
-            msd.overall_buying_total AS Overall_Buying_Total,
-            msd.gross_profit AS Gross_Profit,
-            CASE 
-                WHEN msd.overall_sales_total > 0 
-                THEN ROUND((msd.gross_profit / msd.overall_sales_total) * 100, 2)
-                ELSE 0
-            END AS Gross_Profit_Percent
-        FROM MonthlySalesData msd
-        WHERE msd.overall_sales_total > 0
-        ORDER BY msd.year_value ASC, msd.month_value ASC
-    """
+            si.name AS invoice,
+            si.posting_date,
+            si.company,
+            sii.item_code,
+            sii.qty,
+            sii.stock_qty,
+            sii.incoming_rate,
+            sii.warehouse,
+            sii.base_net_amount,
+            sii.item_name,
+            sii.stock_qty,
+            i.is_stock_item,
+            i.valuation_rate as item_valuation_rate,
+            i.standard_rate as item_standard_rate
+        FROM `tabSales Invoice` si
+        INNER JOIN `tabSales Invoice Item` sii ON si.name = sii.parent
+        LEFT JOIN `tabCustomer` c ON si.customer = c.name
+        LEFT JOIN `tabItem` i ON i.name = sii.item_code
+        WHERE {where_clause}
+        ORDER BY si.posting_date, si.name, sii.item_code
+    """, params, as_dict=True)
 
-    data = frappe.db.sql(query, params, as_dict=True)
+    # Aggregate data by month
+    monthly_totals = {}
+    
+    for item in sales_items:
+        month_name = item.posting_date.strftime("%B %Y")
+        
+        # Calculate buying amount
+        buying_details = get_buying_amount_debug(item)
+        
+        # Initialize month data if not exists
+        if month_name not in monthly_totals:
+            monthly_totals[month_name] = {
+                "sales": 0,
+                "buying": 0,
+                "invoices": set(),
+                # "total_qty_grams": 0
+            }
+        
+        # Aggregate totals
+        monthly_totals[month_name]["sales"] += flt(item.base_net_amount)
+        monthly_totals[month_name]["buying"] += buying_details["amount"]
+        monthly_totals[month_name]["invoices"].add(item.invoice)
+        # monthly_totals[month_name]["total_qty_grams"] += flt(item.stock_qty) or 0
+    
+    # Build data rows - only monthly totals
+    data = []
+    for month, totals in sorted(monthly_totals.items()):
+        gp = totals["sales"] - totals["buying"]
+        gp_percent = (gp / totals["sales"] * 100) if totals["sales"] else 0
+        
+        row = {
+            "Month": month,
+            "Total_Invoices": len(totals["invoices"]),
+            # "Total_Qty_Grams": totals["total_qty_grams"],
+            "Total_Sales_Amount": totals["sales"],
+            "Total_Buying_Amount": totals["buying"],
+            "Gross_Profit": gp,
+            "GP_Percentage": gp_percent
+        }
+        data.append(row)
 
     columns = [
-        {"label": _("Months"), "fieldname": "Months", "fieldtype": "Data", "width": 180},
-        {"label": _("No of Invoices"), "fieldname": "No_of_Invoices", "fieldtype": "Int", "width": 120},
-        {"label": _("Overall Sales Total"), "fieldname": "Overall_Sales_Total", "fieldtype": "Currency", "width": 150},
-        {"label": _("Overall Buying Total"), "fieldname": "Overall_Buying_Total", "fieldtype": "Currency", "width": 150},
-        {"label": _("Gross Profit"), "fieldname": "Gross_Profit", "fieldtype": "Currency", "width": 150},
-        {"label": _("Gross Profit %"), "fieldname": "Gross_Profit_Percent", "fieldtype": "Percent", "width": 120},
+        {"label": "Month", "fieldname": "Month", "fieldtype": "Data", "width": 120},
+        {"label": "Invoices", "fieldname": "Total_Invoices", "fieldtype": "Int", "width": 80},
+        # {"label": "Total Qty", "fieldname": "Total_Qty_Grams", "fieldtype": "Float", "width": 120},
+        {"label": "Sales Amount", "fieldname": "Total_Sales_Amount", "fieldtype": "Currency", "width": 120},
+        {"label": "Buying Amount", "fieldname": "Total_Buying_Amount", "fieldtype": "Currency", "width": 120},
+        {"label": "Gross Profit", "fieldname": "Gross_Profit", "fieldtype": "Currency", "width": 120},
+        {"label": "GP %", "fieldname": "GP_Percentage", "fieldtype": "Percent", "width": 80}
     ]
 
     return columns, data
+
+def get_buying_amount_debug(item):
+    """Calculate buying amount and return details"""
+    
+    buying_rate = 0.0
+    method_used = "None"
+    qty_to_use = flt(item.stock_qty) if item.is_stock_item else flt(item.qty)
+    
+    try:
+        if not item.is_stock_item:
+            # Non-stock items
+            try:
+                last_purchase = get_last_purchase_details(item.item_code)
+                if last_purchase and last_purchase.get("base_rate"):
+                    buying_rate = flt(last_purchase.get("base_rate"))
+                    method_used = "Last Purchase"
+                else:
+                    buying_rate = flt(item.item_standard_rate) or 0
+                    method_used = "Standard Rate"
+            except:
+                buying_rate = flt(item.item_standard_rate) or 0
+                method_used = "Standard Rate (fallback)"
+                
+        else:
+            # Stock items
+            if flt(item.incoming_rate) > 0:
+                buying_rate = flt(item.incoming_rate)
+                method_used = "Incoming Rate"
+            else:
+                # Try to get from stock ledger
+                sle_rate = frappe.db.sql("""
+                    SELECT valuation_rate
+                    FROM `tabStock Ledger Entry` 
+                    WHERE item_code = %s 
+                        AND warehouse = %s 
+                        AND posting_date <= %s
+                        AND company = %s
+                        AND is_cancelled = 0
+                        AND valuation_rate > 0
+                    ORDER BY posting_date DESC, posting_time DESC, creation DESC
+                    LIMIT 1
+                """, (item.item_code, item.warehouse, item.posting_date, item.company))
+                
+                if sle_rate and sle_rate[0][0]:
+                    buying_rate = flt(sle_rate[0][0])
+                    method_used = "SLE Valuation"
+                elif flt(item.item_valuation_rate) > 0:
+                    buying_rate = flt(item.item_valuation_rate)
+                    method_used = "Item Valuation"
+                elif flt(item.item_standard_rate) > 0:
+                    buying_rate = flt(item.item_standard_rate)
+                    method_used = "Standard Rate"
+                else:
+                    buying_rate = 0
+                    method_used = "No Rate Found"
+                    
+    except Exception as e:
+        method_used = f"Error: {str(e)[:20]}"
+        buying_rate = 0.0
+    
+    buying_amount = buying_rate * qty_to_use
+    
+    return {
+        "rate": buying_rate,
+        "amount": buying_amount,
+        "method": method_used
+    }

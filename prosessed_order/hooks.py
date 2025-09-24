@@ -387,7 +387,8 @@ fixtures = [
                 "Monthly Wise Gross Profit",
                 "Sales Rep Wise Gross Profit",
                 "Item Group Wise Gross Profit",
-                "Invoice Wise Gross Profit"
+                "Invoice Wise Gross Profit",
+                "Purchase Order Consumption"
             ]]
         }
     },

@@ -174,15 +174,6 @@
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2024-10-01 11:35:26.661387",
-  "name": "Delivered",
-  "style": "",
-  "workflow_state_name": "Delivered"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
   "modified": "2024-10-01 10:03:05.743848",
   "name": "Order Confirmed",
   "style": "Success",
@@ -223,6 +214,15 @@
   "name": "Rejected",
   "style": "Danger",
   "workflow_state_name": "Rejected"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2024-10-01 11:35:26.661387",
+  "name": "Delivered",
+  "style": "",
+  "workflow_state_name": "Delivered"
  },
  {
   "docstatus": 0,
