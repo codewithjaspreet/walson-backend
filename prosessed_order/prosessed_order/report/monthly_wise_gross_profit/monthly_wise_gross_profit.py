@@ -1,4 +1,4 @@
-# Monthly Totals Only Version
+# Monthly Totals Only Version - ERPNext v15 Compatible
 import frappe
 from frappe import _
 from erpnext.buying.utils import get_last_purchase_details
@@ -36,7 +36,6 @@ def execute(filters=None):
             sii.warehouse,
             sii.base_net_amount,
             sii.item_name,
-            sii.stock_qty,
             i.is_stock_item,
             i.valuation_rate as item_valuation_rate,
             i.standard_rate as item_standard_rate
@@ -63,14 +62,12 @@ def execute(filters=None):
                 "sales": 0,
                 "buying": 0,
                 "invoices": set(),
-                # "total_qty_grams": 0
             }
         
         # Aggregate totals
         monthly_totals[month_name]["sales"] += flt(item.base_net_amount)
         monthly_totals[month_name]["buying"] += buying_details["amount"]
         monthly_totals[month_name]["invoices"].add(item.invoice)
-        # monthly_totals[month_name]["total_qty_grams"] += flt(item.stock_qty) or 0
     
     # Build data rows - only monthly totals
     data = []
@@ -81,7 +78,6 @@ def execute(filters=None):
         row = {
             "Month": month,
             "Total_Invoices": len(totals["invoices"]),
-            # "Total_Qty_Grams": totals["total_qty_grams"],
             "Total_Sales_Amount": totals["sales"],
             "Total_Buying_Amount": totals["buying"],
             "Gross_Profit": gp,
@@ -92,7 +88,6 @@ def execute(filters=None):
     columns = [
         {"label": "Month", "fieldname": "Month", "fieldtype": "Data", "width": 120},
         {"label": "Invoices", "fieldname": "Total_Invoices", "fieldtype": "Int", "width": 80},
-        # {"label": "Total Qty", "fieldname": "Total_Qty_Grams", "fieldtype": "Float", "width": 120},
         {"label": "Sales Amount", "fieldname": "Total_Sales_Amount", "fieldtype": "Currency", "width": 120},
         {"label": "Buying Amount", "fieldname": "Total_Buying_Amount", "fieldtype": "Currency", "width": 120},
         {"label": "Gross Profit", "fieldname": "Gross_Profit", "fieldtype": "Currency", "width": 120},
