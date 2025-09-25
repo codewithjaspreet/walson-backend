@@ -10,6 +10,7 @@ def execute(filters=None):
     to_date = filters.get("to_date")
     customer = filters.get("customer")
     sales_rep = filters.get("sales_rep")
+    invoice_id = filters.get("invoice_id")
 
     # base mandatory conditions
     conditions = ["si.docstatus = 1", "si.is_return = 0", "c.disabled = 0"]
@@ -22,6 +23,8 @@ def execute(filters=None):
         conditions.append(f"si.customer = '{customer}'")
     if sales_rep:
         conditions.append(f"st.sales_person = '{sales_rep}'")
+    if invoice_id:
+        conditions.append(f"si.name = '{invoice_id}'")
 
     where_clause = " AND ".join(conditions)
 
@@ -30,9 +33,11 @@ def execute(filters=None):
         SELECT 
             si.name AS invoice_id,
             si.posting_date AS invoice_date,
-            si.customer AS customer_name,
+            si.customer AS customer_id,
+            c.customer_name AS customer_display_name,
             COALESCE(st.sales_person, 'Unassigned') AS sales_rep,
             si.grand_total AS invoice_total,
+            SUM(sii.base_net_amount) AS net_sales,
             ROUND(SUM(
                 CASE
                     WHEN si.is_return = 0 THEN (sii.base_net_amount - 
@@ -48,25 +53,44 @@ def execute(filters=None):
                     )
                     ELSE 0
                 END
-            ), 2) AS invoice_gross_profit
+            ), 2) AS invoice_gross_profit,
+            -- weighted gross profit percent (to match ERPNext GP report)
+            ROUND(
+                SUM(
+                    CASE 
+                        WHEN sii.base_net_amount > 0 THEN 
+                            ((sii.base_net_amount - 
+                                CASE
+                                    WHEN sii.incoming_rate > 0 THEN sii.stock_qty * sii.incoming_rate
+                                    ELSE COALESCE(
+                                        (SELECT AVG(incoming_rate) 
+                                         FROM `tabStock Ledger Entry` 
+                                         WHERE item_code = sii.item_code 
+                                           AND warehouse = sii.warehouse 
+                                           AND is_cancelled = 0), 0)
+                                END
+                            ) / sii.base_net_amount) * 100 * sii.base_net_amount
+                        ELSE 0
+                    END
+                ) / NULLIF(SUM(sii.base_net_amount),0), 2
+            ) AS invoice_gross_profit_percent
         FROM `tabSales Invoice` si
         INNER JOIN `tabSales Invoice Item` sii ON si.name = sii.parent
         LEFT JOIN `tabSales Team` st ON si.name = st.parent AND st.parenttype = 'Sales Invoice'
         LEFT JOIN `tabCustomer` c ON si.customer = c.name
         WHERE {where_clause}
-        GROUP BY si.name, si.posting_date, si.customer, st.sales_person, si.grand_total
+        GROUP BY si.name, si.posting_date, si.customer, c.customer_name, st.sales_person, si.grand_total
     )
     SELECT 
         ins.invoice_id,
         ins.invoice_date,
-        ins.customer_name,
+        ins.customer_id,
+        ins.customer_display_name,
         ins.sales_rep,
         ins.invoice_total,
         ins.invoice_gross_profit,
-        CASE 
-            WHEN ins.invoice_total > 0 THEN ROUND((ins.invoice_gross_profit / ins.invoice_total) * 100, 2)
-            ELSE 0
-        END AS invoice_gross_profit_percent,
+        ins.invoice_gross_profit_percent,
+
         sii.item_code,
         sii.item_name,
         sii.stock_qty AS qty,
@@ -128,7 +152,8 @@ def get_columns():
     return [
         {"label": _("Invoice ID"), "fieldname": "invoice_id", "fieldtype": "Link", "options": "Sales Invoice", "width": 120},
         {"label": _("Invoice Date"), "fieldname": "invoice_date", "fieldtype": "Date", "width": 100},
-        {"label": _("Customer"), "fieldname": "customer_name", "fieldtype": "Link", "options": "Customer", "width": 150},
+        {"label": _("Customer ID"), "fieldname": "customer_id", "fieldtype": "Link", "options": "Customer", "width": 120},
+        {"label": _("Customer Name"), "fieldname": "customer_display_name", "fieldtype": "Data", "width": 180},
         {"label": _("Sales Person"), "fieldname": "sales_rep", "fieldtype": "Link", "options": "Sales Person", "width": 120},
         {"label": _("Invoice Total"), "fieldname": "invoice_total", "fieldtype": "Currency", "width": 120},
         {"label": _("Invoice Gross Profit"), "fieldname": "invoice_gross_profit", "fieldtype": "Currency", "width": 140},
