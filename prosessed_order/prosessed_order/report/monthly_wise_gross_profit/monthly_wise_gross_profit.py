@@ -23,7 +23,7 @@ def execute(filters=None):
 		filters = frappe._dict()
 	filters.currency = frappe.get_cached_value("Company", filters.company, "default_currency")
 
-	# Generate gross profit data using the same logic
+	# Generate gross profit data using the EXACT same logic as original
 	gross_profit_data = MonthlyGrossProfitGenerator(filters)
 
 	# Get columns for monthly report
@@ -88,22 +88,19 @@ def get_monthly_columns(filters):
 
 
 def get_monthly_aggregated_data(gross_profit_data, filters):
-	"""Aggregate data by month"""
+	"""Aggregate data by month using processed data from original logic"""
 	monthly_data = {}
 	currency_precision = cint(frappe.db.get_default("currency_precision")) or 3
 	
-	# Process each row to aggregate by month
-	for row in gross_profit_data.si_list:
-		if gross_profit_data.skip_row(row):
-			continue
-		
+	# Process each row using the processed data (after all calculations)
+	for row in gross_profit_data.processed_data:
 		# Check if month filter is applied
 		if filters.get("month"):
-			posting_month = formatdate(row.posting_date, "MM")  # Get month as "01", "02", etc.
+			posting_month = formatdate(row.posting_date, "MM")
 			if posting_month != filters.get("month"):
-				continue  # Skip this row if it doesn't match the selected month
+				continue
 			
-		# Format month as MMM YYYY (e.g., "Jan 2024")
+		# Format month as MMM YYYY
 		month_key = formatdate(row.posting_date, "MMM yyyy")
 		
 		if month_key not in monthly_data:
@@ -112,23 +109,16 @@ def get_monthly_aggregated_data(gross_profit_data, filters):
 				'invoices': set(),
 				'sales_total': 0.0,
 				'buying_total': 0.0,
-				'gross_profit': 0.0,
-				'gross_profit_percent': 0.0
 			}
 		
-		# Add invoice to set (for unique count)
+		# Add invoice to set for counting
 		monthly_data[month_key]['invoices'].add(row.parent)
 		
-		# Add amounts (using the same calculation logic as original report)
-		base_amount = flt(row.base_net_amount, currency_precision)
-		
-		# Calculate buying amount using same logic as original
-		buying_amount = gross_profit_data.get_buying_amount_for_row(row)
-		
-		monthly_data[month_key]['sales_total'] += base_amount
-		monthly_data[month_key]['buying_total'] += buying_amount
+		# Use the processed amounts (after return invoice adjustments)
+		monthly_data[month_key]['sales_total'] += flt(row.base_amount, currency_precision)
+		monthly_data[month_key]['buying_total'] += flt(row.buying_amount, currency_precision)
 	
-	# Convert to list format and calculate final values
+	# Convert to list format
 	data = []
 	total_sales = 0.0
 	total_buying = 0.0
@@ -180,7 +170,7 @@ def get_monthly_aggregated_data(gross_profit_data, filters):
 
 
 class MonthlyGrossProfitGenerator:
-	"""Modified version of GrossProfitGenerator for monthly aggregation"""
+	"""Uses EXACT same logic as original GrossProfitGenerator"""
 	
 	def __init__(self, filters=None):
 		self.sle = {}
@@ -190,43 +180,94 @@ class MonthlyGrossProfitGenerator:
 		self.currency_precision = cint(frappe.db.get_default("currency_precision")) or 3
 		self.float_precision = cint(frappe.db.get_default("float_precision")) or 2
 		
-		# Load data using same methods as original
+		# Load data using SAME methods as original
 		self.load_invoice_items()
 		self.get_delivery_notes()
 		self.load_product_bundle()
 		self.load_non_stock_items()
 		self.get_returned_invoice_items()
 		
+		# CRITICAL: Process the data using same logic as original
+		self.process()
+		
+	def process(self):
+		"""EXACT same processing logic as original report"""
+		self.processed_data = []
+		
+		for row in reversed(self.si_list):
+			# Apply same skip logic - for monthly we want all rows
+			if self.skip_row(row):
+				continue
+
+			# Set base_amount using same logic
+			row.base_amount = flt(row.base_net_amount, self.currency_precision)
+
+			# Handle product bundles SAME way as original
+			product_bundles = []
+			if row.update_stock:
+				product_bundles = self.product_bundles.get(row.parenttype, {}).get(row.parent, frappe._dict())
+			elif row.dn_detail:
+				product_bundles = self.product_bundles.get("Delivery Note", {}).get(
+					row.delivery_note, frappe._dict()
+				)
+
+			# Calculate buying amount using SAME logic as original
+			if row.item_code in product_bundles:
+				row.buying_amount = flt(
+					self.get_buying_amount_from_product_bundle(row, product_bundles[row.item_code]),
+					self.currency_precision,
+				)
+			else:
+				row.buying_amount = flt(self.get_buying_amount(row, row.item_code), self.currency_precision)
+
+			# Calculate buying and base rates SAME way as original
+			if flt(row.qty):
+				row.buying_rate = flt(row.buying_amount / flt(row.qty), self.float_precision)
+				row.base_rate = flt(row.base_amount / flt(row.qty), self.float_precision)
+			else:
+				row.buying_rate, row.base_rate = 0.0, 0.0
+
+			# CRITICAL: Handle return invoices SAME way as original
+			self.update_return_invoices(row)
+
+			# Calculate gross profit
+			row.gross_profit = flt(row.base_amount - row.buying_amount, self.currency_precision)
+			if row.base_amount:
+				row.gross_profit_percent = flt(
+					(row.gross_profit / row.base_amount) * 100.0,
+					self.currency_precision,
+				)
+			else:
+				row.gross_profit_percent = 0.0
+
+			self.processed_data.append(row)
+
+	def update_return_invoices(self, row):
+		"""EXACT same return invoice logic as original"""
+		if row.parent in self.returned_invoices and row.item_code in self.returned_invoices[row.parent]:
+			returned_item_rows = self.returned_invoices[row.parent][row.item_code]
+			for returned_item_row in returned_item_rows:
+				# returned_items 'qty' should be stateful
+				if returned_item_row.qty != 0:
+					if row.qty >= abs(returned_item_row.qty):
+						row.qty += returned_item_row.qty
+						row.base_amount += flt(returned_item_row.base_amount, self.currency_precision)
+						returned_item_row.qty = 0
+						returned_item_row.base_amount = 0
+					else:
+						row.qty = 0
+						row.base_amount = 0
+						returned_item_row.qty += row.qty
+						returned_item_row.base_amount += row.base_amount
+
+			row.buying_amount = flt(flt(row.qty) * flt(row.buying_rate), self.currency_precision)
+
 	def skip_row(self, row):
-		"""Same skip logic as original"""
-		return False  # We want all rows for monthly aggregation
+		"""Same skip logic as original - for monthly we want all rows"""
+		return False
 		
-	def get_buying_amount_for_row(self, row):
-		"""Calculate buying amount for a row using same logic as original"""
-		item_code = row.item_code
-		
-		# Check if it's a product bundle
-		product_bundles = []
-		if row.update_stock:
-			product_bundles = self.product_bundles.get(row.parenttype, {}).get(row.parent, frappe._dict())
-		elif row.dn_detail:
-			product_bundles = self.product_bundles.get("Delivery Note", {}).get(
-				row.delivery_note, frappe._dict()
-			)
-			
-		# Calculate buying amount
-		if item_code in product_bundles:
-			buying_amount = flt(
-				self.get_buying_amount_from_product_bundle(row, product_bundles[item_code]),
-				self.currency_precision,
-			)
-		else:
-			buying_amount = flt(self.get_buying_amount(row, item_code), self.currency_precision)
-			
-		return buying_amount
-	
 	def get_buying_amount_from_product_bundle(self, row, product_bundle):
-		"""Same logic as original report"""
+		"""EXACT same logic as original report"""
 		buying_amount = 0.0
 		for packed_item in product_bundle:
 			if packed_item.get("parent_detail_docname") == row.item_row:
@@ -239,10 +280,15 @@ class MonthlyGrossProfitGenerator:
 		return flt(buying_amount, self.currency_precision)
 
 	def get_buying_amount(self, row, item_code):
-		"""Same logic as original report"""
+		"""EXACT same logic as original report"""
+		# IMP NOTE
+		# stock_ledger_entries should already be filtered by item_code and warehouse and
+		# sorted by posting_date desc, posting_time desc
 		if item_code in self.non_stock_items and (row.project or row.cost_center):
+			# Issue 6089-Get last purchasing rate for non-stock item
 			item_rate = self.get_last_purchase_rate(item_code, row)
-			return flt(row.stock_qty) * item_rate
+			return flt(row.qty) * item_rate
+
 		else:
 			my_sle = self.get_stock_ledger_entries(item_code, row.warehouse)
 			if (row.update_stock or row.dn_detail) and my_sle:
@@ -256,6 +302,7 @@ class MonthlyGrossProfitGenerator:
 					row, my_sle, parenttype, parent, row.item_row, item_code
 				)
 			elif self.delivery_notes.get((row.parent, row.item_code), None):
+				#  check if Invoice has delivery notes
 				dn = self.delivery_notes.get((row.parent, row.item_code))
 				parenttype, parent, item_row, dn_warehouse = (
 					"Delivery Note",
@@ -270,15 +317,16 @@ class MonthlyGrossProfitGenerator:
 			elif row.sales_order and row.so_detail:
 				incoming_amount = self.get_buying_amount_from_so_dn(row.sales_order, row.so_detail, item_code)
 				if incoming_amount:
-					return flt(row.stock_qty) * incoming_amount
+					return flt(row.qty) * incoming_amount
 			else:
-				return flt(row.stock_qty) * self.get_average_buying_rate(row, item_code)
+				return flt(row.qty) * self.get_average_buying_rate(row, item_code)
 
-		return flt(row.stock_qty) * self.get_average_buying_rate(row, item_code)
+		return flt(row.qty) * self.get_average_buying_rate(row, item_code)
 
 	def calculate_buying_amount_from_sle(self, row, my_sle, parenttype, parent, item_row, item_code):
-		"""Same logic as original report"""
+		"""EXACT same logic as original report"""
 		for i, sle in enumerate(my_sle):
+			# find the stock valuation rate from stock ledger entry
 			if (
 				sle.voucher_type == parenttype
 				and parent == sle.voucher_no
@@ -287,13 +335,13 @@ class MonthlyGrossProfitGenerator:
 				previous_stock_value = len(my_sle) > i + 1 and flt(my_sle[i + 1].stock_value) or 0.0
 
 				if previous_stock_value:
-					return abs(previous_stock_value - flt(sle.stock_value)) * flt(row.stock_qty) / abs(flt(sle.qty))
+					return abs(previous_stock_value - flt(sle.stock_value)) * flt(row.qty) / abs(flt(sle.qty))
 				else:
-					return flt(row.stock_qty) * self.get_average_buying_rate(row, item_code)
+					return flt(row.qty) * self.get_average_buying_rate(row, item_code)
 		return 0.0
 
 	def get_buying_amount_from_so_dn(self, sales_order, so_detail, item_code):
-		"""Same logic as original report"""
+		"""EXACT same logic as original report"""
 		from frappe.query_builder.functions import Avg
 
 		delivery_note_item = frappe.qb.DocType("Delivery Note Item")
@@ -312,7 +360,7 @@ class MonthlyGrossProfitGenerator:
 		return flt(incoming_amount[0][0]) if incoming_amount else 0
 
 	def get_average_buying_rate(self, row, item_code):
-		"""Same logic as original report"""
+		"""EXACT same logic as original report"""
 		args = row
 		key = (item_code, row.warehouse)
 		if key not in self.average_buying_rate:
@@ -335,7 +383,7 @@ class MonthlyGrossProfitGenerator:
 		return self.average_buying_rate[key]
 
 	def get_last_purchase_rate(self, item_code, row):
-		"""Same logic as original report"""
+		"""EXACT same logic as original report"""
 		purchase_invoice = frappe.qb.DocType("Purchase Invoice")
 		purchase_invoice_item = frappe.qb.DocType("Purchase Invoice Item")
 
@@ -365,7 +413,7 @@ class MonthlyGrossProfitGenerator:
 		return flt(last_purchase_rate[0][0]) if last_purchase_rate else 0
 
 	def load_invoice_items(self):
-		"""Same logic as original report but simplified for monthly aggregation"""
+		"""EXACT same logic as original report"""
 		conditions = ""
 		if self.filters.company:
 			conditions += " and `tabSales Invoice`.company = %(company)s"
@@ -426,6 +474,7 @@ class MonthlyGrossProfitGenerator:
 			if warehouse_details:
 				conditions += f" and `tabSales Invoice Item`.warehouse in (select name from `tabWarehouse` wh where wh.lft >= {warehouse_details.lft} and wh.rgt <= {warehouse_details.rgt} and warehouse = wh.name)"
 
+		# Use EXACT same SQL as original - this is critical
 		self.si_list = frappe.db.sql(
 			"""
 			select
@@ -439,7 +488,7 @@ class MonthlyGrossProfitGenerator:
 				`tabSales Invoice Item`.warehouse, `tabSales Invoice Item`.item_group,
 				`tabSales Invoice Item`.brand, `tabSales Invoice Item`.so_detail,
 				`tabSales Invoice Item`.sales_order, `tabSales Invoice Item`.dn_detail,
-				`tabSales Invoice Item`.delivery_note, `tabSales Invoice Item`.stock_qty,
+				`tabSales Invoice Item`.delivery_note, `tabSales Invoice Item`.stock_qty as qty,
 				`tabSales Invoice Item`.base_net_rate, `tabSales Invoice Item`.base_net_amount,
 				`tabSales Invoice Item`.name as "item_row", `tabSales Invoice`.is_return,
 				`tabSales Invoice Item`.cost_center, `tabSales Invoice Item`.serial_and_batch_bundle
@@ -459,7 +508,7 @@ class MonthlyGrossProfitGenerator:
 		)
 
 	def get_delivery_notes(self):
-		"""Same logic as original report"""
+		"""EXACT same logic as original report"""
 		self.delivery_notes = frappe._dict({})
 		if self.si_list:
 			invoices = [x.parent for x in self.si_list]
@@ -483,7 +532,7 @@ class MonthlyGrossProfitGenerator:
 				self.delivery_notes[(entry.sales_invoice, entry.item_code)] = entry
 
 	def load_product_bundle(self):
-		"""Same logic as original report"""
+		"""EXACT same logic as original report"""
 		self.product_bundles = {}
 
 		pki = qb.DocType("Packed Item")
@@ -511,14 +560,14 @@ class MonthlyGrossProfitGenerator:
 			).setdefault(d.parent_item, []).append(d)
 
 	def load_non_stock_items(self):
-		"""Same logic as original report"""
+		"""EXACT same logic as original report"""
 		self.non_stock_items = frappe.db.sql_list(
 			"""select name from tabItem
 			where is_stock_item=0"""
 		)
 
 	def get_returned_invoice_items(self):
-		"""Same logic as original report"""
+		"""EXACT same logic as original report"""
 		returned_invoices = frappe.db.sql(
 			"""
 			select
@@ -540,7 +589,7 @@ class MonthlyGrossProfitGenerator:
 			).append(inv)
 
 	def get_stock_ledger_entries(self, item_code, warehouse):
-		"""Same logic as original report"""
+		"""EXACT same logic as original report"""
 		if item_code and warehouse:
 			if (item_code, warehouse) not in self.sle:
 				sle = qb.DocType("Stock Ledger Entry")
