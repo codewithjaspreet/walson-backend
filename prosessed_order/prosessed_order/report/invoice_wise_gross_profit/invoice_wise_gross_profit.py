@@ -62,7 +62,7 @@ def get_invoice_wise_data(gross_profit_generator, filters):
                     'customer_id': row.customer,
                     'customer_display_name': row.customer_name,
                     'sales_rep': 'Unassigned',
-                    'invoice_total': 0.0,
+                    # 'invoice_total': 0.0,
                     'total_sales': 0.0,
                     'total_buying': 0.0,
                 },
@@ -76,7 +76,7 @@ def get_invoice_wise_data(gross_profit_generator, filters):
             'customer_id': row.customer,
             'customer_display_name': row.customer_name,
             'sales_rep': 'Unassigned',
-            'invoice_total': 0.0,
+            # 'invoice_total': 0.0,
             'invoice_gross_profit': 0.0,
             'invoice_gross_profit_percent': 0.0,
             'item_code': row.item_code,
@@ -114,13 +114,13 @@ def get_invoice_wise_data(gross_profit_generator, filters):
                 sales_person_map[sp.invoice_id] = sp.sales_person
         
         # Get invoice totals
-        invoice_totals = frappe.db.sql("""
-            SELECT name as invoice_id, grand_total
-            FROM `tabSales Invoice`
-            WHERE name IN %(invoices)s
-        """, {'invoices': invoices}, as_dict=True)
+        # invoice_totals = frappe.db.sql("""
+        #     SELECT name as invoice_id, grand_total
+        #     FROM `tabSales Invoice`
+        #     WHERE name IN %(invoices)s
+        # """, {'invoices': invoices}, as_dict=True)
         
-        invoice_total_map = {it.invoice_id: it.grand_total for it in invoice_totals}
+        # invoice_total_map = {it.invoice_id: it.grand_total for it in invoice_totals}
         
         # Update invoice info and item data
         for invoice_id, invoice_info in invoice_data.items():
@@ -132,12 +132,12 @@ def get_invoice_wise_data(gross_profit_generator, filters):
             
             invoice_info['invoice_info']['invoice_gross_profit'] = flt(invoice_gross_profit, currency_precision)
             invoice_info['invoice_info']['invoice_gross_profit_percent'] = flt(invoice_gp_percent, currency_precision)
-            invoice_info['invoice_info']['invoice_total'] = invoice_total_map.get(invoice_id, 0.0)
+            # invoice_info['invoice_info']['invoice_total'] = invoice_total_map.get(invoice_id, 0.0)
             invoice_info['invoice_info']['sales_rep'] = sales_person_map.get(invoice_id, 'Unassigned')
             
             # Update each item with invoice-level data
             for item in invoice_info['items']:
-                item['invoice_total'] = invoice_info['invoice_info']['invoice_total']
+                # item['invoice_total'] = invoice_info['invoice_info']['invoice_total']
                 item['invoice_gross_profit'] = invoice_info['invoice_info']['invoice_gross_profit']
                 item['invoice_gross_profit_percent'] = invoice_info['invoice_info']['invoice_gross_profit_percent']
                 item['sales_rep'] = invoice_info['invoice_info']['sales_rep']
@@ -705,7 +705,7 @@ def get_columns():
         {"label": _("Customer ID"), "fieldname": "customer_id", "fieldtype": "Link", "options": "Customer", "width": 120},
         {"label": _("Customer Name"), "fieldname": "customer_display_name", "fieldtype": "Data", "width": 180},
         {"label": _("Sales Person"), "fieldname": "sales_rep", "fieldtype": "Link", "options": "Sales Person", "width": 120},
-        {"label": _("Invoice Total"), "fieldname": "invoice_total", "fieldtype": "Currency", "width": 120},
+        # {"label": _("Invoice Total"), "fieldname": "invoice_total", "fieldtype": "Currency", "width": 120},
         {"label": _("Invoice Gross Profit"), "fieldname": "invoice_gross_profit", "fieldtype": "Currency", "width": 140},
         {"label": _("Invoice GP %"), "fieldname": "invoice_gross_profit_percent", "fieldtype": "Percent", "width": 100},
         {"label": _("Item Code"), "fieldname": "item_code", "fieldtype": "Link", "options": "Item", "width": 120},
