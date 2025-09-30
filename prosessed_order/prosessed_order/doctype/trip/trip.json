@@ -76,7 +76,7 @@
       "fieldname": "trip_status",
       "fieldtype": "Select",
       "label": "Trip Status",
-      "options": "Upcoming\nOutdated\nCompleted"
+      "options": "Upcoming\nOutdated\nCompleted\nOngoing"
      },
      {
       "fieldname": "trip_customers_section",
