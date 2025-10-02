@@ -554,12 +554,12 @@ def generate_pdf_html(group_tree, show_prices, show_stock, show_item_code, inclu
             item["group_name"] = group_name
             all_items.append(item)
     
-    # Very conservative pagination to prevent footer overflow
-    # Each row takes ~172px (160px cell + 12px spacing)
-    # Group title takes ~28px
-    # Safe maximum: 2 full rows (6 items) + 1 partial row (up to 3 items) = max 9 items
-    # With group titles: limit to 2 groups per page maximum
+    # If no items, return empty body
+    if not all_items:
+        html += "</body></html>"
+        return html
     
+    # Simple pagination: max 9 items per page
     pages = []
     current_page = []
     current_group = None
@@ -569,29 +569,21 @@ def generate_pdf_html(group_tree, show_prices, show_stock, show_item_code, inclu
         item_group = item["group_name"]
         is_new_group = (item_group != current_group)
         
-        # Calculate metrics after adding this item
-        items_after_add = len(current_page) + 1
-        rows_after_add = (items_after_add + 2) // 3
-        groups_after_add = groups_on_page + (1 if is_new_group else 0)
-        
-        # Very conservative breaking rules
+        # Check if we need to start a new page
         should_break = False
         
         if len(current_page) > 0:
-            # Never exceed 9 items (3 rows)
-            if items_after_add > 9:
+            # Break if we've reached 9 items
+            if len(current_page) >= 9:
                 should_break = True
-            # If we have 8+ items and adding new group, break
-            elif items_after_add >= 8 and is_new_group:
+            # Break if adding this item would exceed 9
+            elif len(current_page) == 9:
                 should_break = True
-            # If we already have 2 groups, limit to 6 items max
-            elif groups_on_page >= 2 and items_after_add > 6:
+            # Break if we have 2+ groups and 6+ items
+            elif groups_on_page >= 2 and len(current_page) >= 6:
                 should_break = True
-            # If adding 3rd group, break
-            elif groups_after_add > 2:
-                should_break = True
-            # If 2 groups and would reach 3 rows, break
-            elif groups_on_page >= 2 and rows_after_add >= 3:
+            # Break if adding a 3rd group
+            elif is_new_group and groups_on_page >= 2:
                 should_break = True
         
         if should_break:
@@ -607,14 +599,21 @@ def generate_pdf_html(group_tree, show_prices, show_stock, show_item_code, inclu
         current_page.append(item)
         current_group = item_group
     
-    # Add remaining items as last page
+    # Add remaining items as last page (only if not empty)
     if current_page:
         pages.append(current_page)
+    
+    # Filter out any empty pages (safety check)
+    pages = [page for page in pages if len(page) > 0]
     
     # Generate HTML for each page
     total_pages = len(pages)
     
     for page_num, page_items in enumerate(pages):
+        # Skip if page has no items (should not happen, but safety check)
+        if not page_items:
+            continue
+            
         # Start new page
         html += f'''
         <div class="page">
