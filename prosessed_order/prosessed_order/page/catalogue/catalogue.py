@@ -225,45 +225,29 @@ def generate_catalogue_pdf(filters=None, show_prices=True, show_stock=True, show
 
 @frappe.whitelist()
 def generate_catalogue_pdf_background(filters=None, show_prices=True, show_stock=True, show_item_code=True, include_images=True):
-    """Generate PDF - runs synchronously in dev mode, background in production."""
+    """Enqueue PDF generation in background and return job ID."""
     try:
-        # Run synchronously in developer mode for faster testing
-        if frappe.conf.get('developer_mode'):
-            result = generate_catalogue_pdf(
-                filters=filters,
-                show_prices=show_prices,
-                show_stock=show_stock,
-                show_item_code=show_item_code,
-                include_images=include_images
-            )
-            
-            return {
-                "success": True,
-                "message": "PDF generated successfully (dev mode)",
-                "result": result
-            }
-        else:
-            # Production: use background job
-            job = frappe.enqueue(
-                method="prosessed_order.prosessed_order.page.catalogue.catalogue.generate_catalogue_pdf",
-                queue="default",
-                timeout=600,
-                filters=filters,
-                show_prices=show_prices,
-                show_stock=show_stock,
-                show_item_code=show_item_code,
-                include_images=include_images
-            )
-            
-            return {
-                "success": True,
-                "message": "PDF generation started in background",
-                "job_id": job.id
-            }
+        # Enqueue the PDF generation task
+        job = frappe.enqueue(
+            method="prosessed_order.prosessed_order.page.catalogue.catalogue.generate_catalogue_pdf",
+            queue="default",
+            timeout=600,  # 10 minutes timeout
+            filters=filters,
+            show_prices=show_prices,
+            show_stock=show_stock,
+            show_item_code=show_item_code,
+            include_images=include_images
+        )
+        
+        return {
+            "success": True,
+            "message": "PDF generation started in background",
+            "job_id": job.id
+        }
         
     except Exception as e:
-        frappe.log_error(f"Failed to generate PDF: {str(e)}")
-        return {"success": False, "message": f"Failed to generate PDF: {str(e)}"}
+        frappe.log_error(f"Failed to enqueue PDF generation: {str(e)}")
+        return {"success": False, "message": f"Failed to start PDF generation: {str(e)}"}
 
 @frappe.whitelist()
 def check_job_status(job_id):
@@ -347,376 +331,184 @@ def get_base64_image(url):
     return None
 
 def generate_pdf_html(group_tree, show_prices, show_stock, show_item_code, include_images=True):
-    """Generate HTML for PDF catalogue with 3-column layout, exactly 3 rows per page (9 items),
-    with headers and footers on every page using table-based approach."""
+    """Generate HTML for PDF catalogue with 3-column layout, 4 rows per page,
+    each group starts on a new page, group title repeats on multiple pages,
+    and page numbers always appear at the bottom."""
+    
+    
+    def get_base64_logo(file_url):
+        try:
+            if not file_url:
+                return None
+            if file_url.startswith("/"):
+                file_url = get_url(file_url)
+            response = requests.get(file_url)
+            if response.status_code == 200:
+                encoded = base64.b64encode(response.content).decode("utf-8")
+                return f"data:image/png;base64,{encoded}"
+        except Exception:
+            return None
+        return None
 
+    def get_base64_image(file_url):
+        try:
+            if not file_url:
+                return None
+            if file_url.startswith("/"):
+                file_url = get_url(file_url)
+            response = requests.get(file_url)
+            if response.status_code == 200:
+                encoded = base64.b64encode(response.content).decode("utf-8")
+                return f"data:image/png;base64,{encoded}"
+        except Exception:
+            return None
+        return None
+
+    # Get company info
+    try:
+        company_info = frappe.get_doc("Company", frappe.defaults.get_user_default("Company"))
+        company_name = company_info.company_name or "JAGAN-DEV"
+        company_logo = getattr(company_info, 'company_logo', None) or getattr(company_info, 'logo', None) or getattr(company_info, 'image', None)
+        if not company_logo:
+            logo_file = frappe.get_value("File", {"attached_to_doctype": "Company", "attached_to_name": company_info.name, "is_private": 0}, "file_url")
+            if logo_file:
+                company_logo = logo_file
+        company_logo = get_base64_logo(company_logo)
+
+        address_parts = [p for p in [company_info.address_line1, company_info.address_line2, company_info.city, company_info.state, company_info.pincode] if p]
+        company_address = ", ".join(address_parts) if address_parts else "Company address Line 1, Company address Line 2, Brisbane"
+    except Exception:
+        company_name = "JAGAN-DEV"
+        company_logo = None
+        company_address = "Company address Line 1, Company address Line 2, Brisbane"
+
+    # --- HTML Start ---
     html = """
     <!DOCTYPE html>
     <html>
     <head>
         <meta charset="utf-8">
         <title>Catalogue</title>
-        <style>
-            @page {
-                size: A4;
-                margin: 8mm;
-            }
-
-            body {
-                font-family: Arial, sans-serif;
-                color: #333;
-                margin: 0;
-                padding: 0;
-                line-height: 1.2;
-                font-size: 10px;
-            }
-            
-            .page {
-                page-break-inside: avoid;
-                height: 270mm;
-                position: relative;
-                margin-bottom: 0;
-            }
-            
-            .page:not(:last-child) {
-                page-break-after: always;
-            }
-            
-            .page-header {
-                height: 50px;
-                background: white;
-                border-bottom: 2px solid #d32f2f;
-                text-align: center;
-                padding: 8px 0;
-                margin-bottom: 8px;
-            }
-            
-            .page-header h1 {
-                color: #d32f2f;
-                margin: 0 0 2px 0;
-                font-size: 15px;
-                font-weight: bold;
-            }
-            
-            .page-header .subtitle {
-                font-size: 9px;
-                color: #666;
-                margin: 0;
-            }
-            
-            .page-content {
-                min-height: 180mm;
-                max-height: 180mm;
-                overflow: hidden;
-            }
-            
-            .page-footer {
-                position: absolute;
-                bottom: 0;
-                left: 0;
-                right: 0;
-                height: 30px;
-                background: white;
-                border-top: 1px solid #ccc;
-                text-align: center;
-                padding: 6px 0;
-                font-size: 8px;
-                color: #666;
-                page-break-inside: avoid;
-            }
-            
-            .group-title {
-                color: #d32f2f;
-                font-size: 12px;
-                font-weight: bold;
-                margin: 10px 0 6px 0;
-                border-bottom: 1px solid #d32f2f;
-                padding-bottom: 2px;
-                page-break-after: avoid;
-            }
-            
-            .group-title:first-child {
-                margin-top: 0;
-            }
-            
-            table.catalogue {
-                width: 100%;
-                border-spacing: 6px;
-                table-layout: fixed;
-                margin-bottom: 6px;
-            }
-            
-            tr {
-                page-break-inside: avoid;
-            }
-            
-            td.item-cell {
-                width: 33.33%;
-                vertical-align: top;
-                border: 1px solid #d32f2f;
-                border-radius: 5px;
-                padding: 6px;
-                text-align: center;
-                box-sizing: border-box;
-                height: 160px;
-            }
-            
-            td {
-                width: 33.33%;
-            }
-            
-            .item-content {
-                display: flex;
-                flex-direction: column;
-                justify-content: flex-start;
-                align-items: center;
-                height: 100%;
-            }
-            
-            .item-image {
-                max-height: 75px;
-                max-width: 100%;
-                width: auto;
-                height: auto;
-                margin-bottom: 4px;
-                object-fit: contain;
-                object-position: center;
-                overflow: hidden;
-                border-radius: 3px;
-            }
-            
-            .placeholder {
-                height: 75px;
-                width: 100%;
-                margin-bottom: 4px;
-                background: #f8f8f8;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 9px;
-                color: #999;
-                border-radius: 3px;
-            }
-            
-            .item-name {
-                font-weight: bold;
-                font-size: 10px;
-                margin-bottom: 2px;
-                word-wrap: break-word;
-                text-align: center;
-                line-height: 1.2;
-            }
-            
-            .brand {
-                font-size: 8px;
-                color: #666;
-                margin-bottom: 2px;
-            }
-            
-            .price {
-                font-size: 9px;
-                font-weight: bold;
-                color: #fff;
-                background: #d32f2f;
-                padding: 2px 4px;
-                border-radius: 2px;
-                display: inline-block;
-                margin: 2px 0;
-            }
-            
-            .item-code {
-                font-size: 8px;
-                color: #444;
-                font-family: monospace;
-                margin-top: 1px;
-            }
-            
-            .stock {
-                font-size: 8px;
-                color: #000;
-                margin-top: 1px;
-            }
+                <style>
+            @page { size: A4; margin: 8mm; }
+            body { font-family: Arial, sans-serif; color: #333; margin: 0; padding: 0; font-size: 10px; line-height: 1.2; }
+            .page { page-break-after: always; page-break-inside: avoid; display: flex; flex-direction: column; justify-content: space-between; min-height: 100vh; box-sizing: border-box; }
+            .page:last-child { page-break-after: avoid; }
+            .page-header { height: 80px; background: #d32f2f; display: flex; align-items: center; justify-content: space-between; padding: 10px 20px; margin-bottom: 10px; }
+            .header-left { display: flex; align-items: center; gap: 15px; }
+            .company-logo { height: 50px; width: 50px; object-fit: contain; background: white; border-radius: 8px; padding: 5px; border: 1px solid #ccc; }
+            .company-name { color: white; font-size: 18px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; margin: 0; }
+            .header-right { text-align: right; color: white; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; }
+            .company-address { font-size: 11px; line-height: 1.2; margin: 0; text-align: right; white-space: nowrap; }
+            .page-content { flex-grow: 1; padding-bottom: 5px; }
+            .group-title { color: #d32f2f; font-size: 14px; font-weight: bold; margin: 15px 0 10px 0; border-bottom: 1px solid #d32f2f; padding-bottom: 3px; page-break-after: avoid; }
+            table.catalogue { width: 100%; border-spacing: 8px; table-layout: fixed; margin-bottom: 10px; }
+            tr { page-break-inside: avoid; }
+            td.item-cell { width: 33.33%; vertical-align: top; border: 1px solid #d32f2f; border-radius: 6px; padding: 8px; text-align: center; box-sizing: border-box; height: 160px; }
+            .item-content { display: flex; flex-direction: column; justify-content: flex-start; align-items: center; height: 100%; }
+            .item-image { max-height: 70px; max-width: 100%; margin-bottom: 5px; object-fit: contain; border-radius: 4px; }
+            .placeholder { height: 70px; width: 100%; margin-bottom: 5px; background: #f8f8f8; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #999; border-radius: 4px; }
+            .item-name { font-weight: bold; font-size: 11px; margin-bottom: 3px; word-wrap: break-word; text-align: center; line-height: 1.2; }
+            .brand { font-size: 9px; color: #666; margin-bottom: 3px; }
+            .price { font-size: 10px; font-weight: bold; color: #fff; background: #d32f2f; padding: 2px 5px; border-radius: 3px; display: inline-block; margin: 2px 0; }
+            .item-code { font-size: 9px; color: #444; font-family: monospace; margin-top: 2px; }
+            .stock { font-size: 9px; color: #000; margin-top: 2px; }
+            .page-footer { text-align: center; font-size: 9px; color: #555; padding-top: 20px; }
         </style>
     </head>
     <body>
     """
 
-    # Collect all items with group information
+    # Flatten all items with group info
     all_items = []
-    
     for group in group_tree:
         items = group.get("items", [])
         if not items:
             continue
-        
         group_name = group.get("name", "")
         for item in items:
             item["group_name"] = group_name
             all_items.append(item)
-    
-    # If no items, return empty body
-    if not all_items:
-        html += "</body></html>"
-        return html
-    
-    # Simple pagination: max 9 items per page
-    pages = []
-    current_page = []
-    current_group = None
-    groups_on_page = 0
-    
+
+    # Pagination: groups always start on new page
+    pages, current_page, current_group = [], [], None
     for item in all_items:
         item_group = item["group_name"]
-        is_new_group = (item_group != current_group)
-        
-        # Check if we need to start a new page
-        should_break = False
-        
-        if len(current_page) > 0:
-            # Break if we've reached 9 items
-            if len(current_page) >= 9:
-                should_break = True
-            # Break if adding this item would exceed 9
-            elif len(current_page) == 9:
-                should_break = True
-            # Break if we have 2+ groups and 6+ items
-            elif groups_on_page >= 2 and len(current_page) >= 6:
-                should_break = True
-            # Break if adding a 3rd group
-            elif is_new_group and groups_on_page >= 2:
-                should_break = True
-        
-        if should_break:
-            pages.append(current_page)
+        if item_group != current_group and len(current_page) > 0:
+            pages.append({"group_name": current_group, "items": current_page})
             current_page = []
-            current_group = None
-            groups_on_page = 0
-            is_new_group = True
-        
-        if is_new_group:
-            groups_on_page += 1
-        
+
+        rows_after_add = (len(current_page) + 1 + 2) // 3
+        if rows_after_add > 4 and len(current_page) > 0:
+            pages.append({"group_name": current_group, "items": current_page})
+            current_page = []
+
         current_page.append(item)
         current_group = item_group
-    
-    # Add remaining items as last page (only if not empty)
+
     if current_page:
-        pages.append(current_page)
-    
-    # Filter out any empty pages (safety check)
-    pages = [page for page in pages if len(page) > 0]
-    
-    # Generate HTML for each page
+        pages.append({"group_name": current_group, "items": current_page})
+
     total_pages = len(pages)
-    
-    for page_num, page_items in enumerate(pages):
-        # Skip if page has no items (should not happen, but safety check)
-        if not page_items:
-            continue
-            
-        # Start new page
+
+    # --- Render Pages ---
+    for page_num, page in enumerate(pages, start=1):
+        page_items = page["items"]
+        group_name = page["group_name"]
+
         html += f'''
         <div class="page">
             <div class="page-header">
-                <h1>Fresh Deals</h1>
-                <div class="subtitle">Premium Quality Products at Best Prices</div>
-            </div>
-            
-            <div class="page-content">
-        '''
+                <div class="header-left">'''
+        if company_logo:
+            html += f'<img src="{company_logo}" class="company-logo" alt="Company Logo">'
+        html += f'<div class="company-name">{company_name}</div></div>'
+        html += f'<div class="header-right"><div class="company-address">{company_address}</div></div>'
+        html += '</div><div class="page-content">'
+        html += f'<div class="group-title">{group_name}</div><table class="catalogue">'
         
-        # Process items for this page
-        current_group_name = None
         items_in_row = 0
-        table_started = False
-        
-        for i, item in enumerate(page_items):
-            # Show group title when group changes
-            if item["group_name"] != current_group_name:
-                # Close current row and table if open
-                if items_in_row > 0:
-                    while items_in_row < 3:
-                        html += '<td></td>'
-                        items_in_row += 1
-                    html += '</tr>'
-                
-                if table_started:
-                    html += '</table>'
-                    table_started = False
-                
-                # Add group title and start new table
-                html += f'<div class="group-title">{item["group_name"]}</div>'
-                html += '<table class="catalogue">'
-                table_started = True
-                current_group_name = item["group_name"]
-                items_in_row = 0
-            
-            # Start new row if needed
+        for item in page_items:
             if items_in_row == 0:
                 html += '<tr>'
-            
-            # Add item cell
             html += '<td class="item-cell"><div class="item-content">'
-            
-            # Add image or placeholder
+
+            # Image
             if include_images and item.get("image"):
-                try:
-                    base64_img = get_base64_image(item["image"])
-                    if base64_img:
-                        html += f'<div style="height: 75px; width: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 4px;"><img src="{base64_img}" class="item-image" alt="Product Image"></div>'
-                    else:
-                        html += '<div class="placeholder">No Image</div>'
-                except Exception as e:
-                    frappe.logger().warning(f"Failed to process image for item {item.get('item_code', '')}: {e}")
+                base64_img = get_base64_image(item["image"])
+                if base64_img:
+                    html += f'<div style="height:70px;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:5px;"><img src="{base64_img}" class="item-image" alt="Product Image"></div>'
+                else:
                     html += '<div class="placeholder">No Image</div>'
             else:
                 html += '<div class="placeholder">No Image</div>'
-            
-            # Item details
-            html += f'<div class="item-name">{item.get("item_name", "")}</div>'
+
+            html += f'<div class="item-name">{item.get("item_name","")}</div>'
             if item.get("brand"):
-                html += f'<div class="brand">{item.get("brand")}</div>'
+                html += f'<div class="brand">{item["brand"]}</div>'
             if show_prices:
-                price = item.get("price", 0)
-                price_display = f"₹ {float(price):.2f}"
-                html += f'<div class="price">{price_display}</div>'
+                html += f'<div class="price">₹ {float(item.get("price",0)):.2f}</div>'
             if show_item_code:
-                html += f'<div class="item-code">{item.get("item_code", "")}</div>'
+                html += f'<div class="item-code">{item.get("item_code","")}</div>'
             if show_stock:
-                stock_qty = item.get("stock_qty", 0)
-                html += f'<div class="stock">Stock: {stock_qty}</div>'
-            
+                html += f'<div class="stock">Stock: {item.get("stock_qty",0)}</div>'
             html += '</div></td>'
+
             items_in_row += 1
-            
-            # Close row after 3 items
             if items_in_row == 3:
                 html += '</tr>'
                 items_in_row = 0
-        
-        # Fill remaining cells in the last row if needed
+
         if items_in_row > 0:
             while items_in_row < 3:
                 html += '<td></td>'
                 items_in_row += 1
             html += '</tr>'
-        
-        # Close final table
-        if table_started:
-            html += '</table>'
-        
-        # Close page content and add footer
-        html += f'''
-            </div>
-            
-            <div class="page-footer">
-                <div>www.freshdeals.com | Email: orders@freshdeals.com | Tel: +91-XXXXXXXXXX | Page {page_num + 1} of {total_pages}</div>
-            </div>
-        </div>
-        '''
-    
-    html += """
-    </body>
-    </html>
-    """
+        html += '</table></div>'
+
+        # Footer
+        html += f'<div class="page-footer">Page {page_num} of {total_pages}</div>'
+        html += '</div>'
+
+    html += "</body></html>"
     return html
