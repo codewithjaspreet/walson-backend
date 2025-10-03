@@ -60,7 +60,7 @@ def get_customer_wise_data(gross_profit_generator, filters):
                 'gross_profit_percent': 0.0,
             }
         
-        # Accumulate amounts
+        # Accumulate amounts - using ERPNext's calculated values
         customer_data[customer_id]['total_sales'] += flt(row.base_amount, currency_precision)
         customer_data[customer_id]['total_buying'] += flt(row.buying_amount, currency_precision)
     
@@ -71,7 +71,7 @@ def get_customer_wise_data(gross_profit_generator, filters):
         # Get primary address for each customer
         address_data = frappe.db.sql("""
             SELECT 
-                dla.parent as customer_id,
+                dla.link_name as customer_id,
                 addr.address_line1,
                 addr.city,
                 addr.state,
@@ -132,7 +132,7 @@ def get_customer_wise_data(gross_profit_generator, filters):
 
 
 class CustomerGrossProfitGenerator:
-    """Uses EXACT same logic as ERPNext's GrossProfitGenerator with Customer grouping"""
+    """Uses EXACT same logic as ERPNext's GrossProfitGenerator"""
     
     def __init__(self, filters=None):
         self.sle = {}
@@ -157,6 +157,9 @@ class CustomerGrossProfitGenerator:
         self.float_precision = cint(frappe.db.get_default("float_precision")) or 2
 
         for row in reversed(self.si_list):
+            if self.filters.get("group_by") == "Customer":
+                row.customer_grouping = row.customer
+
             if self.skip_row(row):
                 continue
 
@@ -170,6 +173,17 @@ class CustomerGrossProfitGenerator:
                     row.delivery_note, frappe._dict()
                 )
                 row.item_row = row.dn_detail
+                # Update warehouse and base_amount from 'Packed Item' List
+                if product_bundles and not row.parent:
+                    # For Packed Items, look for matching packed item
+                    for parent_item_code, packed_items in product_bundles.items():
+                        for packed_item in packed_items:
+                            if (
+                                packed_item.get("item_code") == row.item_code
+                                and packed_item.get("parent_detail_docname") == row.item_row
+                            ):
+                                row.warehouse = packed_item.warehouse
+                                row.base_amount = packed_item.base_amount
 
             # get buying amount
             if row.item_code in product_bundles:
@@ -200,7 +214,7 @@ class CustomerGrossProfitGenerator:
                 row.gross_profit_percent = 0.0
 
             # add to grouped by customer
-            self.grouped.setdefault(row.customer, []).append(row)
+            self.grouped.setdefault(row.get(scrub(self.filters.group_by)), []).append(row)
 
         if self.grouped:
             self.get_average_rate_based_on_group_by()
@@ -210,6 +224,7 @@ class CustomerGrossProfitGenerator:
         if row.parent in self.returned_invoices and row.item_code in self.returned_invoices[row.parent]:
             returned_item_rows = self.returned_invoices[row.parent][row.item_code]
             for returned_item_row in returned_item_rows:
+                # returned_items 'qty' should be stateful
                 if returned_item_row.qty != 0:
                     if row.qty >= abs(returned_item_row.qty):
                         row.qty += returned_item_row.qty
@@ -225,9 +240,9 @@ class CustomerGrossProfitGenerator:
             row.buying_amount = flt(flt(row.qty) * flt(row.buying_rate), self.currency_precision)
 
     def get_average_rate_based_on_group_by(self):
-        """Aggregate by customer"""
-        for customer_id in list(self.grouped):
-            for i, row in enumerate(self.grouped[customer_id]):
+        """EXACT same logic as ERPNext"""
+        for key in list(self.grouped):
+            for i, row in enumerate(self.grouped[key]):
                 if i == 0:
                     new_row = row
                 else:
@@ -258,8 +273,9 @@ class CustomerGrossProfitGenerator:
 
     def skip_row(self, row):
         """EXACT same logic as ERPNext"""
-        if not row.get('customer'):
-            return True
+        if self.filters.get("group_by") != "Customer":
+            if not row.get(scrub(self.filters.get("group_by", ""))):
+                return True
         return False
 
     # Include ALL the remaining methods exactly as they are in ERPNext:
@@ -395,6 +411,12 @@ class CustomerGrossProfitGenerator:
 
         conditions += " and (is_return = 0 or (is_return=1 and return_against is null))"
 
+        # Sales person filter
+        sales_person_join = ""
+        if self.filters.get("sales_rep"):
+            sales_person_join = " LEFT JOIN `tabSales Team` st ON `tabSales Invoice`.name = st.parent AND st.parenttype = 'Sales Invoice'"
+            conditions += " and st.sales_person = %(sales_rep)s"
+
         self.si_list = frappe.db.sql(
             """
             select
@@ -416,11 +438,13 @@ class CustomerGrossProfitGenerator:
                 `tabSales Invoice` inner join `tabSales Invoice Item`
                     on `tabSales Invoice Item`.parent = `tabSales Invoice`.name
                 join `tabItem` item on item.name = `tabSales Invoice Item`.item_code
+                {sales_person_join}
             where
                 `tabSales Invoice`.docstatus=1 and `tabSales Invoice`.is_opening!='Yes' {conditions} {match_cond}
             order by
                 `tabSales Invoice`.posting_date desc, `tabSales Invoice`.posting_time desc""".format(
                 conditions=conditions,
+                sales_person_join=sales_person_join,
                 match_cond=get_match_cond("Sales Invoice"),
             ),
             self.filters,
