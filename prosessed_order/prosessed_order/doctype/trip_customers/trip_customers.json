@@ -1,104 +1,86 @@
 {
- "actions": [],
- "allow_rename": 1,
- "autoname": "hash",
- "creation": "2025-09-17 16:26:15.577550",
- "doctype": "DocType",
- "editable_grid": 1,
- "engine": "InnoDB",
- "field_order": [
-  "customer_details_section",
-  "trip_date",
-  "sales_person",
-  "column_break_vzne",
-  "start_location",
-  "trip_timmings_section",
-  "planned_time",
-  "column_break_simm",
-  "actual_checkin_time",
-  "actual_checkout_time",
-  "miscellaneous_details_section",
-  "trip_notes"
- ],
- "fields": [
-  {
-   "fieldname": "trip_date",
-   "fieldtype": "Link",
-   "in_list_view": 1,
-   "label": "Customer",
-   "options": "Customer",
-   "reqd": 1
-  },
-  {
-   "fieldname": "sales_person",
-   "fieldtype": "Data",
-   "in_list_view": 1,
-   "label": "Latitude",
-   "options": "Sales Person"
-  },
-  {
-   "fieldname": "column_break_vzne",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "start_location",
-   "fieldtype": "Data",
-   "in_list_view": 1,
-   "label": "Longitude"
-  },
-  {
-   "fieldname": "customer_details_section",
-   "fieldtype": "Section Break",
-   "label": "Customer Details"
-  },
-  {
-   "fieldname": "trip_timmings_section",
-   "fieldtype": "Section Break",
-   "label": "Trip Timmings"
-  },
-  {
-   "fieldname": "planned_time",
-   "fieldtype": "Datetime",
-   "label": "Planned Time"
-  },
-  {
-   "fieldname": "column_break_simm",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "actual_checkin_time",
-   "fieldtype": "Datetime",
-   "label": "Actual CheckIn Time"
-  },
-  {
-   "fieldname": "actual_checkout_time",
-   "fieldtype": "Datetime",
-   "label": "Actual Checkout Time"
-  },
-  {
-   "fieldname": "miscellaneous_details_section",
-   "fieldtype": "Section Break",
-   "label": "Miscellaneous Details"
-  },
-  {
-   "fieldname": "trip_notes",
-   "fieldtype": "Small Text",
-   "label": "Trip Note"
+    "actions": [],
+    "allow_rename": 1,
+    "autoname": "hash",
+    "creation": "2025-09-17 16:26:15.577550",
+    "doctype": "DocType",
+    "editable_grid": 1,
+    "engine": "InnoDB",
+    "field_order": [
+      "customer",
+      "planned_visit",
+      "notes",
+      "linked_order",
+      "linked_field_visit",
+      "appointment_id",
+      "is_order_created",
+      "is_visited"
+    ],
+    "fields": [
+      {
+        "fieldname": "customer",
+        "fieldtype": "Link",
+        "in_list_view": 1,
+        "label": "Customer",
+        "options": "Customer",
+        "reqd": 1
+      },
+      {
+        "fieldname": "planned_visit",
+        "fieldtype": "Datetime",
+        "in_list_view": 1,
+        "label": "Planned Visit"
+      },
+      {
+        "fieldname": "notes",
+        "fieldtype": "Small Text",
+        "label": "Notes"
+      },
+      {
+        "fieldname": "linked_order",
+        "fieldtype": "Link",
+        "label": "Linked Order",
+        "options": "Sales Order"
+      },
+      {
+        "fieldname": "linked_field_visit",
+        "fieldtype": "Link",
+        "label": "Linked Field Visit",
+        "options": "Field Visit"
+      },
+      {
+        "fieldname": "appointment_id",
+        "fieldtype": "Link",
+        "label": "Appointment ID",
+        "options": "Event"
+      },
+      {
+        "fieldname": "is_order_created",
+        "fieldtype": "Check",
+        "label": "Is Order Created",
+        "default": "0"
+      },
+      {
+        "fieldname": "is_visited",
+        "fieldtype": "Check",
+        "label": "Is Visited",
+        "default": "0"
+      }
+    ],
+    "grid_page_length": 20,
+    "index_web_pages_for_search": 1,
+    "istable": 1,
+    "links": [],
+    "modified": "2025-09-30 12:00:00.000000",
+    "modified_by": "Administrator",
+    "module": "Prosessed Order",
+    "name": "Trip Customers",
+    "naming_rule": "Random",
+    "owner": "Administrator",
+    "permissions": [],
+    "row_format": "Dynamic",
+    "sort_field": "modified",
+    "sort_order": "DESC",
+    "states": []
   }
- ],
- "grid_page_length": 50,
- "index_web_pages_for_search": 1,
- "istable": 1,
- "links": [],
- "modified": "2025-09-17 17:04:37.405615",
- "modified_by": "Administrator",
- "module": "Prosessed Order",
- "name": "Trip Customers",
- "naming_rule": "Random",
- "owner": "Administrator",
- "permissions": [],
- "row_format": "Dynamic",
- "sort_field": "modified",
- "sort_order": "DESC",
- "states": []
-}
+  

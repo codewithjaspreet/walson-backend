@@ -38,7 +38,8 @@ doctype_js = {
 			}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 doctype_list_js = {
-    "Sales Order": "public/js/sales_order_list.js"
+    "Sales Order": "public/js/sales_order_list.js",
+    "Sales Invoice": "public/js/sales_invoice_list.js"
 }
 
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
@@ -387,7 +388,8 @@ fixtures = [
                 "Monthly Wise Gross Profit",
                 "Sales Rep Wise Gross Profit",
                 "Item Group Wise Gross Profit",
-                "Invoice Wise Gross Profit"
+                "Invoice Wise Gross Profit",
+                "Purchase Order Consumption"
             ]]
         }
     },
@@ -450,6 +452,7 @@ fixtures = [
                 "Sales Invoice-custom_sent_to",
                 "Sales Invoice-custom_sent_on",
                 "Sales Invoice-custom_read_receipt_on",
+                "Sales Invoice-custom_communication",
                 "Sales Invoice-custom_email_status",
                 
                 "Quotation-custom_order_source",

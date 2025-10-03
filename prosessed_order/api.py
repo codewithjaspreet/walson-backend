@@ -626,3 +626,84 @@ def get_average_buying_price(item_code):
     """, {"item_code": item_code}, as_dict=True)
 
     return result[0].avg_rate if result and result[0].avg_rate else 0
+
+
+@frappe.whitelist()
+def update_email_status(doctype, doc_names):
+    """
+    Update email status from Communication records for Sales Order or Sales Invoice.
+    
+    Args:
+        doctype: "Sales Order" or "Sales Invoice"
+        doc_names: List of document names (JSON string or list)
+    
+    Returns:
+        dict: Status with count of updated records
+    """
+    try:
+        # Convert JSON string to list if needed
+        if isinstance(doc_names, str):
+            import json
+            doc_names = json.loads(doc_names)
+        
+        # Validate doctype
+        if doctype not in ["Sales Order", "Sales Invoice"]:
+            return {
+                "success": False,
+                "error": "Invalid doctype. Only Sales Order and Sales Invoice allowed."
+            }
+        
+        updated_count = 0
+        
+        for doc_name in doc_names:
+            # Get the latest email communication for this document
+            communication = frappe.get_all(
+                "Communication",
+                filters={
+                    "reference_doctype": doctype,
+                    "reference_name": doc_name,
+                    "communication_medium": "Email"
+                },
+                fields=["name", "recipients", "communication_date", "status", "delivery_status", "read_by_recipient_on"],
+                order_by="communication_date desc",
+                limit=1
+            )
+            
+            # Get document
+            doc = frappe.get_doc(doctype, doc_name)
+            
+            if communication:
+                # Email was sent - update fields from Communication
+                comm = communication[0]
+                doc.custom_email_status = "Sent"
+                doc.custom_sent_to = comm.get("recipients", "")
+                doc.custom_sent_on = comm.get("communication_date")
+                doc.custom_communication_status = comm.get("delivery_status", "Sent")
+                doc.custom_link_to_communication = comm.get("name")
+                doc.custom_read_receipt_on = comm.get("read_by_recipient_on", "")
+            else:
+                # No email sent - set as Unsent
+                doc.custom_email_status = "Unsent"
+                doc.custom_sent_to = ""
+                doc.custom_sent_on = ""
+                doc.custom_communication_status = "Unsent"
+                doc.custom_link_to_communication = ""
+                doc.custom_read_receipt_on = ""
+            
+            # Save without validation for speed
+            doc.db_update()
+            updated_count += 1
+        
+        frappe.db.commit()
+        
+        return {
+            "success": True,
+            "updated_count": updated_count
+        }
+        
+    except Exception as e:
+        frappe.log_error(message=str(e), title="Update Email Status Error")
+        return {
+            "success": False,
+            "error": str(e)
+        }
