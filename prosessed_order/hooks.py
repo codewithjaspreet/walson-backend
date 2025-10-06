@@ -283,8 +283,6 @@ fixtures = [
                 "Non GST Customers - Sales Invoice",
                 "Non GST Supplier - Purchase Order",
                 "Non GST Supplier - Purchase Invoice",
-                "Email Status Updation SI",
-                "Email Status Updation SO"
             ]]
         }
     },
@@ -355,12 +353,12 @@ fixtures = [
         "dt": "Number Card",
         "filters": {
             "label": ["in", [
-                "Gross Profit This Month",
+                # "Gross Profit This Month",
                 "Sales Invoice Till Date",
                 "Sales order Till Date",
                 "Sales Invoice This Month",
                 "Sales order This Month",
-                "No Of Orders This Month",
+                "No Of Orders",
                 "No Of Invoices"
             ]]
         }
