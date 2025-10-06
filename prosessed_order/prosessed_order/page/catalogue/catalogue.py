@@ -330,23 +330,20 @@ def get_base64_image(url):
 
     return None
 
+
 def generate_pdf_html(group_tree, show_prices, show_stock, show_item_code, include_images=True):
-    """Generate HTML for PDF catalogue with 3-column layout, 4 rows per page,
-    each group starts on a new page, group title repeats on multiple pages,
-    and page numbers always appear at the bottom."""
-    
-    
+
     def get_base64_logo(file_url):
         try:
             if not file_url:
                 return None
             if file_url.startswith("/"):
-                file_url = get_url(file_url)
-            response = requests.get(file_url)
-            if response.status_code == 200:
-                encoded = base64.b64encode(response.content).decode("utf-8")
-                return f"data:image/png;base64,{encoded}"
+                file_path = frappe.get_site_path("public", file_url.lstrip("/"))
+                with open(file_path, "rb") as f:
+                    encoded = base64.b64encode(f.read()).decode("utf-8")
+                    return f"data:image/png;base64,{encoded}"
         except Exception:
+            frappe.log_error("Logo Fetch Error", frappe.get_traceback())
             return None
         return None
 
@@ -355,71 +352,221 @@ def generate_pdf_html(group_tree, show_prices, show_stock, show_item_code, inclu
             if not file_url:
                 return None
             if file_url.startswith("/"):
-                file_url = get_url(file_url)
-            response = requests.get(file_url)
-            if response.status_code == 200:
-                encoded = base64.b64encode(response.content).decode("utf-8")
-                return f"data:image/png;base64,{encoded}"
+                file_path = frappe.get_site_path("public", file_url.lstrip("/"))
+                with open(file_path, "rb") as f:
+                    encoded = base64.b64encode(f.read()).decode("utf-8")
+                    return f"data:image/png;base64,{encoded}"
         except Exception:
             return None
         return None
 
-    # Get company info
+    # Fetch Company Info
     try:
-        company_info = frappe.get_doc("Company", frappe.defaults.get_user_default("Company"))
-        company_name = company_info.company_name or "JAGAN-DEV"
-        company_logo = getattr(company_info, 'company_logo', None) or getattr(company_info, 'logo', None) or getattr(company_info, 'image', None)
+        company_name = frappe.defaults.get_user_default("Company") or frappe.db.get_single_value("Global Defaults", "default_company")
+        if not company_name:
+            raise Exception("No default company set.")
+
+        company_logo = frappe.get_value("Company", company_name, "company_logo")
         if not company_logo:
-            logo_file = frappe.get_value("File", {"attached_to_doctype": "Company", "attached_to_name": company_info.name, "is_private": 0}, "file_url")
-            if logo_file:
-                company_logo = logo_file
+            logo_file = frappe.get_value("File", {
+                "attached_to_doctype": "Company",
+                "attached_to_name": company_name,
+                "is_private": 0
+            }, "file_url")
+            company_logo = logo_file if logo_file else None
+
         company_logo = get_base64_logo(company_logo)
 
-        address_parts = [p for p in [company_info.address_line1, company_info.address_line2, company_info.city, company_info.state, company_info.pincode] if p]
-        company_address = ", ".join(address_parts) if address_parts else "Company address Line 1, Company address Line 2, Brisbane"
-    except Exception:
-        company_name = "JAGAN-DEV"
-        company_logo = None
-        company_address = "Company address Line 1, Company address Line 2, Brisbane"
+        # Fetch address via Dynamic Link
+        address_link = frappe.get_all("Dynamic Link", {
+            "link_doctype": "Company",
+            "link_name": company_name,
+            "parenttype": "Address"
+        }, ["parent"], limit=1)
 
-    # --- HTML Start ---
+        if address_link:
+            address = frappe.get_doc("Address", address_link[0]["parent"])
+            parts = [address.get("address_line1"), address.get("address_line2"),
+                     address.get("city"), address.get("state"), address.get("pincode")]
+            company_address = ", ".join([p for p in parts if p])
+        else:
+            company_address = "Company address not set"
+    except Exception:
+        company_name = "No Company Found"
+        company_logo = None
+        company_address = "Company address not set"
+
+    # HTML Start
     html = """
     <!DOCTYPE html>
     <html>
     <head>
         <meta charset="utf-8">
         <title>Catalogue</title>
-                <style>
+        <style>
             @page { size: A4; margin: 8mm; }
-            body { font-family: Arial, sans-serif; color: #333; margin: 0; padding: 0; font-size: 10px; line-height: 1.2; }
-            .page { page-break-after: always; page-break-inside: avoid; display: flex; flex-direction: column; justify-content: space-between; min-height: 100vh; box-sizing: border-box; }
-            .page:last-child { page-break-after: avoid; }
-            .page-header { height: 80px; background: #d32f2f; display: flex; align-items: center; justify-content: space-between; padding: 10px 20px; margin-bottom: 10px; }
-            .header-left { display: flex; align-items: center; gap: 15px; }
-            .company-logo { height: 50px; width: 50px; object-fit: contain; background: white; border-radius: 8px; padding: 5px; border: 1px solid #ccc; }
-            .company-name { color: white; font-size: 18px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; margin: 0; }
-            .header-right { text-align: right; color: white; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; }
-            .company-address { font-size: 11px; line-height: 1.2; margin: 0; text-align: right; white-space: nowrap; }
-            .page-content { flex-grow: 1; padding-bottom: 5px; }
-            .group-title { color: #d32f2f; font-size: 14px; font-weight: bold; margin: 15px 0 10px 0; border-bottom: 1px solid #d32f2f; padding-bottom: 3px; page-break-after: avoid; }
-            table.catalogue { width: 100%; border-spacing: 8px; table-layout: fixed; margin-bottom: 10px; }
+            body {
+                font-family: Arial, sans-serif;
+                color: #333;
+                margin: 0;
+                padding: 0;
+                font-size: 10px;
+                line-height: 1.2;
+            }
+            .page {
+                display: flex;
+                flex-direction: column;
+                min-height: 100vh;
+                justify-content: space-between;
+                box-sizing: border-box;
+                page-break-after: always;
+            }
+            .page:last-child {
+                page-break-after: avoid;
+            }
+            .page-header {
+                background: #d32f2f;
+                display: grid;
+                grid-template-columns: auto 1fr;
+                align-items: center;
+                padding: 10px 20px;
+                height: 80px;
+                margin-bottom: 10px;
+            }
+            .header-left {
+                display: flex;
+                align-items: center;
+                gap: 15px;
+            }
+            .company-logo {
+                height: 50px;
+                width: 50px;
+                object-fit: contain;
+                border-radius: 8px;
+            }
+            .company-name {
+                color: white;
+                font-size: 18px;
+                font-weight: bold;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+                margin: 0;
+            }
+            .header-right {
+                justify-self: end;
+                align-self: flex-start;
+                color: white;
+                text-align: right;
+                font-size: 11px;
+                max-width: 90%;
+            }
+            .company-address {
+                font-size: 11px;
+                margin: 0;
+                white-space: normal;
+                word-break: break-word;
+            }
+            .page-content {
+                flex-grow: 1;
+                padding-bottom: 5px;
+            }
+            .group-title {
+                color: #d32f2f;
+                font-size: 14px;
+                font-weight: bold;
+                margin: 15px 0 10px 0;
+                border-bottom: 1px solid #d32f2f;
+                padding-bottom: 3px;
+                page-break-after: avoid;
+            }
+            table.catalogue {
+                width: 100%;
+                border-spacing: 8px;
+                table-layout: fixed;
+                margin-bottom: 10px;
+            }
             tr { page-break-inside: avoid; }
-            td.item-cell { width: 33.33%; vertical-align: top; border: 1px solid #d32f2f; border-radius: 6px; padding: 8px; text-align: center; box-sizing: border-box; height: 160px; }
-            .item-content { display: flex; flex-direction: column; justify-content: flex-start; align-items: center; height: 100%; }
-            .item-image { max-height: 70px; max-width: 100%; margin-bottom: 5px; object-fit: contain; border-radius: 4px; }
-            .placeholder { height: 70px; width: 100%; margin-bottom: 5px; background: #f8f8f8; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #999; border-radius: 4px; }
-            .item-name { font-weight: bold; font-size: 11px; margin-bottom: 3px; word-wrap: break-word; text-align: center; line-height: 1.2; }
-            .brand { font-size: 9px; color: #666; margin-bottom: 3px; }
-            .price { font-size: 10px; font-weight: bold; color: #fff; background: #d32f2f; padding: 2px 5px; border-radius: 3px; display: inline-block; margin: 2px 0; }
-            .item-code { font-size: 9px; color: #444; font-family: monospace; margin-top: 2px; }
-            .stock { font-size: 9px; color: #000; margin-top: 2px; }
-            .page-footer { text-align: center; font-size: 9px; color: #555; padding-top: 20px; }
+            td.item-cell {
+                width: 33.33%;
+                vertical-align: top;
+                border: 1px solid #d32f2f;
+                border-radius: 6px;
+                padding: 8px;
+                text-align: center;
+                box-sizing: border-box;
+                height: 160px;
+            }
+            .item-content {
+                display: flex;
+                flex-direction: column;
+                justify-content: flex-start;
+                align-items: center;
+                height: 100%;
+            }
+            .item-image {
+                max-height: 70px;
+                max-width: 100%;
+                margin-bottom: 5px;
+                object-fit: contain;
+                border-radius: 4px;
+            }
+            .placeholder {
+                height: 70px;
+                width: 100%;
+                margin-bottom: 5px;
+                background: #f8f8f8;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 10px;
+                color: #999;
+                border-radius: 4px;
+            }
+            .item-name {
+                font-weight: bold;
+                font-size: 11px;
+                margin-bottom: 3px;
+                text-align: center;
+            }
+            .brand {
+                font-size: 9px;
+                color: #666;
+                margin-bottom: 3px;
+            }
+            .price {
+                font-size: 10px;
+                font-weight: bold;
+                color: #fff;
+                background: #d32f2f;
+                padding: 2px 5px;
+                border-radius: 3px;
+                display: inline-block;
+                margin: 2px 0;
+            }
+            .item-code {
+                font-size: 9px;
+                color: #444;
+                font-family: monospace;
+                margin-top: 2px;
+            }
+            .stock {
+                font-size: 9px;
+                color: #000;
+                margin-top: 2px;
+            }
+            .page-footer {
+                margin-top: auto;
+                padding: 10px 0 0;
+                text-align: center;
+                font-size: 9px;
+                color: #555;
+            }
         </style>
     </head>
     <body>
     """
 
-    # Flatten all items with group info
+    # Flatten items
     all_items = []
     for group in group_tree:
         items = group.get("items", [])
@@ -430,83 +577,70 @@ def generate_pdf_html(group_tree, show_prices, show_stock, show_item_code, inclu
             item["group_name"] = group_name
             all_items.append(item)
 
-    # Pagination: groups always start on new page
+    # Pagination
     pages, current_page, current_group = [], [], None
     for item in all_items:
         item_group = item["group_name"]
-        if item_group != current_group and len(current_page) > 0:
+        if item_group != current_group and current_page:
             pages.append({"group_name": current_group, "items": current_page})
             current_page = []
-
         rows_after_add = (len(current_page) + 1 + 2) // 3
-        if rows_after_add > 4 and len(current_page) > 0:
+        if rows_after_add > 4 and current_page:
             pages.append({"group_name": current_group, "items": current_page})
             current_page = []
-
         current_page.append(item)
         current_group = item_group
-
     if current_page:
         pages.append({"group_name": current_group, "items": current_page})
 
     total_pages = len(pages)
 
-    # --- Render Pages ---
+    # Render pages
     for page_num, page in enumerate(pages, start=1):
-        page_items = page["items"]
-        group_name = page["group_name"]
-
         html += f'''
         <div class="page">
             <div class="page-header">
                 <div class="header-left">'''
         if company_logo:
-            html += f'<img src="{company_logo}" class="company-logo" alt="Company Logo">'
+            html += f'<img src="{company_logo}" class="company-logo" alt="Logo">'
         html += f'<div class="company-name">{company_name}</div></div>'
         html += f'<div class="header-right"><div class="company-address">{company_address}</div></div>'
         html += '</div><div class="page-content">'
-        html += f'<div class="group-title">{group_name}</div><table class="catalogue">'
-        
+        html += f'<div class="group-title">{page["group_name"]}</div><table class="catalogue">'
+
         items_in_row = 0
-        for item in page_items:
+        for item in page["items"]:
             if items_in_row == 0:
                 html += '<tr>'
             html += '<td class="item-cell"><div class="item-content">'
-
-            # Image
             if include_images and item.get("image"):
                 base64_img = get_base64_image(item["image"])
                 if base64_img:
-                    html += f'<div style="height:70px;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:5px;"><img src="{base64_img}" class="item-image" alt="Product Image"></div>'
+                    html += f'<img src="{base64_img}" class="item-image" alt="Image">'
                 else:
                     html += '<div class="placeholder">No Image</div>'
             else:
                 html += '<div class="placeholder">No Image</div>'
-
-            html += f'<div class="item-name">{item.get("item_name","")}</div>'
+            html += f'<div class="item-name">{item.get("item_name", "")}</div>'
             if item.get("brand"):
                 html += f'<div class="brand">{item["brand"]}</div>'
             if show_prices:
-                html += f'<div class="price">₹ {float(item.get("price",0)):.2f}</div>'
+                html += f'<div class="price">₹ {float(item.get("price", 0)):.2f}</div>'
             if show_item_code:
-                html += f'<div class="item-code">{item.get("item_code","")}</div>'
+                html += f'<div class="item-code">{item.get("item_code", "")}</div>'
             if show_stock:
-                html += f'<div class="stock">Stock: {item.get("stock_qty",0)}</div>'
+                html += f'<div class="stock">Stock: {item.get("stock_qty", 0)}</div>'
             html += '</div></td>'
-
             items_in_row += 1
             if items_in_row == 3:
                 html += '</tr>'
                 items_in_row = 0
-
         if items_in_row > 0:
             while items_in_row < 3:
                 html += '<td></td>'
                 items_in_row += 1
             html += '</tr>'
         html += '</table></div>'
-
-        # Footer
         html += f'<div class="page-footer">Page {page_num} of {total_pages}</div>'
         html += '</div>'
 
