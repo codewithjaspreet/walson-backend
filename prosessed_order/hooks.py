@@ -505,5 +505,7 @@ fixtures = [
                 "Pricing Rule-custom_pricing_rule_description",
             ]]
         }
-    }
+    },
+
+   
 ]
