@@ -75,5 +75,27 @@
   "name": "Sales Invoice - Client",
   "script": "frappe.ui.form.on('Sales Invoice', {\r\n\tvalidate: (frm) => {\r\n\t\tif (frm.doc.is_return) {\r\n\t\t\tfrm.set_value('naming_series', \"CN-.YY.-\");\r\n\t\t\tfrm.refresh_field(\"naming_series\");\r\n\t\t}\r\n\t}\r\n});\r\n",
   "view": "Form"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
+  "dt": "Sales Order",
+  "enabled": 1,
+  "modified": "2025-10-07 21:17:02.632671",
+  "module": "Prosessed Order",
+  "name": "Fetch so sales qty",
+  "script": "frappe.ui.form.on('Sales Order Item', {\r\n    item_code: function(frm, cdt, cdn) {\r\n        let row = locals[cdt][cdn];\r\n\r\n        // Wait until item details are fully fetched\r\n        frappe.timeout(0.3).then(() => {\r\n            calculate_custom_sales_uom_qty(frm, cdt, cdn);\r\n        });\r\n    },\r\n\r\n    actual_qty: function(frm, cdt, cdn) {\r\n        calculate_custom_sales_uom_qty(frm, cdt, cdn);\r\n    },\r\n\r\n    conversion_factor: function(frm, cdt, cdn) {\r\n        calculate_custom_sales_uom_qty(frm, cdt, cdn);\r\n    }\r\n});\r\n\r\nfunction calculate_custom_sales_uom_qty(frm, cdt, cdn) {\r\n    const row = locals[cdt][cdn];\r\n\r\n    const actual_qty = flt(row.actual_qty);\r\n    const conversion_factor = flt(row.conversion_factor);\r\n\r\n    if (actual_qty && conversion_factor) {\r\n        const result = actual_qty / conversion_factor;\r\n        frappe.model.set_value(cdt, cdn, 'custom_sales_uom_qty', result);\r\n    } else {\r\n        // If data not yet available, recheck shortly\r\n        frappe.timeout(0.2).then(() => {\r\n            const r = locals[cdt][cdn];\r\n            if (flt(r.actual_qty) && flt(r.conversion_factor)) {\r\n                const result = flt(r.actual_qty) / flt(r.conversion_factor);\r\n                frappe.model.set_value(cdt, cdn, 'custom_sales_uom_qty', result);\r\n            }\r\n        });\r\n    }\r\n}\r\n",
+  "view": "Form"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Client Script",
+  "dt": "Sales Invoice",
+  "enabled": 1,
+  "modified": "2025-10-07 21:16:16.461518",
+  "module": "Prosessed Order",
+  "name": "Fetch si sales qty",
+  "script": "frappe.ui.form.on('Sales Invoice Item', {\r\n    item_code: function(frm, cdt, cdn) {\r\n        let row = locals[cdt][cdn];\r\n\r\n        // Wait until item details are fully fetched\r\n        frappe.timeout(0.3).then(() => {\r\n            calculate_custom_sales_uom_qty(frm, cdt, cdn);\r\n        });\r\n    },\r\n\r\n    actual_qty: function(frm, cdt, cdn) {\r\n        calculate_custom_sales_uom_qty(frm, cdt, cdn);\r\n    },\r\n\r\n    conversion_factor: function(frm, cdt, cdn) {\r\n        calculate_custom_sales_uom_qty(frm, cdt, cdn);\r\n    }\r\n});\r\n\r\nfunction calculate_custom_sales_uom_qty(frm, cdt, cdn) {\r\n    const row = locals[cdt][cdn];\r\n\r\n    const actual_qty = flt(row.actual_qty);\r\n    const conversion_factor = flt(row.conversion_factor);\r\n\r\n    if (actual_qty && conversion_factor) {\r\n        const result = actual_qty / conversion_factor;\r\n        frappe.model.set_value(cdt, cdn, 'custom_sales_uom_qty', result);\r\n    } else {\r\n        // If data not yet available, recheck shortly\r\n        frappe.timeout(0.2).then(() => {\r\n            const r = locals[cdt][cdn];\r\n            if (flt(r.actual_qty) && flt(r.conversion_factor)) {\r\n                const result = flt(r.actual_qty) / flt(r.conversion_factor);\r\n                frappe.model.set_value(cdt, cdn, 'custom_sales_uom_qty', result);\r\n            }\r\n        });\r\n    }\r\n}\r\n",
+  "view": "Form"
  }
 ]

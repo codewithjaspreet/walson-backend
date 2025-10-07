@@ -283,6 +283,8 @@ fixtures = [
                 "Non GST Customers - Sales Invoice",
                 "Non GST Supplier - Purchase Order",
                 "Non GST Supplier - Purchase Invoice",
+                "Fetch si sales qty",
+                "Fetch so sales qty"
             ]]
         }
     },
@@ -329,6 +331,14 @@ fixtures = [
         "filters": {
             "name": ["in", [
                 "Non GST Customer"
+            ]]
+        }
+    },
+    {
+        "dt": "Workspace",
+        "filters": {
+            "name": ["in", [
+                "Stock"
             ]]
         }
     },
@@ -418,6 +428,7 @@ fixtures = [
                 "Sales Order-custom_sent_on",
                 "Sales Order-custom_read_receipt_on",
                 "Sales Order-custom_email_status",
+                "Sales Order Item-custom_sales_uom_qty",
                 
                 "Address-custom_note",
                 
@@ -454,6 +465,7 @@ fixtures = [
                 "Sales Invoice-custom_read_receipt_on",
                 "Sales Invoice-custom_communication",
                 "Sales Invoice-custom_email_status",
+                "Sales Invoice Item-custom_sales_uom_qty",
                 
                 "Quotation-custom_order_source",
                 "Quotation-custom_quotation_detail_notes",
