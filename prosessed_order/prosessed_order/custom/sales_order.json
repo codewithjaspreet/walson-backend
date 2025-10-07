@@ -326,6 +326,7 @@
     "fieldname": "custom_trip_field",
     "label": "Linked Trip",
     "fieldtype": "Link",
+    "module":"Prosessed Order",
     "options": "Trip",
     "insert_after": "custom_field_visit",
     "read_only": 1,
