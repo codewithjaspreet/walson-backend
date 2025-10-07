@@ -345,7 +345,9 @@ fixtures = [
         "filters": {
             "name": ["in", [
                 "Sales Invoice-naming_series-default",
-                "Sales Invoice-naming_series-options"
+                "Sales Invoice-naming_series-options",
+                "Sales Invoice-disable_rounded_total-default",
+                "Sales Order-disable_rounded_total-default"
             ]]
         }
     },
