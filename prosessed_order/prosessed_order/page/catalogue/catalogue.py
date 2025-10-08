@@ -4,6 +4,8 @@ import logging
 from frappe.utils.pdf import get_pdf
 from frappe.utils import get_url
 import os
+from PIL import Image
+import io
 import base64
 import requests
 
@@ -332,33 +334,120 @@ def get_base64_image(url):
 
 
 def generate_pdf_html(group_tree, show_prices, show_stock, show_item_code, include_images=True):
+    import io, os, base64, requests
+    from PIL import Image
+    import frappe
 
-    def get_base64_logo(file_url):
+    def compress_image(image_data, max_size=(150, 150), quality=70):
+        """Compress image but preserve transparency (use PNG if alpha present)"""
+        try:
+            img = Image.open(io.BytesIO(image_data))
+
+            has_transparency = img.mode in ('RGBA', 'LA', 'P')
+            if img.mode == 'P':
+                img = img.convert('RGBA')
+
+            # Resize if image is too large
+            img.thumbnail(max_size, Image.Resampling.LANCZOS)
+
+            output = io.BytesIO()
+
+            # Save with transparency support
+            if has_transparency:
+                img.save(output, format='PNG', optimize=True)
+            else:
+                img = img.convert('RGB')
+                img.save(output, format='JPEG', quality=quality, optimize=True)
+
+            return output.getvalue()
+        except Exception as e:
+            frappe.logger().warning(f"Image compression failed: {str(e)}")
+            return None
+
+    def get_base64_from_file(file_url):
+        """Read image from filesystem, compress, and convert to base64"""
         try:
             if not file_url:
                 return None
+
             if file_url.startswith("/"):
-                file_path = frappe.get_site_path("public", file_url.lstrip("/"))
-                with open(file_path, "rb") as f:
-                    encoded = base64.b64encode(f.read()).decode("utf-8")
-                    return f"data:image/png;base64,{encoded}"
+                file_url = file_url.lstrip("/")
+
+            file_path = frappe.get_site_path("public", file_url)
+
+            if not os.path.exists(file_path):
+                return None
+
+            with open(file_path, "rb") as f:
+                image_data = f.read()
+
+            compressed_data = compress_image(image_data)
+            if not compressed_data:
+                if len(image_data) > 500000:
+                    return None
+                compressed_data = image_data
+
+            # Detect image type (PNG if transparency preserved)
+            try:
+                img = Image.open(io.BytesIO(compressed_data))
+                mime_type = "image/png" if img.mode in ('RGBA', 'LA') else "image/jpeg"
+            except Exception:
+                mime_type = "image/jpeg"
+
+            encoded = base64.b64encode(compressed_data).decode("utf-8")
+            return f"data:{mime_type};base64,{encoded}"
+
+        except Exception as e:
+            frappe.logger().warning(f"Error reading file {file_url}: {str(e)}")
+            return None
+
+    def get_base64_from_url(url):
+        """Download image from external URL, compress, and convert to base64"""
+        try:
+            headers = {'User-Agent': 'Mozilla/5.0'}
+            resp = requests.get(url, timeout=10, headers=headers, verify=False)
+
+            if resp.status_code == 200:
+                compressed_data = compress_image(resp.content)
+                if not compressed_data:
+                    if len(resp.content) > 500000:
+                        return None
+                    compressed_data = resp.content
+
+                try:
+                    img = Image.open(io.BytesIO(compressed_data))
+                    mime_type = "image/png" if img.mode in ('RGBA', 'LA') else "image/jpeg"
+                except Exception:
+                    mime_type = "image/jpeg"
+
+                encoded = base64.b64encode(compressed_data).decode("utf-8")
+                return f"data:{mime_type};base64,{encoded}"
+        except Exception as e:
+            frappe.logger().warning(f"Error fetching URL {url}: {str(e)}")
+            return None
+
+    def get_base64_logo(file_url):
+        """Get logo as base64 - handles both local files and external URLs"""
+        try:
+            if not file_url:
+                return None
+            if file_url.startswith("http://") or file_url.startswith("https://"):
+                return get_base64_from_url(file_url)
+            return get_base64_from_file(file_url)
         except Exception:
             frappe.log_error("Logo Fetch Error", frappe.get_traceback())
             return None
-        return None
 
     def get_base64_image(file_url):
+        """Get image as base64 - handles both local files and external URLs"""
         try:
             if not file_url:
                 return None
-            if file_url.startswith("/"):
-                file_path = frappe.get_site_path("public", file_url.lstrip("/"))
-                with open(file_path, "rb") as f:
-                    encoded = base64.b64encode(f.read()).decode("utf-8")
-                    return f"data:image/png;base64,{encoded}"
+            if file_url.startswith("http://") or file_url.startswith("https://"):
+                return get_base64_from_url(file_url)
+            return get_base64_from_file(file_url)
         except Exception:
             return None
-        return None
 
     # Fetch Company Info
     try:
@@ -443,6 +532,7 @@ def generate_pdf_html(group_tree, show_prices, show_stock, show_item_code, inclu
                 width: 50px;
                 object-fit: contain;
                 border-radius: 8px;
+                background-color: transparent;
             }
             .company-name {
                 color: white;
@@ -566,7 +656,7 @@ def generate_pdf_html(group_tree, show_prices, show_stock, show_item_code, inclu
     <body>
     """
 
-    # Flatten items
+    # Flatten and render pages (same as before)
     all_items = []
     for group in group_tree:
         items = group.get("items", [])
@@ -577,7 +667,6 @@ def generate_pdf_html(group_tree, show_prices, show_stock, show_item_code, inclu
             item["group_name"] = group_name
             all_items.append(item)
 
-    # Pagination
     pages, current_page, current_group = [], [], None
     for item in all_items:
         item_group = item["group_name"]

@@ -284,6 +284,8 @@ fixtures = [
                 "Non GST Customers - Sales Invoice",
                 "Non GST Supplier - Purchase Order",
                 "Non GST Supplier - Purchase Invoice",
+                "Fetch si sales qty",
+                "Fetch so sales qty"
             ]]
         }
     },
@@ -334,6 +336,14 @@ fixtures = [
         }
     },
     {
+        "dt": "Workspace",
+        "filters": {
+            "name": ["in", [
+                "Stock"
+            ]]
+        }
+    },
+    {
         "dt": "Supplier Group",
         "filters": {
             "name": ["in", [
@@ -346,7 +356,9 @@ fixtures = [
         "filters": {
             "name": ["in", [
                 "Sales Invoice-naming_series-default",
-                "Sales Invoice-naming_series-options"
+                "Sales Invoice-naming_series-options",
+                "Sales Invoice-disable_rounded_total-default",
+                "Sales Order-disable_rounded_total-default"
             ]]
         }
     },
@@ -417,7 +429,8 @@ fixtures = [
                 "Sales Order-custom_sent_on",
                 "Sales Order-custom_read_receipt_on",
                 "Sales Order-custom_email_status",
-
+                "Sales Order Item-custom_sales_uom_qty",
+                
                 "Address-custom_note",
 
                 "Batch-custom_vendor_batch",
@@ -453,7 +466,8 @@ fixtures = [
                 "Sales Invoice-custom_read_receipt_on",
                 "Sales Invoice-custom_communication",
                 "Sales Invoice-custom_email_status",
-
+                "Sales Invoice Item-custom_sales_uom_qty",
+                
                 "Quotation-custom_order_source",
                 "Quotation-custom_quotation_detail_notes",
 
