@@ -500,5 +500,37 @@
    }
   ],
   "timeout": 0
+ },
+ {
+  "add_total_row": 0,
+  "add_translate_data": 0,
+  "columns": [],
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Report",
+  "filters": [],
+  "is_standard": "No",
+  "javascript": null,
+  "json": null,
+  "letter_head": null,
+  "modified": "2025-10-08 11:26:44.992474",
+  "module": "Prosessed Order",
+  "name": "Batches Expiring in 90 Days",
+  "prepared_report": 0,
+  "query": "SELECT\r\n    i.item_group AS \"Item Group:Link/Item Group:150\",\r\n    i.name AS \"Item Code:Link/Item:150\",\r\n    i.item_name AS \"Item Name::180\",\r\n    i.stock_uom AS \"Stock UOM:Link/UOM:100\",\r\n    COALESCE(SUM(bin.actual_qty), 0) AS \"Overall Stock:Float:120\",\r\n    b.name AS \"Batch ID:Link/Batch:150\",\r\n    b.batch_qty AS \"Batch Qty:Float:120\",\r\n    b.expiry_date AS \"Expiry Date:Date:120\",\r\n    DATEDIFF(b.expiry_date, CURDATE()) AS \"Expires In (Days):Int:130\"\r\nFROM\r\n    `tabBatch` b\r\nLEFT JOIN\r\n    `tabItem` i ON i.name = b.item\r\nLEFT JOIN\r\n    `tabBin` bin ON bin.item_code = b.item\r\nWHERE\r\n    b.disabled = 0\r\n    AND b.expiry_date IS NOT NULL\r\n    AND b.expiry_date BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 90 DAY)\r\n    AND b.batch_qty > 0\r\nGROUP BY\r\n    b.name, i.name\r\nORDER BY\r\n    b.expiry_date ASC;\r\n",
+  "ref_doctype": "Batch",
+  "reference_report": null,
+  "report_name": "Batches Expiring in 90 Days",
+  "report_script": null,
+  "report_type": "Query Report",
+  "roles": [
+   {
+    "parent": "Batches Expiring in 90 Days",
+    "parentfield": "roles",
+    "parenttype": "Report",
+    "role": "Item Manager"
+   }
+  ],
+  "timeout": 0
  }
 ]

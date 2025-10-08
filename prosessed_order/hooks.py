@@ -399,7 +399,8 @@ fixtures = [
                 "Sales Rep Wise Gross Profit",
                 "Item Group Wise Gross Profit",
                 "Invoice Wise Gross Profit",
-                "Purchase Order Consumption"
+                "Purchase Order Consumption",
+                "Batches Expiring in 90 Days"
             ]]
         }
     },
