@@ -82,16 +82,29 @@
    "fieldtype": "Time",
    "label": "Visit Time",
    "reqd": 1
+  },
+
+
+  {
+    "dt": "Field Visit",
+    "fieldname": "custom_trip_field",
+    "label": "Linked Trip",
+    "fieldtype": "Link",
+    "module":"Prosessed Order",
+    "options": "Trip",
+    "insert_after": "linked_sales_order",
+    "read_only": 1,
+    "in_list_view": 1
   }
+  
+  
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [
-  {
-   "link_doctype": "Sales Order",
-   "link_fieldname": "custom_field_visit"
-  }
+  
+
  ],
  "modified": "2025-04-11 13:11:52.382267",
  "modified_by": "Administrator",

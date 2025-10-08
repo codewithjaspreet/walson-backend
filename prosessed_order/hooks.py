@@ -34,7 +34,8 @@ doctype_js = {
                 "Item" : "public/js/items.js",
                 "Customer" : "public/js/customer.js",
                 "Purchase Order" : "public/js/purchase_order_item.js",
-                "Purchase Receipt" : "public/js/purchase_receipt_item.js"
+                "Purchase Receipt" : "public/js/purchase_receipt_item.js",
+                "Address":"public/js/address.js"
 			}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 doctype_list_js = {
@@ -259,7 +260,7 @@ doc_events = {
 	    "on_update_after_submit": "prosessed_order.crud_events.update_purchase_order_workflow_state"
 
 	},
-	
+
 	"Stock Entry": {
 		"validate" : "prosessed_order.crud_events.create_batch",
 		# "before_submit" : "prosessed_order.crud_events.create_item_wise_batch",
@@ -283,8 +284,8 @@ fixtures = [
                 "Non GST Customers - Sales Invoice",
                 "Non GST Supplier - Purchase Order",
                 "Non GST Supplier - Purchase Invoice",
-                "Email Status Updation SI",
-                "Email Status Updation SO"
+                "Fetch si sales qty",
+                "Fetch so sales qty"
             ]]
         }
     },
@@ -335,6 +336,14 @@ fixtures = [
         }
     },
     {
+        "dt": "Workspace",
+        "filters": {
+            "name": ["in", [
+                "Stock"
+            ]]
+        }
+    },
+    {
         "dt": "Supplier Group",
         "filters": {
             "name": ["in", [
@@ -347,7 +356,9 @@ fixtures = [
         "filters": {
             "name": ["in", [
                 "Sales Invoice-naming_series-default",
-                "Sales Invoice-naming_series-options"
+                "Sales Invoice-naming_series-options",
+                "Sales Invoice-disable_rounded_total-default",
+                "Sales Order-disable_rounded_total-default"
             ]]
         }
     },
@@ -355,12 +366,12 @@ fixtures = [
         "dt": "Number Card",
         "filters": {
             "label": ["in", [
-                "Gross Profit This Month",
+                # "Gross Profit This Month",
                 "Sales Invoice Till Date",
                 "Sales order Till Date",
                 "Sales Invoice This Month",
                 "Sales order This Month",
-                "No Of Orders This Month",
+                "No Of Orders",
                 "No Of Invoices"
             ]]
         }
@@ -371,7 +382,7 @@ fixtures = [
             "is_standard": 0,
             "name": ["in", [
                 "Sales Order Value Monthly",
-                
+
             ]]
         }
     },
@@ -418,11 +429,12 @@ fixtures = [
                 "Sales Order-custom_sent_on",
                 "Sales Order-custom_read_receipt_on",
                 "Sales Order-custom_email_status",
+                "Sales Order Item-custom_sales_uom_qty",
                 
                 "Address-custom_note",
-                
+
                 "Batch-custom_vendor_batch",
-                
+
                 "Customer-custom_xero_contact_id",
                 "Customer-custom_old_id",
                 "Customer-custom_business",
@@ -434,7 +446,7 @@ fixtures = [
 
                 "Company-custom_disable_discount_apply",
                 "Company-custom_disable_price_edit",
-                
+
                 "Sales Invoice-custom_attach_proof",
                 "Sales Invoice-custom_sales_invoice_gross_profit",
                 "Sales Invoice-custom_sales_invoice_gross_profit_percent",
@@ -454,14 +466,15 @@ fixtures = [
                 "Sales Invoice-custom_read_receipt_on",
                 "Sales Invoice-custom_communication",
                 "Sales Invoice-custom_email_status",
+                "Sales Invoice Item-custom_sales_uom_qty",
                 
                 "Quotation-custom_order_source",
                 "Quotation-custom_quotation_detail_notes",
-                
+
                 "Quotation Item-custom_quotation_item_details",
-                
+
                 "Delivery Note Item-custom_no_of_stickers",
-                
+
                 "Item-custom_publish_on_app",
                 "Item-custom_column_break_2cied",
                 "Item-custom_location",
@@ -473,20 +486,20 @@ fixtures = [
                 "Item-custom_product_type",
                 "Item-custom_is_recommended",
                 "Item Group-custom_hassubcategories",
-                
+
                 "Purchase Order-custom_attach_document_proof",
                 "Purchase Order-custom_old_id",
-                
+
                 "Purchase Receipt Item-custom_no_of_stickers",
                 "Purchase Receipt Item-custom_po_qty",
                 "Purchase Receipt Item-custom_purchase_order_item_id",
                 "Purchase Receipt Item-custom_expiry_date",
                 "Purchase Receipt Item-custom_vendor_batch",
-                
+
                 "Stock Entry Detail-custom_expiry_date",
                 "Stock Entry Detail-custom_vendor_batch",
                 "Stock Entry Detail-custom_no_of_stickers",
-                
+
                 "Supplier-custom_old_id",
                 "Supplier-custom_business",
                 "Supplier-custom_company",
@@ -505,5 +518,7 @@ fixtures = [
                 "Pricing Rule-custom_pricing_rule_description",
             ]]
         }
-    }
+    },
+
+
 ]
