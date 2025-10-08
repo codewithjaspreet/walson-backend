@@ -454,7 +454,7 @@ def give_mobile_app_access(doc):
 			# Create user info in external system
 			create_user_in_external_system(email_id, customer_name, custom_company)
 			frappe.msgprint(f"User created in the external system for {email_id}")
-			
+
 
 def send_app_download_email(email, password, company_name):
     """
@@ -533,10 +533,10 @@ def send_app_download_email(email, password, company_name):
 
 
 
-    
 
 
-    
+
+
 
 
 
@@ -565,7 +565,7 @@ def create_user_in_external_system(email, customer_name, company):
 
 	for row in businesses:
 		businesses_list.append(row.get("name"))
-		
+
 	current_url = frappe.utils.get_url()
 	# Check if the company exists
 	if company not in businesses_list:
@@ -632,11 +632,11 @@ def get_average_buying_price(item_code):
 def update_email_status(doctype, doc_names):
     """
     Update email status from Communication records for Sales Order or Sales Invoice.
-    
+
     Args:
         doctype: "Sales Order" or "Sales Invoice"
         doc_names: List of document names (JSON string or list)
-    
+
     Returns:
         dict: Status with count of updated records
     """
@@ -645,16 +645,16 @@ def update_email_status(doctype, doc_names):
         if isinstance(doc_names, str):
             import json
             doc_names = json.loads(doc_names)
-        
+
         # Validate doctype
         if doctype not in ["Sales Order", "Sales Invoice"]:
             return {
                 "success": False,
                 "error": "Invalid doctype. Only Sales Order and Sales Invoice allowed."
             }
-        
+
         updated_count = 0
-        
+
         for doc_name in doc_names:
             # Get the latest email communication for this document
             communication = frappe.get_all(
@@ -668,10 +668,10 @@ def update_email_status(doctype, doc_names):
                 order_by="communication_date desc",
                 limit=1
             )
-            
+
             # Get document
             doc = frappe.get_doc(doctype, doc_name)
-            
+
             if communication:
                 # Email was sent - update fields from Communication
                 comm = communication[0]
@@ -689,21 +689,80 @@ def update_email_status(doctype, doc_names):
                 doc.custom_communication_status = "Unsent"
                 doc.custom_link_to_communication = ""
                 doc.custom_read_receipt_on = ""
-            
+
             # Save without validation for speed
             doc.db_update()
             updated_count += 1
-        
+
         frappe.db.commit()
-        
+
         return {
             "success": True,
             "updated_count": updated_count
         }
-        
+
     except Exception as e:
         frappe.log_error(message=str(e), title="Update Email Status Error")
         return {
             "success": False,
             "error": str(e)
         }
+
+
+GOOGLE_MAPS_API_KEY = 'AIzaSyAmId3xR3vI4Rf3lCdbJhA4sBvriKio_6s'
+
+@frappe.whitelist()
+def update_place_id(lat: float = None, long: float = None):
+    """
+    Fetch Google Place ID for a given latitude and longitude
+    and save it in the current Address document (based on lat/long match).
+
+    Args:
+        lat (float): Latitude
+        long (float): Longitude
+
+    Returns:
+        dict: Result message and saved place_id
+    """
+    try:
+        if not lat or not long:
+            return {"status": False, "message": "Latitude and Longitude are required"}
+
+        # Get place ID from Google Geocoding API
+        url = f"https://maps.googleapis.com/maps/api/geocode/json?latlng={lat},{long}&key={GOOGLE_MAPS_API_KEY}"
+        res = requests.get(url)
+        data = res.json()
+
+        if data.get("status") != "OK" or not data.get("results"):
+            frappe.logger().error(f"Google Geocode API Error: {data}")
+            return {"status": False, "message": "No place found for given coordinates"}
+
+        place_id = data["results"][0].get("place_id")
+
+        # Find address doc with same lat/long (to update)
+        address = frappe.db.get_value(
+            "Address",
+            {"custom_latitude": lat, "custom_longitude": long},
+            "name"
+        )
+
+        if not address:
+            return {
+                "status": False,
+                "message": "No Address found with matching latitude and longitude"
+            }
+
+        # Save the place ID
+        frappe.db.set_value("Address", address, "custom_google_map_link", place_id)
+        frappe.db.commit()
+
+        return {
+            "status": True,
+            "message": f"Place ID updated successfully for Address {address}",
+            "place_id": place_id,
+            "address": address
+        }
+
+    except Exception as e:
+        frappe.log_error(frappe.get_traceback(), "Update Address Place ID Error")
+        return {"status": False, "message": str(e)}
