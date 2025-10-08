@@ -1,6 +1,6 @@
 {
     "actions": [],
-    "allow_rename": 1,
+    "autoname": "Trip-.#####",
     "creation": "2025-09-17 16:06:36.089376",
     "doctype": "DocType",
     "engine": "InnoDB",
@@ -125,6 +125,7 @@
     "modified": "2025-09-25 13:45:00.000000",
     "modified_by": "Administrator",
     "module": "Prosessed Order",
+    "naming_rule": "Expression",
     "name": "Trip",
     "owner": "Administrator",
     "permissions": [
