@@ -272,23 +272,23 @@ doc_events = {
 
 
 fixtures = [
-    {
-        "dt": "Client Script",
-        "filters": {
-            "name": ["in", [
-                "Sales Invoice - Client",
-                "Purchase Order - Client",
-                "Purchase Order - Client",
-                "Stock Entry - Client",
-                "Non GST Customers - Sales Order",
-                "Non GST Customers - Sales Invoice",
-                "Non GST Supplier - Purchase Order",
-                "Non GST Supplier - Purchase Invoice",
-                "Fetch si sales qty",
-                "Fetch so sales qty"
-            ]]
-        }
-    },
+#     {
+#         "dt": "Client Script",
+#         "filters": {
+#             "name": ["in", [
+#                 "Sales Invoice - Client",
+#                 "Purchase Order - Client",
+#                 "Purchase Order - Client",
+#                 "Stock Entry - Client",
+#                 "Non GST Customers - Sales Order",
+#                 "Non GST Customers - Sales Invoice",
+#                 "Non GST Supplier - Purchase Order",
+#                 "Non GST Supplier - Purchase Invoice",
+#                 "Fetch si sales qty",
+#                 "Fetch so sales qty"
+#             ]]
+#         }
+#     },
     {
         "dt": "Role",
         "filters": {
