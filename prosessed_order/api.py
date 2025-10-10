@@ -766,3 +766,16 @@ def update_place_id(lat: float = None, long: float = None):
     except Exception as e:
         frappe.log_error(frappe.get_traceback(), "Update Address Place ID Error")
         return {"status": False, "message": str(e)}
+
+
+@frappe.whitelist()
+def calculate_custom_sales_uom_qty(doc, method=None):
+    """
+    Auto-calculate custom_sales_uom_qty for each Sales Order Item
+    as: actual_qty / conversion_factor
+    """
+    for item in doc.items:
+        if item.actual_qty and item.conversion_factor:
+            item.custom_sales_uom_qty = item.actual_qty / item.conversion_factor
+        else:
+            item.custom_sales_uom_qty = 0.0  # or None
