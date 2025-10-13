@@ -34,13 +34,14 @@ doctype_js = {
                 "Item" : "public/js/items.js",
                 "Customer" : "public/js/customer.js",
                 "Purchase Order" : "public/js/purchase_order_item.js",
-                "Purchase Receipt" : "public/js/purchase_receipt_item.js",
-                "Address":"public/js/address.js"
+                "Purchase Receipt" : "public/js/purchase_receipt_item.js"
 			}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 doctype_list_js = {
     "Sales Order": "public/js/sales_order_list.js",
-    "Sales Invoice": "public/js/sales_invoice_list.js"
+    "Sales Invoice": "public/js/sales_invoice_list.js",
+    "Address":"public/js/address.js"
+
 }
 
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
@@ -272,23 +273,23 @@ doc_events = {
 
 
 fixtures = [
-    {
-        "dt": "Client Script",
-        "filters": {
-            "name": ["in", [
-                "Sales Invoice - Client",
-                "Purchase Order - Client",
-                "Purchase Order - Client",
-                "Stock Entry - Client",
-                "Non GST Customers - Sales Order",
-                "Non GST Customers - Sales Invoice",
-                "Non GST Supplier - Purchase Order",
-                "Non GST Supplier - Purchase Invoice",
-                "Fetch si sales qty",
-                "Fetch so sales qty"
-            ]]
-        }
-    },
+#     {
+#         "dt": "Client Script",
+#         "filters": {
+#             "name": ["in", [
+#                 "Sales Invoice - Client",
+#                 "Purchase Order - Client",
+#                 "Purchase Order - Client",
+#                 "Stock Entry - Client",
+#                 "Non GST Customers - Sales Order",
+#                 "Non GST Customers - Sales Invoice",
+#                 "Non GST Supplier - Purchase Order",
+#                 "Non GST Supplier - Purchase Invoice",
+#                 "Fetch si sales qty",
+#                 "Fetch so sales qty"
+#             ]]
+#         }
+#     },
     {
         "dt": "Role",
         "filters": {
@@ -400,7 +401,8 @@ fixtures = [
                 "Sales Rep Wise Gross Profit",
                 "Item Group Wise Gross Profit",
                 "Invoice Wise Gross Profit",
-                "Purchase Order Consumption"
+                "Purchase Order Consumption",
+                "Batches Expiring in 90 Days"
             ]]
         }
     },
@@ -416,7 +418,7 @@ fixtures = [
                 "Sales Order-custom_gross_profit_",
                 "Sales Order-custom_gross_profit",
                 "Sales Order-custom_old_id",
-                "Sales Order-custom_item_card",
+                # "Sales Order-custom_item_card",
                 "Sales Order-custom_section_break_mvzlw",
                 "Sales Order-custom_sales_rep",
                 "Sales Order Item-custom_item_detail_notes",
