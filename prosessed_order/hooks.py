@@ -418,7 +418,7 @@ fixtures = [
                 "Sales Order-custom_gross_profit_",
                 "Sales Order-custom_gross_profit",
                 "Sales Order-custom_old_id",
-                "Sales Order-custom_item_card",
+                # "Sales Order-custom_item_card",
                 "Sales Order-custom_section_break_mvzlw",
                 "Sales Order-custom_sales_rep",
                 "Sales Order Item-custom_item_detail_notes",
