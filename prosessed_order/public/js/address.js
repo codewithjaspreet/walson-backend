@@ -12,7 +12,7 @@ frappe.listview_settings['Address'] = {
 
                     try {
                         const response = await frappe.call({
-                            method: "prosessed_order.api.bulk_sync_address_geolocation"
+                            method: "prosessed_order.api.start_bulk_sync_address_geolocation"
                         });
 
                         frappe.hide_progress();
