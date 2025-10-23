@@ -33,15 +33,22 @@ doctype_js = {
                 "Sales Invoice" : "public/js/sales_invoice.js",
                 "Item" : "public/js/items.js",
                 "Customer" : "public/js/customer.js",
+<<<<<<< HEAD
                 "Purchase Order" : ["public/js/purchase_order_item.js", "public/js/purchase_order.js"],
                 "Purchase Receipt" : "public/js/purchase_receipt_item.js",
                 "Address":"public/js/address.js",
                 "Purchase Invoice" : "public/js/purchase_invoice.js"
+=======
+                "Purchase Order" : "public/js/purchase_order_item.js",
+                "Purchase Receipt" : "public/js/purchase_receipt_item.js"
+>>>>>>> 27b102e6755b8bae325c3d6a8bec0f7b43bad63d
 			}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 doctype_list_js = {
     "Sales Order": "public/js/sales_order_list.js",
-    "Sales Invoice": "public/js/sales_invoice_list.js"
+    "Sales Invoice": "public/js/sales_invoice_list.js",
+    "Address":"public/js/address.js"
+
 }
 
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
@@ -424,7 +431,7 @@ fixtures = [
                 "Sales Order-custom_gross_profit_",
                 "Sales Order-custom_gross_profit",
                 "Sales Order-custom_old_id",
-                "Sales Order-custom_item_card",
+                # "Sales Order-custom_item_card",
                 "Sales Order-custom_section_break_mvzlw",
                 "Sales Order-custom_sales_rep",
                 "Sales Order Item-custom_item_detail_notes",

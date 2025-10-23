@@ -11,7 +11,7 @@ from frappe.utils import random_string
 import json
 import requests
 from frappe.utils import get_url
-
+import time
 
 
 @frappe.whitelist()
@@ -768,6 +768,7 @@ def update_place_id(lat: float = None, long: float = None):
         return {"status": False, "message": str(e)}
 
 
+<<<<<<< HEAD
 @frappe.whitelist()
 def calculate_custom_sales_uom_qty(doc, method=None):
     """
@@ -779,3 +780,227 @@ def calculate_custom_sales_uom_qty(doc, method=None):
             item.custom_sales_uom_qty = item.actual_qty / item.conversion_factor
         else:
             item.custom_sales_uom_qty = 0.0  # or None
+=======
+
+
+# @frappe.whitelist()
+# def bulk_sync_address_geolocation():
+#     """
+#     Bulk sync geolocation for Address records using Google Maps Geocoding API.
+#     - Fills: custom_latitude, custom_longitude, custom_google_map_link (stores place_id)
+#     - Skips addresses that already have a Google Map link.
+#     - Logs errors using frappe.log_error().
+#     """
+
+#     if not GOOGLE_MAPS_API_KEY:
+#         frappe.throw("Please set your Google Maps API key in site_config.json or frappe.conf.")
+
+#     addresses = frappe.get_all(
+#         "Address",
+#         fields=[
+#             "name",
+#             "address_line1",
+#             "address_line2",
+#             "city",
+#             "state",
+#             "country",
+#             "custom_google_map_link",
+#         ],
+#     )
+
+#     updated = 0
+#     skipped = 0
+#     failed = 0
+
+#     for addr in addresses:
+#         try:
+#             # Skip if already has a Google Map Link
+#             if addr.custom_google_map_link:
+#                 skipped += 1
+#                 continue
+
+#             # Build full address string
+#             full_address = ", ".join(filter(None, [
+#                 addr.address_line1,
+#                 addr.address_line2,
+#                 addr.city,
+#                 addr.state,
+#                 addr.country
+#             ]))
+
+#             if not full_address.strip():
+#                 skipped += 1
+#                 frappe.log_error(f"Empty address for {addr.name}", "Bulk Geolocation Skipped")
+#                 continue
+
+#             # Hit Google Geocode API
+#             url = "https://maps.googleapis.com/maps/api/geocode/json"
+#             params = {"address": full_address, "key": GOOGLE_MAPS_API_KEY}
+
+#             response = requests.get(url, params=params)
+#             data = response.json()
+
+#             if not data.get("results"):
+#                 failed += 1
+#                 frappe.log_error(
+#                     f"No geocode found for {addr.name} ({full_address})\nResponse: {data}",
+#                     "Bulk Geolocation Missing Result"
+#                 )
+#                 continue
+
+#             result = data["results"][0]
+#             location = result.get("geometry", {}).get("location", {})
+#             place_id = result.get("place_id")
+
+#             # Update address record
+#             frappe.db.set_value("Address", addr.name, {
+#                 "custom_latitude": location.get("lat"),
+#                 "custom_longitude": location.get("lng"),
+#                 "custom_google_map_link": place_id
+#             })
+
+#             updated += 1
+
+#             # small delay to avoid API rate limit
+#             time.sleep(0.2)
+
+#         except Exception as e:
+#             failed += 1
+#             frappe.log_error(
+#                 f"Error while geocoding {addr.name}: {frappe.get_traceback()}",
+#                 "Bulk Geolocation Error"
+#             )
+
+#     frappe.db.commit()
+
+#     summary = f"✅ {updated} updated | ⚙️ {skipped} skipped | ❌ {failed} failed"
+#     frappe.log_error(summary, "Bulk Geolocation Summary")
+
+#     return summary
+
+
+
+
+
+@frappe.whitelist()
+def start_bulk_sync_address_geolocation(batch_size: int = 50):
+    """
+    Enqueue background job for bulk syncing address geolocations.
+    """
+    frappe.enqueue(
+        "prosessed_order.api.bulk_sync_address_geolocation",
+        queue="long",
+        batch_size=batch_size,
+        job_name="Bulk Address Geolocation Sync"
+    )
+    return "⏳ Geolocation sync job has been queued successfully."
+
+
+def bulk_sync_address_geolocation(batch_size: int = 50):
+    """
+    Bulk sync geolocation for Address records using Google Maps Geocoding API.
+    Optimized to run in batches and avoid timeouts.
+    """
+
+    if not GOOGLE_MAPS_API_KEY:
+        frappe.throw("Please set your Google Maps API key in site_config.json or frappe.conf.")
+
+    addresses = frappe.get_all(
+        "Address",
+        fields=[
+            "name",
+            "address_line1",
+            "address_line2",
+            "city",
+            "state",
+            "country",
+            "custom_google_map_link",
+        ],
+        limit_page_length=0
+    )
+
+    total = len(addresses)
+    frappe.log_error(f"Starting geolocation sync for {total} addresses", "Bulk Geolocation Start")
+
+    updated, skipped, failed = 0, 0, 0
+
+    for i in range(0, total, batch_size):
+        batch = addresses[i:i + batch_size]
+
+        for addr in batch:
+            try:
+                # Skip if already has Google Map Link
+                if addr.custom_google_map_link:
+                    skipped += 1
+                    continue
+
+                # Build full address string
+                full_address = ", ".join(filter(None, [
+                    addr.address_line1,
+                    addr.address_line2,
+                    addr.city,
+                    addr.state,
+                    addr.country
+                ]))
+
+                if not full_address.strip():
+                    skipped += 1
+                    continue
+
+                # Call Google API
+                result = call_google_geocode(full_address)
+                if not result:
+                    failed += 1
+                    continue
+
+                location = result.get("geometry", {}).get("location", {})
+                place_id = result.get("place_id")
+
+                frappe.db.set_value("Address", addr.name, {
+                    "custom_latitude": location.get("lat"),
+                    "custom_longitude": location.get("lng"),
+                    "custom_google_map_link": place_id
+                })
+
+                updated += 1
+                time.sleep(0.15)  # respect API limits
+
+            except Exception as e:
+                failed += 1
+                frappe.log_error(frappe.get_traceback(), f"Error geocoding {addr.name}")
+
+        frappe.db.commit()
+        frappe.publish_realtime("bulk_geolocation_progress", {"done": i + len(batch), "total": total})
+
+    summary = f"✅ {updated} updated | ⚙️ {skipped} skipped | ❌ {failed} failed"
+    frappe.log_error(summary, "Bulk Geolocation Summary")
+
+    return summary
+
+
+def call_google_geocode(full_address, retries=3):
+    """Make a Google Maps Geocoding API call with retry & backoff."""
+    url = "https://maps.googleapis.com/maps/api/geocode/json"
+    params = {"address": full_address, "key": GOOGLE_MAPS_API_KEY}
+
+    for attempt in range(retries):
+        try:
+            resp = requests.get(url, params=params, timeout=10)
+            data = resp.json()
+
+            if data.get("status") == "OK" and data.get("results"):
+                return data["results"][0]
+
+            # Retry on temporary quota/rate issues
+            if data.get("status") in ["OVER_QUERY_LIMIT", "RESOURCE_EXHAUSTED"]:
+                time.sleep(2 ** attempt)
+                continue
+
+            frappe.log_error(f"Failed geocoding: {full_address}\nResponse: {data}", "Geocode Error")
+            return None
+
+        except requests.RequestException:
+            time.sleep(2 ** attempt)
+
+    return None
+>>>>>>> 27b102e6755b8bae325c3d6a8bec0f7b43bad63d
