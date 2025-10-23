@@ -18,4 +18,3 @@ frappe.query_reports["Batches Expiring in 180 Days"] = {
     ]
 };
 
-console.log("Batches Expiring in 180 Days JS loaded");  // optional, to confirm loading
