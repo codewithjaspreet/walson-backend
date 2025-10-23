@@ -46,8 +46,39 @@ frappe.ui.form.on('Sales Invoice', {
         toggle_stock_entry_button(frm);
     },
 
-    validate: function (frm) {
+    // validate: function (frm) {
+    //     show_gp_fields(frm);
+    // },
+
+    validate: function(frm) {
+        //Handle return case
+        if (frm.doc.is_return) {
+            frm.set_value('naming_series', "CN-.YY.-");
+            frm.refresh_field("naming_series");
+        }
+    
+        //Always show GP fields
         show_gp_fields(frm);
+    
+        // Handle Non-GST Customer logic
+        if (frm.doc.customer) {
+            return frappe.db.get_value("Customer", frm.doc.customer, "customer_group")
+                .then(r => {
+                    const customer_group = r.message.customer_group;
+    
+                    if (customer_group === "Non GST Customer") {
+                        frm.doc.items.forEach(row => {
+                            if (row.item_tax_template) {
+                                row.item_tax_template = "";
+                            }
+                        });
+                        frm.refresh_field("items");
+                        frm.set_value("taxes_and_charges", "");
+                        frm.doc.taxes = [];
+                        frm.refresh_field("taxes");
+                    }
+                });
+        }
     },
 
     refresh: function (frm) {
