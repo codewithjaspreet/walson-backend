@@ -33,15 +33,8 @@ doctype_js = {
                 "Sales Invoice" : "public/js/sales_invoice.js",
                 "Item" : "public/js/items.js",
                 "Customer" : "public/js/customer.js",
-<<<<<<< HEAD
-                "Purchase Order" : ["public/js/purchase_order_item.js", "public/js/purchase_order.js"],
-                "Purchase Receipt" : "public/js/purchase_receipt_item.js",
-                "Address":"public/js/address.js",
-                "Purchase Invoice" : "public/js/purchase_invoice.js"
-=======
                 "Purchase Order" : "public/js/purchase_order_item.js",
                 "Purchase Receipt" : "public/js/purchase_receipt_item.js"
->>>>>>> 27b102e6755b8bae325c3d6a8bec0f7b43bad63d
 			}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 doctype_list_js = {

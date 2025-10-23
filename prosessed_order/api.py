@@ -768,19 +768,6 @@ def update_place_id(lat: float = None, long: float = None):
         return {"status": False, "message": str(e)}
 
 
-<<<<<<< HEAD
-@frappe.whitelist()
-def calculate_custom_sales_uom_qty(doc, method=None):
-    """
-    Auto-calculate custom_sales_uom_qty for each Sales Order Item
-    as: actual_qty / conversion_factor
-    """
-    for item in doc.items:
-        if item.actual_qty and item.conversion_factor:
-            item.custom_sales_uom_qty = item.actual_qty / item.conversion_factor
-        else:
-            item.custom_sales_uom_qty = 0.0  # or None
-=======
 
 
 # @frappe.whitelist()
@@ -1003,4 +990,3 @@ def call_google_geocode(full_address, retries=3):
             time.sleep(2 ** attempt)
 
     return None
->>>>>>> 27b102e6755b8bae325c3d6a8bec0f7b43bad63d

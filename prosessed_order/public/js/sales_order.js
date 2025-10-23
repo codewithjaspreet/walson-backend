@@ -45,36 +45,9 @@ frappe.ui.form.on("Sales Order", {
             return { query: "prosessed_order.bharat_foods.get_uom_list", "filters": { "item_code": row.item_code } }
         })
     },
-<<<<<<< HEAD
-    validate: function(frm) {
-        if (frm.doc.customer) {
-            return frappe.db.get_value("Customer", frm.doc.customer, "customer_group")
-                .then(r => {
-                    const customer_group = r.message.customer_group;
-                    // console.log("Customer Group:", customer_group);
-                    
-                    if (customer_group === "Non GST Customer") {
-                        frm.doc.items.forEach(row => {
-                            if (row.item_tax_template) {
-                                row.item_tax_template = "";
-                            }
-                        });
-                        frm.refresh_field("items");
-                        frm.set_value("taxes_and_charges", "");
-                        frm.doc.taxes = [];
-                        frm.refresh_field("taxes");
-                    }
-                });
-        }
-    },
-    set_warehouse: (frm) => {
-        frm.trigger('load_item_card')
-    },
-=======
     // set_warehouse: (frm) => {
     //     frm.trigger('load_item_card')
     // },
->>>>>>> 27b102e6755b8bae325c3d6a8bec0f7b43bad63d
     set_gross_profit_color: (frm) => {
         const gross_profit = frm.doc.custom_gross_profit_percent
         let component = frm.get_field('custom_gross_profit_percent').$input_wrapper.find('.control-value')
