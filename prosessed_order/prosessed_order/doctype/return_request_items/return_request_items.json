@@ -1,0 +1,72 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2025-07-15 14:30:32.215055",
+ "custom": 1,
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "product_id",
+  "product_name",
+  "uom",
+  "sales_uom",
+  "quantity"
+ ],
+ "fields": [
+  {
+   "columns": 2,
+   "fieldname": "product_id",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Product Id",
+   "options": "Item"
+  },
+  {
+   "columns": 2,
+   "fetch_from": "product_id.item_name",
+   "fieldname": "product_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Product Name"
+  },
+  {
+   "columns": 2,
+   "fetch_from": "product_id.stock_uom",
+   "fieldname": "uom",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Uom"
+  },
+  {
+   "columns": 2,
+   "fetch_from": "product_id.sales_uom",
+   "fieldname": "sales_uom",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "in_list_view": 1,
+   "label": "Sales Uom"
+  },
+  {
+   "columns": 2,
+   "fieldname": "quantity",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Quantity"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2025-10-23 19:57:31.605961",
+ "modified_by": "jaganath.n@prosessed.com",
+ "module": "Prosessed Order",
+ "name": "Return Request Items",
+ "owner": "jaganath.n@prosessed.com",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
